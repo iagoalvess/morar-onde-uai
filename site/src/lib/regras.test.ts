@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bairrosFixture, indiceFixture, lugaresFixture, matrizFixture } from '../fixtures.ts'
 import { BUSCA_INICIAL, escreverBusca, lerBusca, modosDosMeios, type Busca } from './busca.ts'
-import { atende, cabe, ordenar, sugerir } from './regras.ts'
+import { atende, cabe, METROS_MINIMOS, ordenar, sugerir } from './regras.ts'
 import { coluna, melhoresTrajetos } from './tempos.ts'
 import type { Bairro } from './tipos.ts'
 
@@ -35,10 +35,11 @@ describe('orçamento', () => {
     expect(cabe(vendaNova, 5000, false)).toBeNull()
     expect(cabe(vendaNova, 900000, true)).toBeNull()
   })
-  it('bairro só entra se cabem 40 m² ou mais', () => {
+  it('bairro só entra se cabem 30 m² ou mais', () => {
     const busca: Busca = { ...BUSCA_INICIAL, comprar: true, preco: 3, prioridades: [0] } // R$ 250 mil
     const nomes = ordenar(bairrosFixture, null, busca).map((r) => r.b.nome)
-    for (const b of bairros) expect(nomes.includes(b.nome)).toBe((cabe(b, 250000, true) ?? 0) >= 40)
+    for (const b of bairros)
+      expect(nomes.includes(b.nome)).toBe((cabe(b, 250000, true) ?? 0) >= METROS_MINIMOS)
     expect(nomes).toContain('Barreiro') // 250000 / 3500 = 71 m²
     expect(nomes).not.toContain('Savassi') // 250000 / 9800 = 26 m²
   })

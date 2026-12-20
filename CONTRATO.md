@@ -123,7 +123,7 @@ Tempo de viagem, em minutos, de cada bairro (origem) até cada lugar (destino), 
 
 ## Regras que o site aplica (não são dados)
 
-- Orçamento: `cabe = limite / (comprar ? preco.m2Meio : aluguel.m2)`; bairro entra se `cabe >= 40` m².
+- Orçamento: `cabe = limite / (comprar ? preco.m2Meio : aluguel.m2)`; bairro entra se `cabe >= 30` m² (kitnet ou quarto e sala).
 - Prioridades e ordem dos resultados: `site/src/lib/regras.ts` (`atende` e `ordenar`).
 
 ## `dados/transito/fatores.json` (só dentro de `dados/`, não publicado)

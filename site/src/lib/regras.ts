@@ -4,7 +4,8 @@ import type { Trajeto } from './tempos.ts'
 import type { Bairro, BairrosJson, Lugar } from './tipos.ts'
 
 export const METROS = 65 // tamanho de referência para preço e aluguel
-export const METROS_MINIMOS = 40
+// Tamanho de uma kitnet ou quarto e sala: com 40 m², a periferia (casas e kitnets menores) sumia dos orçamentos baixos.
+export const METROS_MINIMOS = 30
 
 /** Prioridade atendida, na ordem de PRIORIDADES. */
 export function atende(b: Bairro, cidade: BairrosJson['cidade']): boolean[] {
