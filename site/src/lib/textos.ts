@@ -96,7 +96,7 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
             `Um apartamento de ${METROS} m² costuma sair por volta de ${cabe ? dinheiro(total) : `**${dinheiro(total)}**`} por mês.`,
             `Dependendo da rua e do prédio, de ${dinheiro(b.aluguel.m2Baixo * METROS)} a ${dinheiro(b.aluguel.m2Alto * METROS)}.`,
           ]
-        : ['Houve poucas vendas aqui no último ano, então não dá para estimar o aluguel.'],
+        : ['Não há vendas nem anúncios suficientes aqui para estimar o aluguel.'],
     fonte: F.aluguel,
   }
 

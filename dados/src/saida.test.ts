@@ -77,8 +77,8 @@ describe('bairros.json', () => {
       const [x, y] = b.centro
       expect(x >= 0 && x <= 1000 && y >= 0 && y <= 1444).toBe(true)
       expect(numOuNulo(b.populacao) && numOuNulo(b.densidade)).toBe(true)
-      // aluguel só quando o preço é confiável
-      expect(b.aluguel !== null).toBe(Boolean(b.preco?.confiavel))
+      // aluguel em todo bairro com preço confiável; também onde há anúncios suficientes
+      expect(!b.preco?.confiavel || b.aluguel !== null).toBe(true)
       const p = b.perto
       expect(chaves(p)).toEqual(
         [

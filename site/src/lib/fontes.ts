@@ -20,7 +20,7 @@ export function fontes(periodos: BairrosJson['periodos'], indice: IndiceTempos) 
     alagamento: 'Áreas de alagamento mapeadas pela Defesa Civil de BH, 2019.',
     estacoes: `Estações de ônibus e metrô da Prefeitura, ${cad}.`,
     moradores: 'Censo 2022, IBGE.',
-    aluguel: 'Estimativa feita a partir das vendas do bairro e do índice FipeZAP de aluguel.',
+    aluguel: 'Estimativa feita a partir das vendas do bairro e de anúncios de aluguel de apartamentos.',
     modos,
   }
 }

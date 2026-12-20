@@ -19,7 +19,7 @@ O que `dados/` gera e o que `site/` lê. Tudo vai para `site/public/dados/`. Que
   }
   cidade: {
     m2Meio: number                 // R$/m² de venda, mediana de BH
-    aluguelK: number               // aluguel/m²/mês = venda/m² × aluguelK
+    aluguelK: number               // razão aluguel/venda típica da cidade (só referência; o aluguel do bairro vem do modelo)
     roubosEFurtos12mPorKm2: number
     densidade: number              // pessoas/km²
   }
@@ -41,7 +41,7 @@ type Bairro = {
     m2ApartamentoMeio: number | null; m2CasaMeio: number | null
     confiavel: boolean             // vendas >= 20
   } | null
-  aluguel: { m2: number; m2Baixo: number; m2Alto: number } | null   // só se preco.confiavel
+  aluguel: { m2: number; m2Baixo: number; m2Alto: number } | null   // aluguel pedido de apartamento, R$/m²/mês; null se incerto demais (desvio > 25%) ou sem vendas nem anúncios
   seguranca: {
     roubos12m: number; furtos12m: number; roubosAno: number; furtosAno: number
     porPeriodo: [number, number, number, number]  // madrugada, manhã, tarde, noite
@@ -112,7 +112,7 @@ Tempo de viagem, em minutos, de cada bairro (origem) até cada lugar (destino), 
   type Modo = 'onibus' | 'metro' | 'onibus_metro' | 'pe' | 'bicicleta' | 'carro'
   ```
 - Cada `.bin` é um `Uint16Array` (little-endian) de `origens × destinos`, linha = origem. `tempo = arr[origem * destinos + destino]`.
-- **ida** = do bairro ao lugar no pico da manhã (7h–8h30, dia útil); **volta** = do lugar ao bairro no pico da tarde (17h–18h30). A pé e de bicicleta, ida e volta diferem pela subida.
+- **ida** = do bairro ao lugar no pico da manhã (7h–8h30, dia útil); **volta** = do lugar ao bairro no pico da tarde (17h–18h30). A pé e de bicicleta, ida e volta diferem pela subida; de carro, pela mão de direção e, onde há lentidão medida (`dados/transito/fatores.json`), pelo fator de cada pico.
 - O tempo de um bairro é a **mediana** sobre pontos espalhados no bairro (não só o centro).
 - O destino é o ponto `e`/`n` do lugar em `lugares.json`, também quando o lugar é um bairro.
 - `65535` quer dizer sem rota. No metrô é o normal para quem está a mais de 1 km a pé de uma estação; não é erro.

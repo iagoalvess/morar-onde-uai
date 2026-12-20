@@ -5,7 +5,8 @@ import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writ
 import { createInterface } from 'node:readline'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { FIPEZAP, calcularK, errosDeixandoUmDeFora } from './aluguel.ts'
+import { ARQUIVO_ALUGUEL, FIPEZAP, REF_ALUGUEL } from './aluguel.ts'
+import { ajustar, estimar, observacoes, resumir, tercos, validar } from './aluguel/modelo.ts'
 import {
   BAIRRO_COMO_LUGAR,
   REFERENCIAS,
@@ -190,18 +191,29 @@ const preco = vendas.map((v) => {
 })
 const m2Cidade = Math.round(mediana(vendas.flat().map((x) => x.m2)) ?? 0)
 
-// ================= aluguel (FipeZAP × ITBI) =================
-const paresAluguel = Object.entries(FIPEZAP.bairros).map(([nome, aluguel]) => {
-  const i = casar(nome)
-  const p = i === undefined ? null : preco[i]
-  if (!p?.confiavel) throw new Error(`FipeZAP: "${nome}" sem preço confiável no ITBI`)
-  return { nome, aluguel, venda: p.m2Meio }
+// ================= aluguel (anúncios + ITBI; ver src/aluguel/modelo.ts) =================
+// Modelo a partir de 5 vendas: abaixo disso a mediana de venda não diz nada. Quem decide se publica é a incerteza.
+const entAluguel = preco.map((p, i) => ({
+  regional: geo[i]!.sigla,
+  venda: p && p.vendas >= 5 ? p : null,
+}))
+const refAluguel = observacoes(REF_ALUGUEL, casar)
+const coefAluguel = ajustar(refAluguel.obs, entAluguel)
+const obsPorBairro = new Map(refAluguel.obs.map((o) => [o.i, o]))
+const aluguel = entAluguel.map((e, i) => {
+  const a = estimar(coefAluguel, e, obsPorBairro.get(i))
+  return a && { m2: a.m2, m2Baixo: a.m2Baixo, m2Alto: a.m2Alto }
 })
-const K = calcularK(paresAluguel)
-const errosAluguel = errosDeixandoUmDeFora(paresAluguel)
-const aluguel = preco.map((p) =>
-  p?.confiavel ? { m2: r1(p.m2Meio * K), m2Baixo: r1(p.m2Baixo * K), m2Alto: r1(p.m2Alto * K) } : null,
+const errosAluguel = resumir(
+  validar(refAluguel.obs, entAluguel),
+  tercos(preco.flatMap((p) => (p?.confiavel ? [p.m2Meio] : []))),
 )
+// aluguelK do contrato: razão aluguel/venda típica da cidade (o modelo não é mais uma razão única)
+const K = mediana(preco.flatMap((p, i) => (p?.confiavel && aluguel[i] ? [aluguel[i].m2 / p.m2Meio] : [])))!
+// conferência externa: a estimativa final contra o FipeZAP (outra fonte), razão mediana nos 10 bairros
+const razaoFipe = mediana(
+  Object.entries(FIPEZAP.bairros).map(([nome, v]) => (aluguel[casar(nome) ?? -1]?.m2 ?? 0) / v),
+)!
 
 // ================= população (Censo 2022) =================
 const populacao: (number | null)[] = bairros.map(() => null)
@@ -620,12 +632,28 @@ for (const m of L.move)
 
 // ================= conferências (a geração falha se algo sair do esperado) =================
 const confiaveis = preco.filter((p) => p?.confiavel).length
-const erroAluguel = errosAluguel.reduce((s, e) => s + Math.abs(e.erro), 0) / errosAluguel.length
+const pct = (x: number) => `${(100 * x).toFixed(1)}%`
+const tercosAluguel = [
+  ['mais barato', errosAluguel.barato],
+  ['do meio', errosAluguel.meio],
+  ['mais caro', errosAluguel.caro],
+] as const
 const problemas = [
   bairros.length !== 493 && `${bairros.length} bairros (esperado 493)`,
   confiaveis < 170 && `só ${confiaveis} bairros com preço confiável (esperado 170 ou mais)`,
-  erroAluguel >= 0.15 &&
-    `erro do aluguel deixando um de fora: ${(100 * erroAluguel).toFixed(1)}% (limite 15%)`,
+  // aluguel: erro deixando um de fora, no total e em cada terço de preço; poucos bairros baratos para validar;
+  // nível fora do FipeZAP (as duas fontes medem o mesmo aluguel pedido); muitos nomes dos anúncios sem bairro
+  errosAluguel.todos.medio >= 0.18 &&
+    `erro médio do aluguel deixando um de fora: ${pct(errosAluguel.todos.medio)} (limite 18%)`,
+  ...tercosAluguel.map(
+    ([nome, g]) => g.medio >= 0.22 && `erro médio do aluguel no terço ${nome}: ${pct(g.medio)} (limite 22%)`,
+  ),
+  errosAluguel.barato.n < 8 &&
+    `só ${errosAluguel.barato.n} bairros baratos com anúncios para validar o aluguel (mínimo 8)`,
+  (razaoFipe < 0.8 || razaoFipe > 1.2) &&
+    `aluguel estimado ÷ FipeZAP = ${razaoFipe.toFixed(2)} nos 10 bairros do FipeZAP (esperado 0,8 a 1,2)`,
+  refAluguel.semCasar.length > 5 &&
+    `nomes dos anúncios de aluguel sem bairro: ${refAluguel.semCasar.join(', ')}`,
   segSemBairro > 0.1 * (roubos.length + furtos.length) &&
     `muitos registros da Sejusp sem bairro: ${segSemBairro}`,
   lugares.slice(0, bairros.length).some((l, i) => l.id !== i || l.tipo !== 'Bairro') &&
@@ -645,8 +673,12 @@ console.log(
   `vendas ${saidaBairros.periodos.vendas}: ${vendas.flat().length} (sem bairro: ${vendasSemBairro}); ${confiaveis} bairros com preço confiável; m² mediano ${m2Cidade}`,
 )
 console.log(
-  `aluguel: K ${K.toPrecision(4)}; erro deixando um de fora ${(100 * erroAluguel).toFixed(1)}% em média`,
+  `aluguel (${ARQUIVO_ALUGUEL}): ${aluguel.filter(Boolean).length} bairros (${aluguel.filter((a, i) => a && !preco[i]?.confiavel).length} sem preço confiável); venda^${coefAluguel.b.toFixed(2)}; K típico ${K.toPrecision(4)}; ÷ FipeZAP ${razaoFipe.toFixed(2)}`,
 )
+console.log(
+  `aluguel, erro deixando um de fora (médio / máximo, ${errosAluguel.todos.n} bairros): todos ${pct(errosAluguel.todos.medio)} / ${pct(errosAluguel.todos.maximo)}; ${tercosAluguel.map(([n, g]) => `${n} ${pct(g.medio)} / ${pct(g.maximo)} (${g.n})`).join('; ')}`,
+)
+if (refAluguel.semCasar.length) console.log('anúncios de aluguel sem bairro:', refAluguel.semCasar.join(', '))
 console.log(`segurança ${saidaBairros.periodos.seguranca}: ${segSemBairro} registros sem bairro casado`)
 const porTipo = new Map<string, number>()
 for (const l of lugares) porTipo.set(l.tipo, (porTipo.get(l.tipo) ?? 0) + 1)
