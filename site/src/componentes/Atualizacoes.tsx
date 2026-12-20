@@ -85,7 +85,7 @@ export function Atualizacoes({ dados }: { dados: Dados }) {
   return (
     <section className="atualizacoes">
       <h1 id="title" tabIndex={-1}>
-        Atualizações
+        Dados
       </h1>
       <div className={'st-resumo st-' + resumo}>
         <Icone e={resumo} />
@@ -98,7 +98,7 @@ export function Atualizacoes({ dados }: { dados: Dados }) {
           Gerados em <time dateTime={dados.bairros.geradoEm}>{data(dados.bairros.geradoEm)}</time>
         </p>
       </div>
-      <h2>Dados</h2>
+      <h2>Fontes</h2>
       <ul className="st-lista">
         {lista.map(([titulo, frase, e]) => (
           <li key={titulo}>

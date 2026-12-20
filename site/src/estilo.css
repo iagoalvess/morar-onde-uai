@@ -1555,12 +1555,6 @@ body:has(.flutuante) .rodape {
 .rodape-links :is(a, button):hover {
   background: var(--botao);
 }
-.ponto {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ok);
-}
 @media (max-width: 760px) {
   .rodape {
     padding: 48px 20px 32px;
