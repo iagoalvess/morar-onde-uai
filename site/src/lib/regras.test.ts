@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest'
+import { bairrosFixture, indiceFixture, lugaresFixture, matrizFixture } from '../fixtures.ts'
+import { BUSCA_INICIAL, escreverBusca, lerBusca, modosDosMeios, type Busca } from './busca.ts'
+import { atende, cabe, ordenar, sugerir } from './regras.ts'
+import { coluna, melhoresTrajetos } from './tempos.ts'
+import type { Bairro } from './tipos.ts'
+
+const { cidade, bairros } = bairrosFixture
+const savassi = bairros.find((b) => b.nome === 'Savassi')!
+const vendaNova = bairros.find((b) => b.nome === 'Venda Nova')!
+const praca = lugaresFixture.find((l) => l.nome === 'Praça Sete')!.id
+
+const trajetos = (busca: Busca) =>
+  melhoresTrajetos(
+    modosDosMeios(busca.meios).map((modo) => ({ modo, ida: matrizFixture(modo), volta: matrizFixture(modo, true) })),
+    indiceFixture.origens,
+    indiceFixture.destinos,
+    busca.lugares,
+  )
+
+const so = (meios: number[]) => trajetos({ ...BUSCA_INICIAL, meios, lugares: [praca] })[savassi.id]![0]!
+const ruim = (x: unknown) => lerBusca('#busca=' + encodeURIComponent(JSON.stringify(x)), 20)
+
+describe('orçamento', () => {
+  it('aluguel usa aluguel.m2 e compra usa preco.m2Meio', () => {
+    expect(cabe(savassi, 5000, false)).toBe(Math.round(5000 / savassi.aluguel!.m2))
+    expect(cabe(savassi, 900000, true)).toBe(Math.round(900000 / savassi.preco!.m2Meio))
+  })
+  it('sem limite ou sem preço confiável não calcula', () => {
+    expect(cabe(savassi, 0, false)).toBeNull()
+    expect(cabe(vendaNova, 5000, false)).toBeNull()
+    expect(cabe(vendaNova, 900000, true)).toBeNull()
+  })
+  it('bairro só entra se cabem 40 m² ou mais', () => {
+    const busca: Busca = { ...BUSCA_INICIAL, comprar: true, preco: 1, prioridades: [0] } // R$ 250 mil
+    const nomes = ordenar(bairrosFixture, null, busca).map((r) => r.b.nome)
+    for (const b of bairros) expect(nomes.includes(b.nome)).toBe((cabe(b, 250000, true) ?? 0) >= 40)
+    expect(nomes).toContain('Barreiro') // 250000 / 3500 = 71 m²
+    expect(nomes).not.toContain('Savassi') // 250000 / 9800 = 26 m²
+  })
+})
+
+describe('prioridades', () => {
+  it('segue os limites do protótipo', () => {
+    const ok = atende(savassi, cidade)
+    expect(ok[0]).toBe(false) // m² acima da mediana
+    expect(ok[1]).toBe(true) // comércio em quase todo o bairro
+    expect(ok[2]).toBe(false) // muitos bares
+    const quieto: Bairro = { ...savassi, perto: { ...savassi.perto, bar2quadras: 14 } }
+    expect(atende(quieto, cidade)[2]).toBe(true)
+    expect(atende({ ...quieto, silencio: { rotaDeAviao: true, ferroviaPerto: false } }, cidade)[2]).toBe(false)
+  })
+})
+
+describe('ordenação', () => {
+  it('mais prioridades primeiro, depois a viagem mais longa menor', () => {
+    const busca: Busca = { ...BUSCA_INICIAL, lugares: [praca], meios: [0, 4], tempo: 6, prioridades: [1, 2] }
+    const rows = ordenar(bairrosFixture, trajetos(busca), busca)
+    for (let i = 1; i < rows.length; i++) {
+      const [a, b] = [rows[i - 1]!, rows[i]!]
+      expect(a.atendidas.length > b.atendidas.length || (a.atendidas.length === b.atendidas.length && a.maisLongo <= b.maisLongo)).toBe(true)
+    }
+  })
+  it('corta pelo tempo máximo', () => {
+    const busca: Busca = { ...BUSCA_INICIAL, lugares: [praca], meios: [2], tempo: 1, prioridades: [1] } // a pé, 20 min
+    const rows = ordenar(bairrosFixture, trajetos(busca), busca)
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.every((r) => r.maisLongo <= 20)).toBe(true)
+    expect(rows.map((r) => r.b.nome)).not.toContain('Venda Nova')
+  })
+  it('tempo é o menor entre os modos marcados', () => {
+    const pe = so([2])
+    const carro = so([4])
+    const ambos = so([2, 4])
+    expect(ambos.ida).toBe(Math.min(pe.ida, carro.ida))
+    expect(ambos.modo).toBe(pe.ida <= carro.ida ? 'pe' : 'carro')
+  })
+})
+
+describe('matrizes de tempo', () => {
+  it('lê Uint16 little-endian por coluna e troca 65535 por Infinity', () => {
+    const v = new DataView(new ArrayBuffer(2 * 3 * 2))
+    ;[10, 20, 65535, 40, 50, 300].forEach((t, i) => v.setUint16(i * 2, t, true))
+    expect([...coluna(v.buffer, 2, 3, 0)]).toEqual([10, 40])
+    expect([...coluna(v.buffer, 2, 3, 2)]).toEqual([Infinity, 300])
+    expect(() => coluna(v.buffer, 3, 3, 0)).toThrow('tamanho inesperado')
+  })
+  it('ônibus e metrô juntos usam o arquivo combinado', () => {
+    expect(modosDosMeios([0, 1, 4])).toEqual(['onibus_metro', 'carro'])
+    expect(modosDosMeios([1])).toEqual(['metro'])
+  })
+})
+
+describe('busca no endereço', () => {
+  it('ida e volta', () => {
+    const b: Busca = { comprar: true, lugares: [3, 9], meios: [0, 2], tempo: 4, prioridades: [6, 1], preco: 2 }
+    expect(lerBusca(escreverBusca(b), 20)).toEqual(b)
+  })
+  it('recusa o que não faz sentido', () => {
+    expect(ruim([0, [99], [0], 3, [1], 0])).toBeNull() // lugar que não existe
+    expect(ruim([0, [1], [], 3, [1], 0])).toBeNull() // sem meio
+    expect(ruim([0, [1], [0], 3, [], 0])).toBeNull() // sem prioridade
+    expect(ruim([0, [1, 2, 3, 4], [0], 3, [1], 0])).toBeNull() // lugares demais
+    expect(lerBusca('#busca=%7B', 20)).toBeNull()
+    expect(lerBusca('#sources', 20)).toBeNull()
+  })
+})
+
+describe('sugestões', () => {
+  it('ignora acento e prefere bairro e começo do nome', () => {
+    expect(sugerir(lugaresFixture, 'praca')[0]!.nome).toBe('Praça Sete')
+    expect(sugerir(lugaresFixture, 'est').map((l) => l.nome)).toContain('Estação Barreiro')
+    expect(sugerir(lugaresFixture, 'barreiro').map((l) => l.nome)).toEqual(['Barreiro', 'Estação Barreiro'])
+    expect(sugerir(lugaresFixture, 'barreiro', [6]).map((l) => l.nome)).toEqual(['Estação Barreiro'])
+    expect(sugerir(lugaresFixture, '  ')).toEqual([])
+  })
+})

@@ -104,6 +104,7 @@ Tempo de viagem, em minutos, de cada bairro (origem) até cada lugar (destino), 
 - **ida** = do bairro ao lugar no pico da manhã (7h–8h30, dia útil); **volta** = do lugar ao bairro no pico da tarde (17h–18h30). A pé e de bicicleta, ida e volta diferem pela subida.
 - O tempo de um bairro é a **mediana** sobre pontos espalhados no bairro (não só o centro).
 - Transporte público inclui a caminhada até o ponto e a espera.
+- O site usa a **ida** para cortar pelo tempo máximo e para ordenar; a **volta** só aparece na ficha do bairro.
 - Se o modo marcado é mais de um, o site usa o menor tempo entre os arquivos dos modos marcados (`onibus_metro` cobre ônibus + metrô juntos).
 
 ## Regras que o site aplica (não são dados)

@@ -1,0 +1,193 @@
+import { useState } from 'react'
+import { Controles, Fundo } from '../componentes/Carrossel.tsx'
+import { type Busca, MAX_PRIORIDADES, MEIOS, PRECOS, PRIORIDADES, TEMPOS } from '../lib/busca.ts'
+import { dinheiro } from '../lib/textos.ts'
+import type { Lugar } from '../lib/tipos.ts'
+import { Lugares } from './Lugares.tsx'
+
+export const ORDEM = ['lugares', 'meios', 'tempo', 'negocio', 'preco', 'prioridades', 'resultado'] as const
+export type Passo = (typeof ORDEM)[number]
+export const depois = (p: Passo) => ORDEM[ORDEM.indexOf(p) + 1] ?? 'resultado'
+export const antes = (p: Passo) => ORDEM[Math.max(0, ORDEM.indexOf(p) - 1)]!
+
+const TITULOS: Record<Exclude<Passo, 'resultado'>, string> = {
+  lugares: 'Onde morar em BH?',
+  meios: 'Como você se locomove?',
+  tempo: 'Quanto tempo aceita de viagem?',
+  negocio: 'Você quer alugar ou comprar?',
+  preco: 'Quanto quer pagar?',
+  prioridades: 'O que mais pesa?',
+}
+
+type Props = {
+  passo: Exclude<Passo, 'resultado'>
+  busca: Busca
+  mudar: (m: Partial<Busca>) => void
+  ir: (p: Passo) => void
+  editando: boolean
+  lugares: Lugar[]
+  foto: number
+  mudarFoto: (i: number) => void
+}
+
+type Opcoes = { rotulos: readonly string[]; ativo: (k: number) => boolean; tocar: (k: number) => void }
+function Opcoes({ rotulos, ativo, tocar }: Opcoes) {
+  return (
+    <div className="opts escolha">
+      {rotulos.map((r, k) => (
+        <button key={r} type="button" aria-pressed={ativo(k)} onClick={() => tocar(k)}>
+          {r}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Alugar ou comprar: o fundo branco desliza até a escolha antes de seguir. */
+function Negocio({ busca, editando, escolher }: { busca: Busca; editando: boolean; escolher: (comprar: boolean) => void }) {
+  const [v, setV] = useState(editando ? +busca.comprar : -1)
+  const tocar = (c: number) => {
+    setV(c)
+    setTimeout(() => escolher(c === 1), 380)
+  }
+  return (
+    <div className="seg" data-v={v}>
+      <i />
+      <button type="button" aria-pressed={v === 0} onClick={() => tocar(0)}>
+        Alugar
+      </button>
+      <button type="button" aria-pressed={v === 1} onClick={() => tocar(1)}>
+        Comprar
+      </button>
+    </div>
+  )
+}
+
+function Prioridades({ busca, mudar }: Pick<Props, 'busca' | 'mudar'>) {
+  const [aviso, setAviso] = useState('')
+  const p = busca.prioridades
+  const tocar = (i: number) => {
+    if (p.includes(i)) mudar({ prioridades: p.filter((v) => v !== i) })
+    else if (p.length < MAX_PRIORIDADES) mudar({ prioridades: [...p, i] })
+    else return setAviso('Retire uma escolha para incluir outra.')
+    setAviso('')
+  }
+  return (
+    <>
+      <div className="opts">
+        {PRIORIDADES.map((n, i) => (
+          <button key={n} type="button" aria-pressed={p.includes(i)} onClick={() => tocar(i)}>
+            {n}
+          </button>
+        ))}
+      </div>
+      <p role="status">{aviso || `${p.length} de ${MAX_PRIORIDADES}`}</p>
+      <small>
+        Para o dia a dia, procuramos mercados, padarias, farmácias e feiras. Para o silêncio, olhamos os bares e as
+        casas de show por perto.
+      </small>
+    </>
+  )
+}
+
+export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudarFoto }: Props) {
+  const pos = ORDEM.indexOf(passo)
+  const seguinte = editando ? 'resultado' : depois(passo)
+  const subs: Record<typeof passo, string> = {
+    lugares: 'Compare bairros a partir da sua rotina.',
+    meios: 'Pode marcar mais de um.',
+    tempo: 'Até cada lugar que você escolheu.',
+    negocio: 'A escolha muda como comparamos os preços.',
+    preco: busca.comprar ? 'No total, pela compra.' : 'Por mês, de aluguel.',
+    prioridades: 'Escolha de uma a três prioridades.',
+  }
+
+  let caixa: React.ReactNode
+  if (passo === 'lugares')
+    caixa = (
+      <Lugares
+        todos={lugares}
+        escolhidos={busca.lugares.map((id) => lugares[id]!)}
+        mudar={(ids) => mudar({ lugares: ids })}
+        seguir={() => ir(seguinte)}
+      />
+    )
+  else if (passo === 'meios')
+    caixa = (
+      <Opcoes
+        rotulos={MEIOS}
+        ativo={(k) => busca.meios.includes(k)}
+        tocar={(k) =>
+          mudar({
+            meios: busca.meios.includes(k)
+              ? busca.meios.length > 1
+                ? busca.meios.filter((x) => x !== k)
+                : busca.meios
+              : [...busca.meios, k].toSorted(),
+          })
+        }
+      />
+    )
+  else if (passo === 'tempo')
+    caixa = <Opcoes rotulos={TEMPOS.map((t) => t + ' min')} ativo={(k) => busca.tempo === k} tocar={(k) => mudar({ tempo: k })} />
+  else if (passo === 'negocio')
+    caixa = (
+      <Negocio
+        busca={busca}
+        editando={editando}
+        escolher={(comprar) => {
+          const mudou = comprar !== busca.comprar
+          mudar(mudou ? { comprar, preco: 0 } : { comprar })
+          ir(editando && !mudou ? 'resultado' : 'preco')
+        }}
+      />
+    )
+  else if (passo === 'preco')
+    caixa = (
+      <Opcoes
+        rotulos={PRECOS[busca.comprar ? 1 : 0].map((v) => (v ? 'Até ' + dinheiro(v) : 'Sem limite'))}
+        ativo={(k) => busca.preco === k}
+        tocar={(k) => mudar({ preco: k })}
+      />
+    )
+  else caixa = <Prioridades busca={busca} mudar={mudar} />
+
+  const ultimo = passo === 'prioridades'
+  return (
+    <>
+      {passo !== 'lugares' && <p className="passo">Passo {pos + 1} de 6</p>}
+      <h1 id="title" tabIndex={-1}>
+        {TITULOS[passo]}
+      </h1>
+      <p className="sub">{subs[passo]}</p>
+      <div className="photo">
+        <Fundo atual={foto} />
+        <div className="box">
+          {caixa}
+          {passo !== 'lugares' && (
+            <div className="actions row">
+              <button
+                type="button"
+                disabled={ultimo && editando && !busca.prioridades.length}
+                onClick={() => ir(editando ? 'resultado' : antes(passo))}
+              >
+                {editando ? 'Ver resultados' : 'Voltar'}
+              </button>
+              {passo !== 'negocio' && (
+                <button
+                  type="button"
+                  className="blue seguir"
+                  disabled={ultimo && !busca.prioridades.length}
+                  onClick={() => ir(ultimo ? 'resultado' : seguinte)}
+                >
+                  {ultimo || editando ? 'Ver bairros' : 'Continuar'}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+      {passo === 'lugares' && <Controles atual={foto} mudar={mudarFoto} />}
+    </>
+  )
+}
