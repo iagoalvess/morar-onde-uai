@@ -4,7 +4,7 @@ import type { Modo } from './tipos.ts'
 export const MEIOS = ['Ônibus', 'Metrô', 'A pé', 'Bicicleta', 'Carro'] as const
 export const TEMPOS = [15, 20, 30, 45, 60, 90, 120]
 export const PRECOS = [
-  [0, 2000, 2500, 3500, 5000],
+  [0, 1000, 1500, 2000, 2500, 3500, 5000],
   [0, 250000, 400000, 600000, 900000],
 ] as const
 export const PRIORIDADES = [
@@ -72,7 +72,7 @@ export function lerBusca(hash: string, totalLugares: number): Busca | null {
     !lista(meios, MEIOS.length, MEIOS.length, 1) ||
     !ok(tempo, TEMPOS.length) ||
     !lista(prioridades, PRIORIDADES.length, MAX_PRIORIDADES, 1) ||
-    !ok(preco, PRECOS[0].length)
+    !ok(preco, PRECOS[c === 1 ? 1 : 0].length)
   )
     return null
   return { comprar: c === 1, lugares, meios, tempo, prioridades, preco }
