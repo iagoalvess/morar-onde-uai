@@ -103,6 +103,8 @@ Tempo de viagem, em minutos, de cada bairro (origem) até cada lugar (destino), 
 - Cada `.bin` é um `Uint16Array` (little-endian) de `origens × destinos`, linha = origem. `tempo = arr[origem * destinos + destino]`.
 - **ida** = do bairro ao lugar no pico da manhã (7h–8h30, dia útil); **volta** = do lugar ao bairro no pico da tarde (17h–18h30). A pé e de bicicleta, ida e volta diferem pela subida.
 - O tempo de um bairro é a **mediana** sobre pontos espalhados no bairro (não só o centro).
+- O destino é o ponto `e`/`n` do lugar em `lugares.json`, também quando o lugar é um bairro.
+- `65535` quer dizer sem rota. No metrô é o normal para quem está a mais de 1 km a pé de uma estação; não é erro.
 - Transporte público inclui a caminhada até o ponto e a espera.
 - O site usa a **ida** para cortar pelo tempo máximo e para ordenar; a **volta** só aparece na ficha do bairro.
 - Se o modo marcado é mais de um, o site usa o menor tempo entre os arquivos dos modos marcados (`onibus_metro` cobre ônibus + metrô juntos).

@@ -1,0 +1,38 @@
+{
+  "geradoEm": "2026-12-20T16:53:26.717Z",
+  "origens": 493,
+  "destinos": 721,
+  "modos": {
+    "onibus": {
+      "ida": "onibus-ida.bin",
+      "volta": "onibus-volta.bin",
+      "fonte": "Ônibus da BHTrans (convencional e suplementar). GTFS 202612191929, dia útil de referência 20261223: 19941 viagens de ônibus nas faixas, 224 de metrô, 711 rotas, 9945 paradas. RAPTOR (até 2 baldeações), mediana de 10 saídas a cada 10 min (7h–8h30 na ida, 17h–18h30 na volta), com caminhada e espera"
+    },
+    "metro": {
+      "ida": "metro-ida.bin",
+      "volta": "metro-volta.bin",
+      "fonte": "Metrô linha 1 (horários montados com tempos e intervalo divulgados pela Metrô BH) + caminhada. GTFS 202612191929, dia útil de referência 20261223: 19941 viagens de ônibus nas faixas, 224 de metrô, 711 rotas, 9945 paradas. RAPTOR (até 2 baldeações), mediana de 10 saídas a cada 10 min (7h–8h30 na ida, 17h–18h30 na volta), com caminhada e espera"
+    },
+    "onibus_metro": {
+      "ida": "onibus_metro-ida.bin",
+      "volta": "onibus_metro-volta.bin",
+      "fonte": "Ônibus da BHTrans + metrô linha 1. GTFS 202612191929, dia útil de referência 20261223: 19941 viagens de ônibus nas faixas, 224 de metrô, 711 rotas, 9945 paradas. RAPTOR (até 2 baldeações), mediana de 10 saídas a cada 10 min (7h–8h30 na ida, 17h–18h30 na volta), com caminhada e espera"
+    },
+    "pe": {
+      "ida": "pe-ida.bin",
+      "volta": "pe-volta.bin",
+      "fonte": "Ruas e caminhos do OpenStreetMap (© colaboradores do OSM, ODbL) com o relevo das curvas de nível de 5 m da PBH; velocidade pela inclinação (função de Tobler), escadas mais lentas, sem vias expressas"
+    },
+    "bicicleta": {
+      "ida": "bicicleta-ida.bin",
+      "volta": "bicicleta-volta.bin",
+      "fonte": "Ruas do OpenStreetMap com o relevo da PBH; ciclista de potência constante (110 W, 85 kg), até 22 km/h no plano e 30 km/h na descida, sem escadas, empurrando na contramão"
+    },
+    "carro": {
+      "ida": "carro-ida.bin",
+      "volta": "carro-volta.bin",
+      "fonte": "Ruas do OpenStreetMap com mão de direção; velocidade por tipo de via reduzida no pico (fatores estimados, ver LEIAME)"
+    }
+  },
+  "semRota": 65535
+}

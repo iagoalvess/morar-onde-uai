@@ -8,6 +8,7 @@
     "baixar": "node src/baixar.ts",
     "gerar": "node src/gerar.ts",
     "typecheck": "tsc --noEmit",
-    "tempos": "node src/tempos/gerar.ts"
+    "tempos": "node src/tempos/gerar.ts",
+    "tempos:baixar": "node src/tempos/baixar-tudo.ts"
   }
 }
