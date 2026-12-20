@@ -40,7 +40,13 @@ export function Credito({ i }: { i: number }) {
   }, [aberto])
   return (
     <div ref={ref} className={'attr' + (aberto ? ' shown' : '')}>
-      <button type="button" className="info" aria-label="Crédito da foto" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
+      <button
+        type="button"
+        className="info"
+        aria-label="Crédito da foto"
+        aria-expanded={aberto}
+        onClick={() => setAberto(!aberto)}
+      >
         <svg viewBox="0 0 18 18" width="18" height="18" fill="none" aria-hidden="true">
           <circle cx="9" cy="9" r="7.75" stroke="currentColor" strokeWidth="1.35" />
           <circle cx="9" cy="5.65" r="1" fill="currentColor" />

@@ -19,7 +19,15 @@ function Anuncios({ r, ctx, nome }: { r: Linha; ctx: Contexto; nome: boolean }) 
       {nome && <p className="det-nome">{r.b.nome}</p>}
       <div className="row">
         {portais(r.b.nome, ctx.busca.comprar, limite(ctx.busca)).map((p) => (
-          <a key={p.nome} className="link logo" target="_blank" rel="noreferrer" href={p.url} aria-label={'Ver anúncios no ' + p.nome} title={p.nome}>
+          <a
+            key={p.nome}
+            className="link logo"
+            target="_blank"
+            rel="noreferrer"
+            href={p.url}
+            aria-label={'Ver anúncios no ' + p.nome}
+            title={p.nome}
+          >
             <img src={`/logos/${p.logo}.png`} alt="" width="56" height="56" />
           </a>
         ))}

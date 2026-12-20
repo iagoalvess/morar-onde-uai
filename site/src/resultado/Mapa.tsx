@@ -12,7 +12,15 @@ type Props = {
 }
 
 /** Todos os bairros em tons da regional; os do resultado mais claros e clicáveis. Não muda ao passar o mouse. */
-const Base = memo(function Base({ bairros, ids, irPara }: { bairros: Bairro[]; ids: Set<number>; irPara: (id: number) => void }) {
+const Base = memo(function Base({
+  bairros,
+  ids,
+  irPara,
+}: {
+  bairros: Bairro[]
+  ids: Set<number>
+  irPara: (id: number) => void
+}) {
   return bairros.map((b) => {
     const clicavel = ids.has(b.id)
     return (
@@ -46,22 +54,59 @@ export function Mapa({ bairros, mostrados, lugares, atual, irPara }: Props) {
 
   return (
     <>
-      <svg className="map" viewBox={`${cx - w / 2} ${cy - h / 2} ${w} ${h}`} role="img" aria-label="Bairros do resultado e seus lugares">
+      <svg
+        className="map"
+        viewBox={`${cx - w / 2} ${cy - h / 2} ${w} ${h}`}
+        role="img"
+        aria-label="Bairros do resultado e seus lugares"
+      >
         <Base bairros={bairros} ids={ids} irPara={irPara} />
-        {destaque && <path d={destaque.svg} fill="#fff" stroke="#0b0b0b" strokeWidth="1.5" vectorEffect="non-scaling-stroke" onClick={() => irPara(destaque.id)} />}
+        {destaque && (
+          <path
+            d={destaque.svg}
+            fill="#fff"
+            stroke="#0b0b0b"
+            strokeWidth="1.5"
+            vectorEffect="non-scaling-stroke"
+            onClick={() => irPara(destaque.id)}
+          />
+        )}
         {lugares.map((l) => (
           <g key={l.id}>
             <circle cx={l.x} cy={l.y} r={30 * k} fill="#0b0b0b" stroke="#fff" strokeWidth={9 * k} />
             <circle cx={l.x} cy={l.y} r={11 * k} fill="#fff" />
-            <text x={l.x} y={l.y - 46 * k} textAnchor="middle" fontSize={38 * k} paintOrder="stroke" stroke="#0b0b0b" strokeWidth={10 * k} fill="#fff">
+            <text
+              x={l.x}
+              y={l.y - 46 * k}
+              textAnchor="middle"
+              fontSize={38 * k}
+              paintOrder="stroke"
+              stroke="#0b0b0b"
+              strokeWidth={10 * k}
+              fill="#fff"
+            >
               {l.nome}
             </text>
           </g>
         ))}
         {destaque && (
           <g>
-            <circle cx={destaque.centro[0]} cy={destaque.centro[1]} r={30 * k} fill="#0b0b0b" stroke="#fff" strokeWidth={4 * k} />
-            <text x={destaque.centro[0]} y={destaque.centro[1] + 13 * k} textAnchor="middle" fontSize={36 * k} fontWeight="600" fill="#fff">
+            <circle
+              cx={destaque.centro[0]}
+              cy={destaque.centro[1]}
+              r={30 * k}
+              fill="#0b0b0b"
+              stroke="#fff"
+              strokeWidth={4 * k}
+            />
+            <text
+              x={destaque.centro[0]}
+              y={destaque.centro[1] + 13 * k}
+              textAnchor="middle"
+              fontSize={36 * k}
+              fontWeight="600"
+              fill="#fff"
+            >
               {n + 1}
             </text>
           </g>

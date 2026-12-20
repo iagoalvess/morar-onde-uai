@@ -4,8 +4,12 @@ import type { Modo } from './tipos.ts'
 export const MEIOS = ['Ônibus', 'Metrô', 'A pé', 'Bicicleta', 'Carro'] as const
 export const TEMPOS = [15, 20, 30, 45, 60, 90, 120]
 export const PRECOS = [
-  [0, 1000, 1500, 2000, 2500, 3500, 5000],
-  [0, 250000, 400000, 600000, 900000],
+  // índice 0 = sem limite; na linha deslizante ele fica na ponta direita
+  [0, 600, 800, 1000, 1200, 1500, 1800, 2000, 2500, 3000, 3500, 4000, 5000, 6000, 8000],
+  [
+    0, 150000, 200000, 250000, 300000, 400000, 500000, 600000, 750000, 900000, 1200000, 1500000, 2000000,
+    3000000,
+  ],
 ] as const
 export const PRIORIDADES = [
   'Custo-benefício',
@@ -28,7 +32,14 @@ export type Busca = {
   preco: number // índice de PRECOS[comprar]; 0 = sem limite
 }
 
-export const BUSCA_INICIAL: Busca = { comprar: false, lugares: [], meios: [0], tempo: 3, prioridades: [], preco: 0 }
+export const BUSCA_INICIAL: Busca = {
+  comprar: false,
+  lugares: [],
+  meios: [0],
+  tempo: 3,
+  prioridades: [],
+  preco: 0,
+}
 
 export const limite = (b: Busca) => PRECOS[b.comprar ? 1 : 0][b.preco] ?? 0
 
@@ -47,11 +58,10 @@ export function modosDosMeios(meios: number[]): Modo[] {
 
 export const escreverBusca = (b: Busca) =>
   '#busca=' +
-  encodeURIComponent(
-    JSON.stringify([b.comprar ? 1 : 0, b.lugares, b.meios, b.tempo, b.prioridades, b.preco]),
-  )
+  encodeURIComponent(JSON.stringify([b.comprar ? 1 : 0, b.lugares, b.meios, b.tempo, b.prioridades, b.preco]))
 
-const ok = (v: unknown, n: number): v is number => Number.isInteger(v) && (v as number) >= 0 && (v as number) < n
+const ok = (v: unknown, n: number): v is number =>
+  Number.isInteger(v) && (v as number) >= 0 && (v as number) < n
 
 /** Lê e valida o estado do endereço. Qualquer coisa fora do esperado vira null (começa do zero). */
 export function lerBusca(hash: string, totalLugares: number): Busca | null {
@@ -63,7 +73,11 @@ export function lerBusca(hash: string, totalLugares: number): Busca | null {
     return null
   }
   const lista = (v: unknown, n: number, max: number, min = 0): v is number[] =>
-    Array.isArray(v) && v.length >= min && v.length <= max && v.every((x) => ok(x, n)) && new Set(v).size === v.length
+    Array.isArray(v) &&
+    v.length >= min &&
+    v.length <= max &&
+    v.every((x) => ok(x, n)) &&
+    new Set(v).size === v.length
   if (!Array.isArray(s) || s.length !== 6) return null
   const [c, lugares, meios, tempo, prioridades, preco] = s
   if (

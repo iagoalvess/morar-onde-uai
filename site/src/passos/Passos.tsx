@@ -30,6 +30,33 @@ type Props = {
   mudarFoto: (i: number) => void
 }
 
+// Linha deslizante do valor máximo. O índice 0 (sem limite) fica na ponta direita.
+type Preco = { valores: readonly number[]; indice: number; mudar: (indice: number) => void }
+function Preco({ valores, indice, mudar }: Preco) {
+  const fim = valores.length - 1
+  const v = valores[indice]
+  const rotulo = v ? 'Até ' + dinheiro(v) : 'Sem limite'
+  return (
+    <div className="preco">
+      <output htmlFor="preco">{rotulo}</output>
+      <input
+        id="preco"
+        type="range"
+        min={0}
+        max={fim}
+        value={indice === 0 ? fim : indice - 1}
+        aria-label="Valor máximo"
+        aria-valuetext={rotulo}
+        onChange={(e) => mudar(+e.target.value === fim ? 0 : +e.target.value + 1)}
+      />
+      <div className="pontas" aria-hidden="true">
+        <span>{dinheiro(valores[1]!)}</span>
+        <span>Sem limite</span>
+      </div>
+    </div>
+  )
+}
+
 type Opcoes = { rotulos: readonly string[]; ativo: (k: number) => boolean; tocar: (k: number) => void }
 function Opcoes({ rotulos, ativo, tocar }: Opcoes) {
   return (
@@ -44,7 +71,15 @@ function Opcoes({ rotulos, ativo, tocar }: Opcoes) {
 }
 
 /** Alugar ou comprar: o fundo branco desliza até a escolha antes de seguir. */
-function Negocio({ busca, editando, escolher }: { busca: Busca; editando: boolean; escolher: (comprar: boolean) => void }) {
+function Negocio({
+  busca,
+  editando,
+  escolher,
+}: {
+  busca: Busca
+  editando: boolean
+  escolher: (comprar: boolean) => void
+}) {
   const [v, setV] = useState(editando ? +busca.comprar : -1)
   const tocar = (c: number) => {
     setV(c)
@@ -83,8 +118,8 @@ function Prioridades({ busca, mudar }: Pick<Props, 'busca' | 'mudar'>) {
       </div>
       <p role="status">{aviso || `${p.length} de ${MAX_PRIORIDADES}`}</p>
       <small>
-        Para o dia a dia, procuramos mercados, padarias, farmácias e feiras. Para o silêncio, olhamos os bares e as
-        casas de show por perto.
+        Para o dia a dia, procuramos mercados, padarias, farmácias e feiras. Para o silêncio, olhamos os bares
+        e as casas de show por perto.
       </small>
     </>
   )
@@ -129,7 +164,13 @@ export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudar
       />
     )
   else if (passo === 'tempo')
-    caixa = <Opcoes rotulos={TEMPOS.map((t) => t + ' min')} ativo={(k) => busca.tempo === k} tocar={(k) => mudar({ tempo: k })} />
+    caixa = (
+      <Opcoes
+        rotulos={TEMPOS.map((t) => t + ' min')}
+        ativo={(k) => busca.tempo === k}
+        tocar={(k) => mudar({ tempo: k })}
+      />
+    )
   else if (passo === 'negocio')
     caixa = (
       <Negocio
@@ -144,10 +185,10 @@ export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudar
     )
   else if (passo === 'preco')
     caixa = (
-      <Opcoes
-        rotulos={PRECOS[busca.comprar ? 1 : 0].map((v) => (v ? 'Até ' + dinheiro(v) : 'Sem limite'))}
-        ativo={(k) => busca.preco === k}
-        tocar={(k) => mudar({ preco: k })}
+      <Preco
+        valores={PRECOS[busca.comprar ? 1 : 0]}
+        indice={busca.preco}
+        mudar={(preco) => mudar({ preco })}
       />
     )
   else caixa = <Prioridades busca={busca} mudar={mudar} />

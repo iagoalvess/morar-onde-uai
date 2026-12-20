@@ -5,13 +5,41 @@ import { Credito, Imagem } from './Fotos.tsx'
 // Cartões informativos da página inicial (textos revisados com o autor).
 // ponytail: números fixos, conferidos à mão; recalcular dos dados se mudarem muito.
 const CARTOES: [string, string, string][] = [
-  ['Até a Praça Sete', 'No pico da manhã, o ônibus leva cerca de 14 minutos da Floresta até a Praça Sete. Do Buritis, são 47 minutos.', 'BHTrans · dez/2026'],
-  ['O preço muda com o bairro', 'O valor típico do m² vendido vai de R$ 1.970 no Lindéia a R$ 7.903 no Belvedere.', 'Prefeitura de BH · dez/2025 a nov/2026 · bairros com pelo menos 20 vendas'],
-  ['Onde mais acontecem furtos', 'O Centro lidera: foram 7 mil furtos e roubos no último ano, 12% de toda a cidade. Depois vêm Savassi e Santa Efigênia. Em BH, o total caiu 17%.', 'Polícia de Minas Gerais (Sejusp-MG) · nov/2025 a out/2026'],
-  ['Quando a chuva aperta', 'Há pontos de alagamento perto das avenidas Vilarinho, Teresa Cristina e Prudente de Moraes. O alerta vale para parte do bairro.', 'Defesa Civil de BH · 2019'],
-  ['Dia de feira', 'BH tem 90 feiras cadastradas. A ficha do bairro mostra qual fica mais perto e quando ela funciona.', 'Prefeitura de BH · dez/2026'],
-  ['Tudo perto de casa?', 'Só dentro da Floresta há 17 escolas, e em quase todo o bairro há mercado, padaria e farmácia a até 10 minutos a pé.', 'Prefeitura de BH · escolas e rede de saúde, dez/2026'],
-  ['Depois que escurece', 'Na Savassi, quase metade do bairro tem bar ou casa de show a até duas quadras. No Sion, só uma em cada dez ruas.', 'Prefeitura de BH · estabelecimentos a até 800 m, dez/2026'],
+  [
+    'Até a Praça Sete',
+    'No pico da manhã, o ônibus leva cerca de 14 minutos da Floresta até a Praça Sete. Do Buritis, são 47 minutos.',
+    'BHTrans · dez/2026',
+  ],
+  [
+    'O preço muda com o bairro',
+    'O valor típico do m² vendido vai de R$ 1.970 no Lindéia a R$ 7.903 no Belvedere.',
+    'Prefeitura de BH · dez/2025 a nov/2026 · bairros com pelo menos 20 vendas',
+  ],
+  [
+    'Onde mais acontecem furtos',
+    'O Centro lidera: foram 7 mil furtos e roubos no último ano, 12% de toda a cidade. Depois vêm Savassi e Santa Efigênia. Em BH, o total caiu 17%.',
+    'Polícia de Minas Gerais (Sejusp-MG) · nov/2025 a out/2026',
+  ],
+  [
+    'Quando a chuva aperta',
+    'Há pontos de alagamento perto das avenidas Vilarinho, Teresa Cristina e Prudente de Moraes. O alerta vale para parte do bairro.',
+    'Defesa Civil de BH · 2019',
+  ],
+  [
+    'Dia de feira',
+    'BH tem 90 feiras cadastradas. A ficha do bairro mostra qual fica mais perto e quando ela funciona.',
+    'Prefeitura de BH · dez/2026',
+  ],
+  [
+    'Tudo perto de casa?',
+    'Só dentro da Floresta há 17 escolas, e em quase todo o bairro há mercado, padaria e farmácia a até 10 minutos a pé.',
+    'Prefeitura de BH · escolas e rede de saúde, dez/2026',
+  ],
+  [
+    'Depois que escurece',
+    'Na Savassi, quase metade do bairro tem bar ou casa de show a até duas quadras. No Sion, só uma em cada dez ruas.',
+    'Prefeitura de BH · estabelecimentos a até 800 m, dez/2026',
+  ],
 ]
 
 export function Guia({ fontes }: { fontes: Fontes | null }) {

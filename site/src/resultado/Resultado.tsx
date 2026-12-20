@@ -27,9 +27,28 @@ function Copiar() {
   }
   return (
     <>
-      <button type="button" className="res-share" onClick={copiar} aria-label={ok ? 'Link copiado' : 'Copiar link desta busca'}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={ok ? 2 : 1.8} aria-hidden="true">
-          <path d={ok ? 'M5 12l5 5 9-10' : 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'} />
+      <button
+        type="button"
+        className="res-share"
+        onClick={copiar}
+        aria-label={ok ? 'Link copiado' : 'Copiar link desta busca'}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={ok ? 2 : 1.8}
+          aria-hidden="true"
+        >
+          <path
+            d={
+              ok
+                ? 'M5 12l5 5 9-10'
+                : 'M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1'
+            }
+          />
         </svg>
         {ok ? 'Link copiado' : 'Copiar link'}
       </button>
@@ -37,7 +56,12 @@ function Copiar() {
         {manual && (
           <label>
             Copie este link
-            <input readOnly value={location.href} onFocus={(e) => e.target.select()} ref={(el) => el?.select()} />
+            <input
+              readOnly
+              value={location.href}
+              onFocus={(e) => e.target.select()}
+              ref={(el) => el?.select()}
+            />
           </label>
         )}
       </div>
@@ -65,7 +89,11 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
     if (!precisa) return
     let vivo = true
     carregarMatrizes(dados, modosDosMeios(busca.meios))
-      .then((m) => vivo && setTrajetos(melhoresTrajetos(m, indice.origens, indice.destinos, busca.lugares, indice.semRota)))
+      .then(
+        (m) =>
+          vivo &&
+          setTrajetos(melhoresTrajetos(m, indice.origens, indice.destinos, busca.lugares, indice.semRota)),
+      )
       .catch(() => vivo && setErro(true))
     return () => {
       vivo = false
@@ -73,7 +101,10 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
   }, [dados, indice, busca, precisa])
 
   const pronto = !precisa || trajetos !== null
-  const rows = useMemo(() => (pronto ? ordenar(bairros, trajetos, busca) : []), [pronto, bairros, trajetos, busca])
+  const rows = useMemo(
+    () => (pronto ? ordenar(bairros, trajetos, busca) : []),
+    [pronto, bairros, trajetos, busca],
+  )
   const mostrados = rows.slice(0, 5 + pagina * 5)
   const escolhidos = busca.lugares.map((id) => lugares[id]!)
   const ctx: Contexto = { busca, cidade: bairros.cidade, lugares: escolhidos.map((l) => l.nome), fontes }
@@ -114,7 +145,10 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
 
   return (
     <>
-      <section className="res-hero" style={{ '--foto': `url(/fotos/${FOTOS[foto]!.arquivo}.jpg)` } as React.CSSProperties}>
+      <section
+        className="res-hero"
+        style={{ '--foto': `url(/fotos/${FOTOS[foto]!.arquivo}.jpg)` } as React.CSSProperties}
+      >
         <div className="res-in">
           <p className="passo">Seu resultado</p>
           <h1 id="title" tabIndex={-1} aria-live="polite">
@@ -162,7 +196,13 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
         <>
           <div className="result">
             <aside>
-              <Mapa bairros={bairros.bairros} mostrados={mostrados} lugares={escolhidos} atual={idAtual} irPara={irPara} />
+              <Mapa
+                bairros={bairros.bairros}
+                mostrados={mostrados}
+                lugares={escolhidos}
+                atual={idAtual}
+                irPara={irPara}
+              />
             </aside>
             <div>
               {mostrados.map((r, n) => (
@@ -193,7 +233,9 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
                         </span>
                       ))}
                     </div>
-                    {r.b.alagamento?.length ? <p className="aviso-chuva">Parte do bairro pode alagar em chuva forte</p> : null}
+                    {r.b.alagamento?.length ? (
+                      <p className="aviso-chuva">Parte do bairro pode alagar em chuva forte</p>
+                    ) : null}
                   </div>
                   <Forma b={r.b} />
                   <span className="chev" aria-hidden="true">

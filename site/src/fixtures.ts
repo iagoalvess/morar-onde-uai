@@ -2,7 +2,19 @@
 // funcionar enquanto site/public/dados/ não existe. Números aproximados, não são os reais.
 import type { Bairro, BairrosJson, Categoria, IndiceTempos, Lugar, Modo, Regional } from './lib/tipos.ts'
 
-const CATS: Categoria[] = ['mercado', 'padaria', 'farmacia', 'restaurante', 'escola', 'hospital', 'upa', 'parque', 'metro', 'move', 'feira']
+const CATS: Categoria[] = [
+  'mercado',
+  'padaria',
+  'farmacia',
+  'restaurante',
+  'escola',
+  'hospital',
+  'upa',
+  'parque',
+  'metro',
+  'move',
+  'feira',
+]
 
 /** Hexágono irregular em volta do centro, no sistema 1000 × 1444. */
 const forma = (x: number, y: number, r: number) =>
@@ -32,14 +44,44 @@ const BASES: Base[] = [
   { nome: 'Floresta', regional: 'LE', c: [610, 700], pop: 15200, m2: 5500, cob: 95, bar: 30, furtos: 900 },
   { nome: 'Savassi', regional: 'CS', c: [600, 790], pop: 11800, m2: 9800, cob: 100, bar: 48, furtos: 2400 },
   { nome: 'Sion', regional: 'CS', c: [590, 880], pop: 16400, m2: 8200, cob: 70, bar: 9, furtos: 420 },
-  { nome: 'Santa Tereza', regional: 'LE', c: [690, 690], pop: 13100, m2: 6100, cob: 85, bar: 35, furtos: 380 },
+  {
+    nome: 'Santa Tereza',
+    regional: 'LE',
+    c: [690, 690],
+    pop: 13100,
+    m2: 6100,
+    cob: 85,
+    bar: 35,
+    furtos: 380,
+  },
   { nome: 'Prado', regional: 'OE', c: [520, 760], pop: 9800, m2: 6300, cob: 80, bar: 14, furtos: 350 },
   { nome: 'Buritis', regional: 'OE', c: [450, 940], pop: 38200, m2: 7100, cob: 65, bar: 6, furtos: 610 },
-  { nome: 'Barreiro', regional: 'BA', c: [250, 1060], pop: 21000, m2: 3500, cob: 90, bar: 12, furtos: 700, extra: { alagamento: [{ onde: 'Av. Tereza Cristina', ano: 2019 }] } },
-  { nome: 'Venda Nova', regional: 'VN', c: [500, 220], pop: 17500, m2: null, cob: 55, bar: 4, furtos: 520, extra: { silencio: { rotaDeAviao: true, ferroviaPerto: false } } },
+  {
+    nome: 'Barreiro',
+    regional: 'BA',
+    c: [250, 1060],
+    pop: 21000,
+    m2: 3500,
+    cob: 90,
+    bar: 12,
+    furtos: 700,
+    extra: { alagamento: [{ onde: 'Av. Tereza Cristina', ano: 2019 }] },
+  },
+  {
+    nome: 'Venda Nova',
+    regional: 'VN',
+    c: [500, 220],
+    pop: 17500,
+    m2: null,
+    cob: 55,
+    bar: 4,
+    furtos: 520,
+    extra: { silencio: { rotaDeAviao: true, ferroviaPerto: false } },
+  },
 ]
 
-const cada = (v: (c: Categoria) => number) => Object.fromEntries(CATS.map((c) => [c, v(c)])) as Record<Categoria, number>
+const cada = (v: (c: Categoria) => number) =>
+  Object.fromEntries(CATS.map((c) => [c, v(c)])) as Record<Categoria, number>
 
 export const bairrosFixture: BairrosJson = {
   geradoEm: '2026-12-19T00:00:00Z',
@@ -74,17 +116,38 @@ export const bairrosFixture: BairrosJson = {
         furtos12m: x.furtos,
         roubosAno: Math.round(x.furtos * 0.35),
         furtosAno: x.furtos + (id % 2 ? 40 : -30),
-        porPeriodo: [0.1, 0.25, 0.35, 0.3].map((p) => Math.round(x.furtos * 1.3 * p)) as [number, number, number, number],
+        porPeriodo: [0.1, 0.25, 0.35, 0.3].map((p) => Math.round(x.furtos * 1.3 * p)) as [
+          number,
+          number,
+          number,
+          number,
+        ],
         porKm2: Math.round((x.furtos * 1.3) / area),
       },
       perto: {
-        cob: cada((c) => (['metro', 'move', 'hospital', 'upa', 'feira'].includes(c) ? (id * 23) % 70 : Math.min(100, x.cob - (c.length % 3) * 5))),
+        cob: cada((c) =>
+          ['metro', 'move', 'hospital', 'upa', 'feira'].includes(c)
+            ? (id * 23) % 70
+            : Math.min(100, x.cob - (c.length % 3) * 5),
+        ),
         med: cada((c) => 200 + ((c.length * 137 + id * 311) % 3200)),
-        nomes: { hospital: 'Hospital Felício Rocho', upa: 'UPA Centro-Sul', parque: 'Parque Municipal', metro: 'Estação Central', move: 'Estação São Gabriel' },
+        nomes: {
+          hospital: 'Hospital Felício Rocho',
+          upa: 'UPA Centro-Sul',
+          parque: 'Parque Municipal',
+          metro: 'Estação Central',
+          move: 'Estação São Gabriel',
+        },
         moveTipo: id % 2 ? 'MOVE' : 'ônibus',
         bar2quadras: x.bar,
-        escolasNoBairro: { particulares: id % 4, publicas: (id + 1) % 3, infantis: id % 2, nomes: id % 4 ? ['Colégio Santo Antônio', 'Escola Estadual Pedro II'].slice(0, (id % 2) + 1) : [] },
-        feira: id % 3 ? { nome: 'Feira da Avenida Bernardo Monteiro', quando: 'Domingo de 07:00 às 13:00' } : null,
+        escolasNoBairro: {
+          particulares: id % 4,
+          publicas: (id + 1) % 3,
+          infantis: id % 2,
+          nomes: id % 4 ? ['Colégio Santo Antônio', 'Escola Estadual Pedro II'].slice(0, (id % 2) + 1) : [],
+        },
+        feira:
+          id % 3 ? { nome: 'Feira da Avenida Bernardo Monteiro', quando: 'Domingo de 07:00 às 13:00' } : null,
         centroDeSaude: 'Centro de Saúde ' + x.nome,
         linhasOnibus: ['4108', '9250', '5106', '8001', '2104', '9411'].slice(0, 3 + (id % 4)),
         ciclovia: id % 2 ? 'Av. dos Andradas' : null,
@@ -112,8 +175,26 @@ const PONTOS: [string, Lugar['tipo'], number, number][] = [
 ]
 
 export const lugaresFixture: Lugar[] = [
-  ...bairrosFixture.bairros.map((b) => ({ id: b.id, nome: b.nome, tipo: 'Bairro' as const, x: b.centro[0], y: b.centro[1], e: 600000 + b.centro[0] * 20, n: 7810000 - b.centro[1] * 20, bairro: b.id })),
-  ...PONTOS.map(([nome, tipo, x, y], k) => ({ id: bairrosFixture.bairros.length + k, nome, tipo, x, y, e: 600000 + x * 20, n: 7810000 - y * 20, bairro: null })),
+  ...bairrosFixture.bairros.map((b) => ({
+    id: b.id,
+    nome: b.nome,
+    tipo: 'Bairro' as const,
+    x: b.centro[0],
+    y: b.centro[1],
+    e: 600000 + b.centro[0] * 20,
+    n: 7810000 - b.centro[1] * 20,
+    bairro: b.id,
+  })),
+  ...PONTOS.map(([nome, tipo, x, y], k) => ({
+    id: bairrosFixture.bairros.length + k,
+    nome,
+    tipo,
+    x,
+    y,
+    e: 600000 + x * 20,
+    n: 7810000 - y * 20,
+    bairro: null,
+  })),
 ]
 
 const VELOCIDADE: Record<Modo, [number, number]> = {
@@ -133,7 +214,14 @@ export const indiceFixture: IndiceTempos = {
   modos: Object.fromEntries(
     (Object.keys(VELOCIDADE) as Modo[]).map((m) => [
       m,
-      { ida: `${m}-ida.bin`, volta: `${m}-volta.bin`, fonte: m.startsWith('onibus') || m === 'metro' ? 'Exemplo: horários de ônibus e metrô no pico.' : 'Exemplo: rotas pelas ruas de BH.' },
+      {
+        ida: `${m}-ida.bin`,
+        volta: `${m}-volta.bin`,
+        fonte:
+          m.startsWith('onibus') || m === 'metro'
+            ? 'Exemplo: horários de ônibus e metrô no pico.'
+            : 'Exemplo: rotas pelas ruas de BH.',
+      },
     ]),
   ) as IndiceTempos['modos'],
   semRota: 65535,

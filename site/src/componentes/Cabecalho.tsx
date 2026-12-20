@@ -27,12 +27,13 @@ export function Cabecalho() {
       <dialog ref={menu} aria-labelledby="about">
         <h2 id="about">Como funciona</h2>
         <p>
-          Escolha até três lugares e compare bairros pelos trajetos e pelo que importa na rotina. É um roteiro sem IA.
-          Nenhuma resposta fica salva.
+          Escolha até três lugares e compare bairros pelos trajetos e pelo que importa na rotina. É um roteiro
+          sem IA. Nenhuma resposta fica salva.
         </p>
         <p>Os preços vêm de vendas informadas à Prefeitura. Poucos bares não garantem silêncio.</p>
         <p>
-          Ao abrir um portal, você leva o bairro, o tipo de negócio e o preço escolhido. Confira os filtros ao chegar.
+          Ao abrir um portal, você leva o bairro, o tipo de negócio e o preço escolhido. Confira os filtros ao
+          chegar.
         </p>
         <div className="row">
           <button

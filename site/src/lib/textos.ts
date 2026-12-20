@@ -44,7 +44,8 @@ const COMO: Record<Modo, string> = {
 }
 
 /** "das 7h às 12h" no lugar de "de 07:00 às 12:00". */
-const quando = (q: string) => q.toLowerCase().replace(/ de (\d\d):00 às (\d\d):00/g, (_, a, b) => ', das ' + +a + 'h às ' + +b + 'h')
+const quando = (q: string) =>
+  q.toLowerCase().replace(/ de (\d\d):00 às (\d\d):00/g, (_, a, b) => ', das ' + +a + 'h às ' + +b + 'h')
 
 export type Bloco = { titulo: string; texto: string[]; fonte: string | null }
 
@@ -104,7 +105,9 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
     texto: !p
       ? ['Não há vendas registradas aqui no último ano.']
       : !p.confiavel
-        ? [`Houve só ${pl(p.vendas, 'venda', 'vendas', 'nenhuma venda')} no último ano, pouco para estimar o preço.`]
+        ? [
+            `Houve só ${pl(p.vendas, 'venda', 'vendas', 'nenhuma venda')} no último ano, pouco para estimar o preço.`,
+          ]
         : [
             ...(cabe ? [`Com ${dinheiro(valor)}, dá para comprar cerca de **${cabe} m²** aqui.`] : []),
             `Um imóvel de ${METROS} m² costuma ser vendido por volta de **${mil(p.m2Meio * METROS)}**.`,
@@ -138,19 +141,34 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
     ]
   }
 
-  const nomes = { mercado: 'mercado', padaria: 'padaria', farmacia: 'farmácia', restaurante: 'restaurante' } as const
+  const nomes = {
+    mercado: 'mercado',
+    padaria: 'padaria',
+    farmacia: 'farmácia',
+    restaurante: 'restaurante',
+  } as const
   const grupos: string[][] = [[], [], [], [], []]
   for (const k of Object.keys(nomes) as (keyof typeof nomes)[]) {
     const c = P.cob[k]
     grupos[c >= 90 ? 0 : c >= 60 ? 1 : c >= 30 ? 2 : c > 0 ? 3 : 4]!.push(nomes[k])
   }
-  const NIVEIS = ['Em quase todo o bairro', 'Na maior parte do bairro', 'Em parte do bairro', 'Em uma pequena parte do bairro']
+  const NIVEIS = [
+    'Em quase todo o bairro',
+    'Na maior parte do bairro',
+    'Em parte do bairro',
+    'Em uma pequena parte do bairro',
+  ]
   const diaADia = grupos.flatMap((g, n) =>
     !g.length
       ? []
-      : [n < 4 ? `${NIVEIS[n]}, há ${lista(g)} a até 10 minutos a pé.` : `Não há ${lista(g)} a até 10 minutos a pé.`],
+      : [
+          n < 4
+            ? `${NIVEIS[n]}, há ${lista(g)} a até 10 minutos a pé.`
+            : `Não há ${lista(g)} a até 10 minutos a pé.`,
+        ],
   )
-  if (P.feira) diaADia.push(`Feira mais perto: ${P.feira.nome}${P.feira.quando ? ', ' + quando(P.feira.quando) : ''}.`)
+  if (P.feira)
+    diaADia.push(`Feira mais perto: ${P.feira.nome}${P.feira.quando ? ', ' + quando(P.feira.quando) : ''}.`)
 
   const q = P.bar2quadras
   const silencio = [
@@ -186,7 +204,9 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
         ]
 
   const saude = [
-    ...(P.centroDeSaude ? [`Centro de saúde da região: ${P.centroDeSaude.replace(/^Centro de Sa[uú]de /i, '')}.`] : []),
+    ...(P.centroDeSaude
+      ? [`Centro de saúde da região: ${P.centroDeSaude.replace(/^Centro de Sa[uú]de /i, '')}.`]
+      : []),
     P.cob.hospital >= 60
       ? `${nivel(P.cob.hospital)}, há hospital a até 10 minutos a pé.`
       : `O hospital mais perto costuma ficar a ${distancia(P.med.hospital)}${P.nomes.hospital ? ` (${P.nomes.hospital})` : ''}.`,
@@ -211,7 +231,9 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
     P.cob.move >= 30
       ? `${nivel(P.cob.move)}, há estação ${estacao} a até 10 minutos a pé${P.nomes.move ? ` (${P.nomes.move})` : ''}.`
       : `A estação ${estacao} mais perto${P.nomes.move ? `, ${P.nomes.move},` : ''} costuma ficar a ${distancia(P.med.move)}.`,
-    ...(P.linhasOnibus.length ? [`Linhas que passam pela região: ${lista(P.linhasOnibus.slice(0, 5))}.`] : []),
+    ...(P.linhasOnibus.length
+      ? [`Linhas que passam pela região: ${lista(P.linhasOnibus.slice(0, 5))}.`]
+      : []),
   ]
 
   return [

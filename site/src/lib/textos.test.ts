@@ -17,8 +17,16 @@ const linha = (b: Bairro, extra: Partial<Linha> = {}): Linha => ({
   total: b.aluguel ? b.aluguel.m2 * 65 : null,
   ...extra,
 })
-const ctx: Contexto = { busca: { ...BUSCA_INICIAL, prioridades: [0] }, cidade: bairrosFixture.cidade, lugares: ['Praça Sete'], fontes: F }
-const texto = (b: Bairro, titulo: string, c = ctx, l = linha(b)) => blocos(l, c).find((x) => x.titulo === titulo)!.texto.join(' ')
+const ctx: Contexto = {
+  busca: { ...BUSCA_INICIAL, prioridades: [0] },
+  cidade: bairrosFixture.cidade,
+  lugares: ['Praça Sete'],
+  fontes: F,
+}
+const texto = (b: Bairro, titulo: string, c = ctx, l = linha(b)) =>
+  blocos(l, c)
+    .find((x) => x.titulo === titulo)!
+    .texto.join(' ')
 
 describe('singular e plural', () => {
   it('pl', () => {
@@ -52,7 +60,10 @@ describe('singular e plural', () => {
   it('escolas dentro do bairro', () => {
     const b: Bairro = {
       ...base,
-      perto: { ...base.perto, escolasNoBairro: { particulares: 1, publicas: 0, infantis: 2, nomes: ['Colégio A', 'Escola B'] } },
+      perto: {
+        ...base.perto,
+        escolasNoBairro: { particulares: 1, publicas: 0, infantis: 2, nomes: ['Colégio A', 'Escola B'] },
+      },
     }
     expect(texto(b, 'Escolas')).toBe(
       'Dentro do bairro: 1 escola particular, nenhuma pública e 2 creches ou pré-escolas. Entre elas, Colégio A e Escola B.',
@@ -61,7 +72,14 @@ describe('singular e plural', () => {
   it('furtos e roubos', () => {
     const b: Bairro = {
       ...base,
-      seguranca: { roubos12m: 1, furtos12m: 0, roubosAno: 0, furtosAno: 0, porPeriodo: [0, 0, 0, 1], porKm2: 1 },
+      seguranca: {
+        roubos12m: 1,
+        furtos12m: 0,
+        roubosAno: 0,
+        furtosAno: 0,
+        porPeriodo: [0, 0, 0, 1],
+        porKm2: 1,
+      },
     }
     expect(texto(b, 'Segurança')).toBe(
       'Há menos furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro. No último ano, a polícia registrou nenhum furto e 1 roubo. O número subiu em relação ao ano anterior. A maior parte aconteceu à noite.',
@@ -80,7 +98,9 @@ describe('ficha', () => {
   })
   it('aluguel com limite mostra os m² que cabem', () => {
     const c: Contexto = { ...ctx, busca: { ...ctx.busca, preco: 4 } }
-    expect(texto(base, 'Aluguel estimado', c, linha(base, { cabe: 112 }))).toContain('dá para alugar cerca de **112 m²** aqui.')
+    expect(texto(base, 'Aluguel estimado', c, linha(base, { cabe: 112 }))).toContain(
+      'dá para alugar cerca de **112 m²** aqui.',
+    )
   })
   it('resumo do cartão', () => {
     expect(resumo(linha(base), ctx)[0]).toBe('**18 min** até Praça Sete')

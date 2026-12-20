@@ -2,7 +2,13 @@
 import type { Modo } from './tipos.ts'
 
 /** Tempos de todos os bairros até um lugar: coluna `destino` da matriz. 65535 (sem rota) vira Infinity. */
-export function coluna(buf: ArrayBuffer, origens: number, destinos: number, destino: number, semRota = 65535) {
+export function coluna(
+  buf: ArrayBuffer,
+  origens: number,
+  destinos: number,
+  destino: number,
+  semRota = 65535,
+) {
   if (buf.byteLength !== origens * destinos * 2) throw new Error('Matriz de tempos com tamanho inesperado.')
   const v = new DataView(buf)
   const out = new Float64Array(origens)

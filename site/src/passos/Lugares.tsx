@@ -75,7 +75,13 @@ export function Lugares({ todos, escolhidos, mudar, seguir }: Props) {
       <div className={'bar first' + (escolhidos.length ? ' com-lugares' : '')}>
         <div className="tokens">
           {escolhidos.map((l, i) => (
-            <button key={l.id} type="button" className="chip" aria-label={'Remover ' + l.nome} onClick={() => remover(i)}>
+            <button
+              key={l.id}
+              type="button"
+              className="chip"
+              aria-label={'Remover ' + l.nome}
+              onClick={() => remover(i)}
+            >
               {l.nome}
               <span aria-hidden="true">×</span>
             </button>
@@ -110,7 +116,13 @@ export function Lugares({ todos, escolhidos, mudar, seguir }: Props) {
             className="arrow blue"
             aria-label="Continuar"
             onMouseDown={(e) => e.preventDefault()}
-            onClick={() => (texto.trim() ? escolher(Math.max(0, cursor)) : escolhidos.length ? seguir() : campo.current?.focus())}
+            onClick={() =>
+              texto.trim()
+                ? escolher(Math.max(0, cursor))
+                : escolhidos.length
+                  ? seguir()
+                  : campo.current?.focus()
+            }
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M3 12H21M13 4L21 12 13 20" />

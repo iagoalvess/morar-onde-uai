@@ -5,7 +5,10 @@ export type Fontes = ReturnType<typeof fontes>
 
 export function fontes(periodos: BairrosJson['periodos'], indice: IndiceTempos) {
   const cad = periodos.cadastros
-  const modos = Object.fromEntries(Object.entries(indice.modos).map(([m, v]) => [m, v.fonte])) as Record<Modo, string>
+  const modos = Object.fromEntries(Object.entries(indice.modos).map(([m, v]) => [m, v.fonte])) as Record<
+    Modo,
+    string
+  >
   return {
     preco: `Vendas registradas na Prefeitura, ${periodos.vendas}. O preço do anúncio pode ser diferente.`,
     diaADia: `Comércio com alvará na Prefeitura e feiras livres, ${cad}. O comércio informal fica de fora.`,

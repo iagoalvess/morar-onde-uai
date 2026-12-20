@@ -12,7 +12,11 @@ const praca = lugaresFixture.find((l) => l.nome === 'Praça Sete')!.id
 
 const trajetos = (busca: Busca) =>
   melhoresTrajetos(
-    modosDosMeios(busca.meios).map((modo) => ({ modo, ida: matrizFixture(modo), volta: matrizFixture(modo, true) })),
+    modosDosMeios(busca.meios).map((modo) => ({
+      modo,
+      ida: matrizFixture(modo),
+      volta: matrizFixture(modo, true),
+    })),
     indiceFixture.origens,
     indiceFixture.destinos,
     busca.lugares,
@@ -32,7 +36,7 @@ describe('orçamento', () => {
     expect(cabe(vendaNova, 900000, true)).toBeNull()
   })
   it('bairro só entra se cabem 40 m² ou mais', () => {
-    const busca: Busca = { ...BUSCA_INICIAL, comprar: true, preco: 1, prioridades: [0] } // R$ 250 mil
+    const busca: Busca = { ...BUSCA_INICIAL, comprar: true, preco: 3, prioridades: [0] } // R$ 250 mil
     const nomes = ordenar(bairrosFixture, null, busca).map((r) => r.b.nome)
     for (const b of bairros) expect(nomes.includes(b.nome)).toBe((cabe(b, 250000, true) ?? 0) >= 40)
     expect(nomes).toContain('Barreiro') // 250000 / 3500 = 71 m²
@@ -48,7 +52,9 @@ describe('prioridades', () => {
     expect(ok[2]).toBe(false) // muitos bares
     const quieto: Bairro = { ...savassi, perto: { ...savassi.perto, bar2quadras: 14 } }
     expect(atende(quieto, cidade)[2]).toBe(true)
-    expect(atende({ ...quieto, silencio: { rotaDeAviao: true, ferroviaPerto: false } }, cidade)[2]).toBe(false)
+    expect(atende({ ...quieto, silencio: { rotaDeAviao: true, ferroviaPerto: false } }, cidade)[2]).toBe(
+      false,
+    )
   })
 })
 
@@ -58,7 +64,10 @@ describe('ordenação', () => {
     const rows = ordenar(bairrosFixture, trajetos(busca), busca)
     for (let i = 1; i < rows.length; i++) {
       const [a, b] = [rows[i - 1]!, rows[i]!]
-      expect(a.atendidas.length > b.atendidas.length || (a.atendidas.length === b.atendidas.length && a.maisLongo <= b.maisLongo)).toBe(true)
+      expect(
+        a.atendidas.length > b.atendidas.length ||
+          (a.atendidas.length === b.atendidas.length && a.maisLongo <= b.maisLongo),
+      ).toBe(true)
     }
   })
   it('corta pelo tempo máximo', () => {
@@ -93,7 +102,14 @@ describe('matrizes de tempo', () => {
 
 describe('busca no endereço', () => {
   it('ida e volta', () => {
-    const b: Busca = { comprar: true, lugares: [3, 9], meios: [0, 2], tempo: 4, prioridades: [6, 1], preco: 2 }
+    const b: Busca = {
+      comprar: true,
+      lugares: [3, 9],
+      meios: [0, 2],
+      tempo: 4,
+      prioridades: [6, 1],
+      preco: 2,
+    }
     expect(lerBusca(escreverBusca(b), 20)).toEqual(b)
   })
   it('recusa o que não faz sentido', () => {

@@ -19,7 +19,14 @@ export function Fundo({ atual }: { atual: number }) {
 
 const seta = (d: string) => (
   <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
-    <path d={d} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d={d}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 )
 
@@ -33,7 +40,11 @@ export function Controles({ atual, mudar }: { atual: number; mudar: (i: number) 
   useEffect(() => {
     if (!tocando) return
     const t = setInterval(() => {
-      const parado = document.hidden || document.querySelector('.photo .attr:hover, .photo .attr:focus-within, .photo .attr.shown, dialog[open]')
+      const parado =
+        document.hidden ||
+        document.querySelector(
+          '.photo .attr:hover, .photo .attr:focus-within, .photo .attr.shown, dialog[open]',
+        )
       if (!parado) mudar((atual + 1) % NO_CARROSSEL)
     }, 6500)
     return () => clearInterval(t)
@@ -51,7 +62,11 @@ export function Controles({ atual, mudar }: { atual: number; mudar: (i: number) 
       <button type="button" aria-label="Foto anterior" onClick={() => passar(-1)}>
         {seta('M10 3 5 8l5 5')}
       </button>
-      <button type="button" aria-label={tocando ? 'Pausar fotos' : 'Retomar fotos'} onClick={() => setTocando(!tocando)}>
+      <button
+        type="button"
+        aria-label={tocando ? 'Pausar fotos' : 'Retomar fotos'}
+        onClick={() => setTocando(!tocando)}
+      >
         {tocando ? (
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
             <rect x="2" y="1.5" width="2.6" height="9" rx=".6" fill="currentColor" />
@@ -59,7 +74,10 @@ export function Controles({ atual, mudar }: { atual: number; mudar: (i: number) 
           </svg>
         ) : (
           <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
-            <path d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5Z" fill="currentColor" />
+            <path
+              d="M3 1.6v8.8a.6.6 0 0 0 .9.5l7-4.4a.6.6 0 0 0 0-1L3.9 1.1a.6.6 0 0 0-.9.5Z"
+              fill="currentColor"
+            />
           </svg>
         )}
       </button>

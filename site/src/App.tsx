@@ -101,7 +101,14 @@ export function App() {
               Carregando…
             </p>
           ) : passo === 'resultado' ? (
-            <Resultado key={escreverBusca(busca)} dados={dados} fontes={fontes} busca={busca} foto={foto} editar={editar} />
+            <Resultado
+              key={escreverBusca(busca)}
+              dados={dados}
+              fontes={fontes}
+              busca={busca}
+              foto={foto}
+              editar={editar}
+            />
           ) : (
             <Passos
               passo={passo}
