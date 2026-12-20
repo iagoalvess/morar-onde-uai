@@ -13,8 +13,9 @@ dados/    baixa as fontes e gera os arquivos do site (TypeScript, Node)
   src/tempos/  cálculo dos tempos de viagem de cada bairro até cada lugar
 site/     a página (Vite, React, TypeScript, Tailwind)
   public/      dados/ (gerado; tempos/*.bin fora do git), fotos/, logos/, _headers
-marca/    ícone, fotos e logos em tamanho original
-privado/  protótipo e decisões de design (fora do git)
+transito/ gravador do feed de ônibus (Cloudflare Worker + R2), para medir a lentidão no pico
+marca/    ícone em SVG
+CONTEXTO.md  estado do projeto, decisões e visão de futuro (comece por aqui)
 ```
 
 O formato de cada arquivo que `dados/` gera e `site/` lê está em [CONTRATO.md](CONTRATO.md).

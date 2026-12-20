@@ -1,4 +1,4 @@
-// Fotos do Wikimedia Commons (ver privado/DIRECOES.md). As quatro primeiras são do carrossel.
+// Fotos do Wikimedia Commons (autores e licenças em CREDITOS.md). As quatro primeiras são do carrossel.
 export type Foto = { nome: string; autor: string; licenca: string; url: string; arquivo: string }
 
 const PV = 'Pedro Vilela / Ministério do Turismo'
