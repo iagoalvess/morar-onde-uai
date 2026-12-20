@@ -78,12 +78,9 @@ const Icone = ({ e, rotulo }: { e: Estado; rotulo?: string }) => (
 export function Atualizacoes({ dados }: { dados: Dados }) {
   const lista = itens(dados)
   const emDiaN = lista.filter(([, , e]) => e === 'ok').length
-  // O pior estado manda: atrasado é âmbar; fontes antigas ou que ainda não existem deixam o resumo neutro, nunca "tudo em dia".
-  const resumo: Estado = lista.some(([, , e]) => e === 'atrasado')
-    ? 'atrasado'
-    : emDiaN < lista.length
-      ? 'fixa'
-      : 'ok'
+  // Verde se nada do que se atualiza todo mês está atrasado: fontes antigas ou que ainda não existem
+  // não têm como ser atualizadas, então só entram na contagem do texto.
+  const resumo: Estado = lista.some(([, , e]) => e === 'atrasado') ? 'atrasado' : 'ok'
   return (
     <section className="atualizacoes">
       <h1 id="title" tabIndex={-1}>
@@ -92,7 +89,7 @@ export function Atualizacoes({ dados }: { dados: Dados }) {
       <div className={'st-resumo st-' + resumo}>
         <Icone e={resumo} />
         <p>
-          {resumo === 'ok'
+          {emDiaN === lista.length
             ? 'Todos os dados estão em dia'
             : `${emDiaN} de ${lista.length} fontes em dia${resumo === 'atrasado' ? ': há atualização atrasada' : ''}`}
         </p>

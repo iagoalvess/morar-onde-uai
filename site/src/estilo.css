@@ -1613,10 +1613,6 @@ body:has(.flutuante) .rodape {
 .st-resumo.st-atrasado {
   background: var(--alerta-fundo);
 }
-.st-resumo.st-fixa {
-  background: var(--botao);
-  color: var(--texto);
-}
 .st-fixa,
 .st-coleta {
   color: var(--texto-2);
