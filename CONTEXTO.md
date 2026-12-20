@@ -61,8 +61,12 @@ O Worker grava o feed de posição dos ônibus nos dias úteis de 1 a 7 de cada 
 
 **Ainda não feito:**
 
-1. **Publicar o site.** O autor valida localmente (`npm run dev`) e depois a publicação é feita com `npm run deploy` (os passos estão no README). O projeto Pages `morar-onde-uai` ainda não existe.
-2. **Criar o repositório público no GitHub** e os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. O `gh` não está instalado nesta máquina.
+1. ~~**Publicar o site**~~ (feito em 20/12/2026): no ar em https://morar-onde-uai.pages.dev.
+   - O projeto Pages foi criado pela API da Cloudflare: o `wrangler pages project create` (4.176) criou um Worker no lugar, que foi apagado, como o README avisa.
+   - `npm run deploy` publica normalmente.
+2. ~~**Repositório no GitHub e segredos**~~ (feito em 20/12/2026): github.com/iagoalvess/morar-onde-uai.
+   - Segredos `CLOUDFLARE_API_TOKEN` (só Cloudflare Pages: Edit) e `CLOUDFLARE_ACCOUNT_ID` cadastrados pela API do GitHub, porque o `gh` não está instalado.
+   - Os workflows têm permissão de escrita.
 3. ~~**Netimóveis**~~ (resolvido em 20/12/2026): formato `/{locacao|venda}/minas-gerais/belo-horizonte/bairros/{bairro}`, tirado do sitemap de bairros do próprio portal. 171 bairros têm página no aluguel e 237 na venda; os outros abrem a busca de BH inteira.
 4. ~~**ZAP**~~ (resolvido em 20/12/2026): o ZAP abrevia palavras sem padrão fixo (`s-pedro`, `jd-america`, `cid-nova`, `n-sra-de-fatima`) e às vezes acrescenta a regional (`sta-rita-barreiro`). O endereço de cada bairro sai do guia de bairros do ZAP: 325 de 493 casam; os outros abrem a busca de BH em vez de dar 404.
    - As exceções ficam em `site/src/lib/portais-bairros.ts`, gerado por `npm run portais -w dados -- --zap <guia.html>`.
