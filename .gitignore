@@ -23,6 +23,10 @@ Thumbs.db
 # CSVs baixados das fontes (grandes): só locais, o gerador lê daqui
 dados/brutos/
 
+# Tabelas de tempo (~10 MB, mudam todo mês): geradas por npm run tempos ou baixadas
+# da versão publicada com node .github/baixar-tempos.mjs. O indice.json fica no git.
+site/public/dados/tempos/*.bin
+
 # Referências de terceiros: só locais, não publicar
 marca/referencias/
 

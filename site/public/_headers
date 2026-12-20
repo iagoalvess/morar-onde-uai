@@ -1,0 +1,28 @@
+# Cabeçalhos do Cloudflare Pages. O site só carrega arquivos do próprio domínio;
+# links externos (portais, fontes, fotos) são navegação e não passam pela CSP.
+# style-src aceita 'unsafe-inline' por causa de atributos style no HTML (SVG, React).
+# Se ligar o Web Analytics do Cloudflare, acrescente https://static.cloudflareinsights.com
+# em script-src e https://cloudflareinsights.com em connect-src.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), payment=(), usb=(), geolocation=(self)
+  Cross-Origin-Opener-Policy: same-origin
+
+# Arquivos do build com hash no nome: nunca mudam. Fotos e logos também não;
+# para trocar uma, use um nome de arquivo novo.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/fotos/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/logos/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Os dados mudam todo mês com o mesmo nome de arquivo: uma semana no navegador,
+# e depois disso serve o guardado enquanto confere se há versão nova.
+/dados/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000

@@ -1,0 +1,40 @@
+name: Encontrou um dado errado no bairro?
+description: Conte o que está errado e, se souber, qual seria o certo.
+title: 'Dado errado: '
+labels: ['dado errado']
+body:
+  - type: input
+    id: bairro
+    attributes:
+      label: Bairro
+      placeholder: 'ex.: Santa Tereza'
+    validations:
+      required: true
+  - type: dropdown
+    id: assunto
+    attributes:
+      label: Sobre o quê?
+      options:
+        - Tempo de viagem
+        - Preço de compra ou aluguel
+        - Furtos e roubos
+        - O que tem perto (mercado, escola, saúde, parque, transporte)
+        - Barulho ou alagamento
+        - Nome, contorno ou população do bairro
+        - Outro
+    validations:
+      required: true
+  - type: textarea
+    id: errado
+    attributes:
+      label: O que aparece no site
+    validations:
+      required: true
+  - type: textarea
+    id: certo
+    attributes:
+      label: O que seria o certo e como você sabe
+      description: Um link, uma foto ou "moro lá" já ajudam.
+  - type: markdown
+    attributes:
+      value: Não escreva endereço com número, telefone ou outros dados pessoais. Este pedido fica público.

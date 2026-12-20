@@ -1,0 +1,138 @@
+# Atualização mensal dos dados: baixa as fontes, gera os JSONs, recalcula os tempos de viagem
+# (só se o GTFS, o OSM, os lugares ou o código dos tempos mudaram), testa e publica se algo mudou.
+# Vão para a main só os JSONs; os .bin de tempos ficam fora do git e seguem direto para o Pages.
+# Roda todo dia 20 e à mão (Actions → Dados → Run workflow).
+name: Dados
+
+on:
+  schedule:
+    - cron: '0 9 20 * *' # dia 20, 6h em Brasília
+  workflow_dispatch:
+    inputs:
+      forcar_tempos:
+        description: Recalcular os tempos mesmo sem mudança no GTFS/OSM
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340 # o runner gratuito para em 6 h
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # O que entra na conta dos tempos. Mudou um desses, os tempos são recalculados.
+      ENTRADAS_TEMPOS: dados/brutos/*gtfs* dados/brutos/*.osm.pbf site/public/dados/lugares.json dados/src/tempos
+    steps:
+      - uses: actions/checkout@v4
+
+      # O runner vem com ~14 GB livres; sobram ~30 GB sem os SDKs que não usamos.
+      - name: Libera disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - run: npm ci
+
+      # Guarda os downloads entre execuções. A chave muda a cada run para sempre salvar a versão mais nova.
+      - name: Restaura dados/brutos/
+        uses: actions/cache/restore@v4
+        with:
+          path: dados/brutos
+          key: brutos-${{ github.run_id }}
+          restore-keys: brutos-
+
+      - run: npm run baixar
+
+      - name: Salva dados/brutos/
+        uses: actions/cache/save@v4
+        with:
+          path: dados/brutos
+          key: brutos-${{ github.run_id }}
+
+      - run: npm run gerar
+
+      - name: Os tempos precisam ser recalculados?
+        id: tempos
+        run: |
+          shopt -s nullglob
+          arquivos=$(find $ENTRADAS_TEMPOS -type f 2>/dev/null | LC_ALL=C sort)
+          if ! grep -q '^dados/brutos/' <<< "$arquivos"; then
+            echo "::warning::GTFS ou OSM não encontrado em dados/brutos/; recalculando por garantia."
+            hash=sem-fontes
+          else
+            hash=$(sha256sum $arquivos | sha256sum | cut -d' ' -f1)
+          fi
+          anterior=$(cat .github/tempos.sha256 2>/dev/null || true)
+          echo "hash=$hash" >> "$GITHUB_OUTPUT"
+          if [ "$hash" = "$anterior" ] && [ "${{ inputs.forcar_tempos }}" != "true" ]; then
+            echo "Entradas iguais às do último cálculo ($hash): tempos mantidos."
+            echo "calcular=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "calcular=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Calcula os tempos
+        if: steps.tempos.outputs.calcular == 'true'
+        run: |
+          npm run tempos
+          [ "${{ steps.tempos.outputs.hash }}" = sem-fontes ] || echo "${{ steps.tempos.outputs.hash }}" > .github/tempos.sha256
+
+      # Tempos mantidos: os .bin não estão no git, então vêm da versão publicada.
+      - name: Baixa as tabelas de tempo publicadas
+        if: steps.tempos.outputs.calcular != 'true'
+        run: node .github/baixar-tempos.mjs
+
+      - run: npm run test
+
+      - name: O que mudou?
+        id: mudou
+        run: |
+          if [ -n "$(git status --porcelain -- site/public/dados .github/tempos.sha256)" ]; then
+            git status --short -- site/public/dados .github/tempos.sha256
+            echo "commit=true" >> "$GITHUB_OUTPUT"
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          elif [ "${{ steps.tempos.outputs.calcular }}" = true ]; then
+            echo "Só os .bin de tempos foram refeitos: publica sem commit."
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nada mudou."
+          fi
+
+      - name: Build
+        if: steps.mudou.outputs.publicar == 'true'
+        run: |
+          npm run build
+          grande=$(find site/dist -type f -size +25M)
+          [ -z "$grande" ] || { echo "Arquivo acima de 25 MiB (limite do Pages): $grande"; exit 1; }
+          [ "$(find site/dist -type f | wc -l)" -le 20000 ] || { echo 'Mais de 20 mil arquivos (limite do Pages)'; exit 1; }
+
+      - name: Publica no Cloudflare Pages
+        if: steps.mudou.outputs.publicar == 'true' && env.CLOUDFLARE_API_TOKEN != ''
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy site/dist --project-name=morar-onde-uai --branch=main
+
+      # Depois de publicar, para o indice.json da main sempre bater com os .bin publicados.
+      # Os .bin estão no .gitignore: o commit leva só os JSONs e a impressão digital dos tempos.
+      - name: Commit na main
+        if: steps.mudou.outputs.commit == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/public/dados .github/tempos.sha256
+          git commit -m "dados: atualização de $(date -u +%Y-%m)"
+          git push
