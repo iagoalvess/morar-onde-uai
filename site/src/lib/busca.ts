@@ -32,13 +32,16 @@ export type Busca = {
   preco: number // índice de PRECOS[comprar]; 0 = sem limite
 }
 
+/** Onde a linha do preço começa: até R$ 2.000 de aluguel ou até R$ 400 mil na compra. */
+export const PRECO_INICIAL = [PRECOS[0].indexOf(2000), PRECOS[1].indexOf(400000)] as const
+
 export const BUSCA_INICIAL: Busca = {
   comprar: false,
   lugares: [],
   meios: [0],
   tempo: 3,
   prioridades: [],
-  preco: 0,
+  preco: PRECO_INICIAL[0],
 }
 
 export const limite = (b: Busca) => PRECOS[b.comprar ? 1 : 0][b.preco] ?? 0

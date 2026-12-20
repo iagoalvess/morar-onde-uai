@@ -1,6 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { Controles, Fundo } from '../componentes/Carrossel.tsx'
-import { type Busca, MAX_PRIORIDADES, MEIOS, PRECOS, PRIORIDADES, TEMPOS } from '../lib/busca.ts'
+import {
+  type Busca,
+  MAX_PRIORIDADES,
+  PRECO_INICIAL,
+  MEIOS,
+  PRECOS,
+  PRIORIDADES,
+  TEMPOS,
+} from '../lib/busca.ts'
 import { dinheiro } from '../lib/textos.ts'
 import type { Lugar } from '../lib/tipos.ts'
 import { Lugares } from './Lugares.tsx'
@@ -63,15 +71,17 @@ function Preco({ valores, indice, mudar }: Preco) {
   const fim = valores.length - 1
   const v = valores[indice]
   const rotulo = v ? 'Até ' + dinheiro(v) : 'Sem limite'
+  const pos = indice === 0 ? fim : indice - 1
   return (
-    <div className="preco">
+    // --p: quanto da faixa fica preenchido (de branco) até a bolinha
+    <div className="preco" style={{ '--p': (pos / fim) * 100 + '%' } as React.CSSProperties}>
       <output htmlFor="preco">{rotulo}</output>
       <input
         id="preco"
         type="range"
         min={0}
         max={fim}
-        value={indice === 0 ? fim : indice - 1}
+        value={pos}
         aria-label="Valor máximo"
         aria-valuetext={rotulo}
         onChange={(e) => mudar(+e.target.value === fim ? 0 : +e.target.value + 1)}
@@ -205,7 +215,7 @@ export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudar
         editando={editando}
         escolher={(comprar) => {
           const mudou = comprar !== busca.comprar
-          mudar(mudou ? { comprar, preco: 0 } : { comprar })
+          mudar(mudou ? { comprar, preco: PRECO_INICIAL[comprar ? 1 : 0] } : { comprar })
           ir(editando && !mudou ? 'resultado' : 'preco')
         }}
       />

@@ -586,12 +586,12 @@ p {
 .preco input::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: light-dark(#b8b8b8, #3a3a3a);
+  background: linear-gradient(to right, var(--forte) var(--p), light-dark(#b8b8b8, #3a3a3a) var(--p));
 }
 .preco input::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: light-dark(#b8b8b8, #3a3a3a);
+  background: linear-gradient(to right, var(--forte) var(--p), light-dark(#b8b8b8, #3a3a3a) var(--p));
 }
 .preco input::-webkit-slider-thumb {
   width: 24px;
