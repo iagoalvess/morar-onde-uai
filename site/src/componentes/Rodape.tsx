@@ -17,7 +17,7 @@ export function Rodape() {
           <button type="button" onClick={() => abrirMenu('termos')}>
             Termos de uso
           </button>
-          <a href="/atualizacoes">Dados</a>
+          <a href="/dados">Dados</a>
         </nav>
         <p className="rodape-feito">Feito em Belo Horizonte</p>
       </div>

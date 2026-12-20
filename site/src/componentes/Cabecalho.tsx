@@ -98,7 +98,7 @@ export function Cabecalho() {
   const fechar = () => menu.current?.close()
   const ir = (id: string | null) => {
     fechar()
-    // Fora da página inicial (em /atualizacoes), volta para ela.
+    // Fora da página inicial (em /dados), volta para ela.
     if (location.pathname !== '/') location.assign('/' + (id ? '#' + id : ''))
     else if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     else scrollTo({ top: 0, behavior: 'smooth' })

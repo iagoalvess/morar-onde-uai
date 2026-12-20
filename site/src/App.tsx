@@ -10,9 +10,10 @@ import { Lugares } from './passos/Lugares.tsx'
 import { CaixaFlutuante, type Passo, Passos } from './passos/Passos.tsx'
 import { Resultado } from './resultado/Resultado.tsx'
 
-// Página única; /atualizacoes é escolhida pelo caminho (o Pages e o Vite devolvem o index.html para ela).
+// Página única; /dados (a página "Dados") é escolhida pelo caminho (o Pages e o Vite devolvem o index.html
+// para ela). Os arquivos ficam em /dados/..., sem conflito: /dados/ (com barra) redireciona em public/_redirects.
 const TITULO = document.title
-const naAtualizacoes = () => location.pathname.replace(/\/+$/, '') === '/atualizacoes'
+const naAtualizacoes = () => location.pathname.replace(/\/+$/, '') === '/dados'
 const NA_PAGINA = naAtualizacoes()
 if (NA_PAGINA) document.title = 'Dados · Morar onde, uai?'
 
@@ -44,14 +45,14 @@ export function App() {
       .catch(() => setErro(true))
   }, [lerEndereco])
 
-  // Voltar do navegador depois de sair de /atualizacoes pela caixa flutuante: recarrega a página certa.
+  // Voltar do navegador depois de sair de /dados pela caixa flutuante: recarrega a página certa.
   useEffect(() => {
     const voltar = () => naAtualizacoes() !== atualizacoes && location.reload()
     addEventListener('popstate', voltar)
     return () => removeEventListener('popstate', voltar)
   }, [atualizacoes])
 
-  // Vindo do menu em /atualizacoes: "/#guide" ou "/#sources" só existem depois dos dados.
+  // Vindo do menu em /dados: "/#guide" ou "/#sources" só existem depois dos dados.
   useEffect(() => {
     if (dados && /^#(guide|sources)$/.test(location.hash))
       document.getElementById(location.hash.slice(1))?.scrollIntoView()

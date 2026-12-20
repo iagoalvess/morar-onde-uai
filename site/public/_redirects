@@ -1,0 +1,2 @@
+# Página "Dados" sem barra no fim: /dados/ cairia na regra de cache de /dados/* do _headers.
+/dados/ /dados 301
