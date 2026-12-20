@@ -192,10 +192,11 @@ const preco = vendas.map((v) => {
 const m2Cidade = Math.round(mediana(vendas.flat().map((x) => x.m2)) ?? 0)
 
 // ================= aluguel (anúncios + ITBI; ver src/aluguel/modelo.ts) =================
-// Modelo a partir de 5 vendas: abaixo disso a mediana de venda não diz nada. Quem decide se publica é a incerteza.
+// Modelo a partir de 5 vendas de casa ou apartamento: abaixo disso a mediana não diz nada, e outras vendas (lote,
+// barracão) baixam o m² (Maria Goretti saía a R$ 14/m² com 3 casas). Quem decide se publica é a incerteza.
 const entAluguel = preco.map((p, i) => ({
   regional: geo[i]!.sigla,
-  venda: p && p.vendas >= 5 ? p : null,
+  venda: p && p.apartamentos + p.casas >= 5 ? p : null,
 }))
 const refAluguel = observacoes(REF_ALUGUEL, casar)
 const coefAluguel = ajustar(refAluguel.obs, entAluguel)

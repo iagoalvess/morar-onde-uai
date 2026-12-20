@@ -32,7 +32,7 @@ const bairros = B.bairros as Bairro[]
 const casar = casarBairros(bairros.map((b) => b.nome))
 const ent: Entrada[] = bairros.map((b) => ({
   regional: b.regional,
-  venda: b.preco && b.preco.vendas >= 5 ? b.preco : null,
+  venda: b.preco && b.preco.apartamentos + b.preco.casas >= 5 ? b.preco : null,
 }))
 const { obs, semCasar } = observacoes(REF_ALUGUEL, casar)
 
