@@ -52,15 +52,21 @@ metade; o site leria `Uint8Array` em vez de `Uint16Array`.)
 - **Bicicleta:** potência constante de 110 W, 85 kg, Crr 0,006, CdA 0,5 m²; teto de 22 km/h no plano e 30 km/h na
   descida; 8 km/h em calçadão/trilha sem permissão explícita; sem escadas nem vias expressas; **na contramão de mão
   única vai empurrada** (tempo de quem anda).
-- **Carro:** mão de direção (`oneway`, rotatórias, `motorway`); velocidade por tipo de via × fator de lentidão no pico
-  (tabela `CARRO` em `vias.ts`). Os fatores são **estimativa** (põem as arteriais em 17–23 km/h no pico e já embutem
-  semáforos), iguais de manhã e à tarde. Para usar dados de trânsito medidos, troque `velCarro` (ex.: velocidade por
-  trecho e horário). Não inclui tempo para estacionar.
+- **Carro:** mão de direção (`oneway`, rotatórias, `motorway`). Não inclui tempo para estacionar. Velocidade no pico:
+  - **com lentidão medida** (`dados/transito/fatores.json`, gerado pela análise de `transito/LEIAME.md`): velocidade
+    livre do tipo de via ÷ fator da célula de 250 m onde fica o meio da aresta (meio da reta entre as pontas). A ida usa
+    o fator da `manha` e a volta o da `tarde`, então o carro passa a ter dois custos: as arestas invertidas (de onde sai
+    a ida) levam o da manhã, e as para frente (de onde sai a volta), o da tarde;
+  - **sem medida** (célula ausente, fator `null` ou arquivo sem células): velocidade por tipo de via × fator de lentidão
+    da tabela `CARRO` em `vias.ts`. Esses fatores são **estimativa** (põem as arteriais em 17–23 km/h no pico e já
+    embutem semáforos), iguais de manhã e à tarde. Com `celulas: {}`, as tabelas de carro saem idênticas às de antes da
+    medida.
+  - A `fonte` do carro em `indice.json` diz se houve medida e de que semana.
 - **Encaixe:** cada ponto vai ao vértice mais próximo da maior componente fortemente conexa do modo; a distância entra
   como caminhada (4,5 km/h × 1,3).
 - **Cálculo:** para cada lugar e modo, um Dijkstra nas arestas invertidas dá o tempo de todo ponto **até** o lugar (ida)
   e um Dijkstra para a frente dá o tempo **do** lugar a todo ponto (volta). Ida e volta diferem pela subida (a pé e de
-  bicicleta) e pela mão de direção.
+  bicicleta), pela mão de direção e, de carro, pela lentidão medida de manhã e à tarde.
 
 ## Ônibus e metrô (`transporte.ts`, `raptor.ts`)
 
@@ -100,6 +106,11 @@ metade; o site leria `Uint8Array` em vez de `Uint16Array`.)
 | carro: mediana de ida ÷ volta                           | 1,00       | 0,90–1,10     |
 | ônibus+metrô mais de 2 min pior que só ônibus           | 0 ‰        | ≤ 5 ‰         |
 
+A faixa de 0,90–1,10 da razão de carro vale também com lentidão medida: ela é a **mediana** sobre todos os pares, e a
+diferença entre os picos aparece em parte da cidade e para os dois lados (centro mais lento de manhã para quem chega,
+à tarde para quem sai). Se a medida real tirar a mediana da faixa, é sinal de erro (ex.: manhã e tarde trocadas) antes
+de ser trânsito: confira os fatores médios de cada pico em `fatores.json` antes de alargar a faixa.
+
 Outros valores para conferir a olho: Savassi → Praça Sete de carro 9 min, Venda Nova → Praça Sete de carro 38 min,
 Centro → Mangabeiras de bicicleta 40 min subindo e 15 descendo.
 
@@ -109,5 +120,6 @@ a 1 km do ponto escolhido); metrô 91 % (normal: só quem mora a até 1 km de um
 ## Testes
 
 `npx vitest run dados/src/tempos` roda `tempos.test.ts`, só com fixtures pequenas (o CI não baixa dados): UTM, protobuf,
-zip, interpolação do relevo, velocidades, mão única e contramão de bicicleta no grafo, Dijkstra, RAPTOR com baldeação e
+zip, interpolação do relevo, velocidades, mão única e contramão de bicicleta no grafo, lentidão medida do carro (`fixture-fatores.json`: célula lenta
+de manhã deixa a ida mais lenta que a volta; célula ausente usa o padrão), Dijkstra, RAPTOR com baldeação e
 espera, mediana, amostragem de pontos, calendário e tempos do metrô.

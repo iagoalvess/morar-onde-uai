@@ -95,7 +95,8 @@ export function validar({ bairros, lugares, matrizes, grafo }: Contexto): string
     confere(`bairros vizinhos sem rota a pé (${pares.size} pares)`, sem, 0, 0)
   }
 
-  // Carro: em média quase simétrico (as mãos únicas desviam um pouco em cada sentido).
+  // Carro: em média quase simétrico (as mãos únicas desviam um pouco em cada sentido). Com lentidão medida, manhã e
+  // tarde diferem por região e para os dois lados; a mediana fora da faixa aponta erro (ex.: picos trocados). LEIAME.
   const razoes: number[] = []
   const { ida, volta } = matrizes.carro
   for (let i = 0; i < ida.length; i++)

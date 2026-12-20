@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { deflateRawSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { Dijkstra } from './dijkstra.ts'
-import { SEM_ROTA, minutos, porBairro } from './gerar.ts'
+import { SEM_ROTA, carregarFatores, fonteCarro, minutos, porBairro } from './gerar.ts'
 import { Pb } from './pbf.ts'
 import { amostrar, dentro, lerWkt } from './pontos.ts'
 import { type Rede, Raptor, mediana } from './raptor.ts'
@@ -160,6 +160,46 @@ describe('grafo de vias', () => {
   })
   it('arestas invertidas dão o tempo até o destino', () => {
     expect(dj.rodar(g.modos.pe.contra, 2)[0]).toBeCloseTo(t('pe', 0, 2), 3)
+  })
+})
+
+describe('carro com lentidão medida (fatores.json)', () => {
+  // Rua residencial de mão dupla (padrão: 25 km/h × 0,6 = 15 km/h no pico), em dois trechos de 100 m:
+  // 0→1 na célula "0_0" (manhã ×2, tarde null) e 2→3 numa célula que não está no arquivo.
+  const fatores = carregarFatores(new URL('./fixture-fatores.json', import.meta.url))!
+  const nos = {
+    ids: [1, 2, 3, 4],
+    e: Float64Array.from([100, 100, 100, 100]),
+    n: Float64Array.from([100, 200, 600, 700]),
+  }
+  const g = montarGrafo(
+    nos,
+    [
+      { tags: { highway: 'residential' }, refs: [1, 2] },
+      { tags: { highway: 'residential' }, refs: [3, 4] },
+    ],
+    null,
+    [100, 100],
+    fatores,
+  )
+  const dj = new Dijkstra(g.n, 8)
+  // ida: arestas invertidas (pico da manhã); volta: para frente (pico da tarde)
+  const ida = (a: number, b: number) => dj.rodar(g.modos.carro.contra, b)[a]!
+  const volta = (a: number, b: number) => dj.rodar(g.modos.carro.frente, a)[b]!
+  const padrao = 100 / (15 / 3.6)
+  it('célula lenta de manhã: ida mais lenta que a volta', () => {
+    expect(ida(0, 1)).toBeCloseTo(100 / (25 / 3.6 / 2), 3) // 12,5 km/h
+    expect(volta(0, 1)).toBeCloseTo(padrao, 3) // tarde null → padrão
+    expect(ida(0, 1)).toBeGreaterThan(volta(0, 1))
+  })
+  it('célula ausente: vale o padrão nos dois sentidos', () => {
+    expect(ida(2, 3)).toBeCloseTo(padrao, 3)
+    expect(volta(2, 3)).toBeCloseTo(padrao, 3)
+  })
+  it('a fonte diz de onde veio a lentidão', () => {
+    expect(fonteCarro(fatores)).toContain('medida pelos ônibus da BHTrans, semana de 01/02/2027')
+    expect(fonteCarro({ ...fatores, celulas: {} })).not.toContain('BHTrans')
+    expect(fonteCarro(null)).toBe(fonteCarro({ ...fatores, celulas: {} }))
   })
 })
 

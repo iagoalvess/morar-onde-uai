@@ -2,6 +2,7 @@
 // Os vértices são os nós do OSM onde vias se cruzam, mais um a cada ~60 m ao longo de cada via, para o ponto de
 // partida nunca ficar longe de um vértice. A inclinação vem do relevo, amostrado a cada 20 m.
 
+import type { Fatores } from '../transito/analise.ts'
 import type { ViaLida } from './pbf.ts'
 import { type Relevo, altitude } from './relevo.ts'
 
@@ -38,8 +39,8 @@ export function velBici(s: number): number {
 /**
  * Carro: velocidade livre (km/h) por tipo de via e fator de lentidão no pico (dia útil, 7h–8h30 e 17h–18h30).
  * Os fatores são uma estimativa (documentada no LEIAME): já embutem semáforos e cruzamentos, e põem as avenidas
- * arteriais em torno de 17–23 km/h no pico. Para trocar por dados de trânsito medidos, basta mudar `velCarro`
- * (ex.: velocidade por trecho e horário).
+ * arteriais em torno de 17–23 km/h no pico. Onde há lentidão medida (`dados/transito/fatores.json`),
+ * `velCarroPico` usa velocidade livre ÷ fator da célula; sem medida, vale esta tabela.
  */
 export const CARRO: Record<string, { livre: number; pico: number }> = {
   motorway: { livre: 80, pico: 0.4 },
@@ -61,6 +62,19 @@ export const CARRO: Record<string, { livre: number; pico: number }> = {
 export const velCarro = (highway: string): number => {
   const c = CARRO[highway]
   return c ? (c.livre * c.pico) / 3.6 : 0
+}
+
+/** Lentidão medida no pico (`manha` ou `tarde`) na célula de 250 m do ponto (e, n); null se não houver. */
+export function fatorDa(f: Fatores | null, e: number, n: number, pico: 'manha' | 'tarde'): number | null {
+  if (!f) return null
+  const lado = f.grade.lado
+  return f.celulas[`${Math.floor(e / lado) * lado}_${Math.floor(n / lado) * lado}`]?.[pico] ?? null
+}
+
+/** Velocidade de carro no pico (m/s): livre ÷ fator medido; sem fator, `padrao` (livre × pico da tabela). */
+export function velCarroPico(highway: string, padrao: number, fator: number | null): number {
+  const c = CARRO[highway]
+  return c && fator ? c.livre / 3.6 / fator : padrao
 }
 
 // ---------- permissões ----------
@@ -134,9 +148,12 @@ export interface Adjacencia {
 }
 
 export interface GrafoModo {
-  /** para frente: tempo saindo de u */
+  /** para frente: tempo saindo de u. Carro: custo do pico da tarde (a volta sai daqui). */
   frente: Adjacencia
-  /** ao contrário: arestas invertidas (Dijkstra a partir do destino dá o tempo de todo mundo até ele) */
+  /**
+   * ao contrário: arestas invertidas (Dijkstra a partir do destino dá o tempo de todo mundo até ele).
+   * Carro: custo do pico da manhã (a ida sai daqui).
+   */
   contra: Adjacencia
   /** 1 = vértice na maior componente fortemente conexa (é onde os pontos se encaixam) */
   principal: Uint8Array
@@ -152,11 +169,15 @@ export interface Grafo {
 class Arestas {
   de: number[] = []
   para: number[] = []
+  /** custo da ida (pico da manhã): vai para as arestas invertidas */
   custo: number[] = []
-  add(a: number, b: number, c: number) {
+  /** custo da volta (pico da tarde): vai para as arestas para frente. Só o carro difere. */
+  custoTarde: number[] = []
+  add(a: number, b: number, c: number, cTarde = c) {
     this.de.push(a)
     this.para.push(b)
     this.custo.push(c)
+    this.custoTarde.push(cTarde)
   }
 }
 
@@ -214,6 +235,7 @@ export function montarGrafo(
   vias: ViaLida[],
   relevo: Relevo | null,
   centro: [number, number],
+  fatores: Fatores | null = null,
 ): Grafo {
   const n = nos.ids.length
   const indice = new Map<number, number>()
@@ -244,14 +266,14 @@ export function montarGrafo(
       const b = idx[j]!
       comprimento += Math.hypot(nos.e[b]! - nos.e[a]!, nos.n[b]! - nos.n[a]!)
       if (j === idx.length - 1 || usos[b]! >= 2 || comprimento >= 60) {
-        emitir(idx.slice(inicio, j + 1), rg)
+        emitir(idx.slice(inicio, j + 1), rg, v.tags.highway ?? '')
         inicio = j
         comprimento = 0
       }
     }
   }
 
-  function emitir(trecho: number[], rg: Regras) {
+  function emitir(trecho: number[], rg: Regras, highway: string) {
     const u = trecho[0]!
     const w = trecho.at(-1)!
     if (u === w) return
@@ -305,9 +327,13 @@ export function montarGrafo(
       arestas.bicicleta.add(w, u, rg.mao === 1 ? peVolta : biVolta)
     }
     if (rg.carro) {
-      const t = total / rg.carro
-      if (rg.mao >= 0) arestas.carro.add(u, w, t)
-      if (rg.mao <= 0) arestas.carro.add(w, u, t)
+      // Lentidão da célula do ponto médio da aresta (meio da reta entre as pontas).
+      const me = (nos.e[u]! + nos.e[w]!) / 2
+      const mn = (nos.n[u]! + nos.n[w]!) / 2
+      const manha = total / velCarroPico(highway, rg.carro, fatorDa(fatores, me, mn, 'manha'))
+      const tarde = total / velCarroPico(highway, rg.carro, fatorDa(fatores, me, mn, 'tarde'))
+      if (rg.mao >= 0) arestas.carro.add(u, w, manha, tarde)
+      if (rg.mao <= 0) arestas.carro.add(w, u, manha, tarde)
     }
   }
 
@@ -315,7 +341,7 @@ export function montarGrafo(
   const modos = {} as Record<ModoVia, GrafoModo>
   for (const m of MODOS_VIA) {
     const a = arestas[m]
-    const frente = csr(n, a.de, a.para, a.custo)
+    const frente = csr(n, a.de, a.para, a.custoTarde)
     const contra = csr(n, a.para, a.de, a.custo)
     let s = -1
     let dmin = Infinity

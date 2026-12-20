@@ -1,8 +1,9 @@
 // Gera site/public/dados/tempos/: indice.json e os .bin (Uint16, minutos; linha = bairro, coluna = lugar).
 // Uso: npm run tempos -w dados. Método e fontes: LEIAME.md.
 
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import type { Fatores } from '../transito/analise.ts'
 import { SAIDA } from './baixar.ts'
 import { carregarVias } from './osm.ts'
 import { emParalelo } from './paralelo.ts'
@@ -41,6 +42,36 @@ export function porBairro(
   return m
 }
 
+/** `dados/transito/fatores.json`, ou null se não existir (o CI não tem). */
+export function carregarFatores(
+  arquivo = new URL('../../transito/fatores.json', import.meta.url),
+): Fatores | null {
+  return existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, 'utf8')) as Fatores) : null
+}
+
+const FONTE_CARRO =
+  'Ruas do OpenStreetMap com mão de direção; velocidade por tipo de via reduzida no pico (fatores estimados, ver LEIAME)'
+
+/** "2027-02-01" → "01/02/2027" */
+const br = (d: string) => d.split('-').toReversed().join('/')
+
+/** Fonte do modo carro: diz de onde veio a lentidão. */
+export function fonteCarro(f: Fatores | null): string {
+  if (!f || Object.keys(f.celulas).length === 0) return FONTE_CARRO
+  const dias = f.dias
+  const quando =
+    dias.length === 0
+      ? ''
+      : Date.parse(dias.at(-1)!) - Date.parse(dias[0]!) < 7 * 864e5
+        ? `, semana de ${br(dias[0]!)}`
+        : `, dias úteis de ${br(dias[0]!)} a ${br(dias.at(-1)!)}`
+  return (
+    'Ruas do OpenStreetMap com mão de direção; lentidão no pico medida pelos ônibus da BHTrans' +
+    quando +
+    '; onde não houve medida, velocidade por tipo de via reduzida no pico (fatores estimados, ver LEIAME)'
+  )
+}
+
 async function main() {
   const t0 = Date.now()
   const passo = (s: string) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)} s] ${s}`)
@@ -60,7 +91,9 @@ async function main() {
   const e = new Float64Array(osm.nos.ids.length)
   const n = new Float64Array(osm.nos.ids.length)
   osm.nos.ids.forEach((_, i) => ([e[i], n[i]] = paraUtm(osm.nos.lat[i]!, osm.nos.lon[i]!)))
-  const grafo: Grafo = montarGrafo({ ids: osm.nos.ids, e, n }, osm.vias, relevo, PRACA_SETE)
+  const fatores = carregarFatores()
+  const grafo: Grafo = montarGrafo({ ids: osm.nos.ids, e, n }, osm.vias, relevo, PRACA_SETE, fatores)
+  passo(`lentidão medida do carro: ${Object.keys(fatores?.celulas ?? {}).length} células`)
   passo(
     `grafo: ${grafo.n} nós; arestas ${MODOS_VIA.map((m) => `${m} ${grafo.modos[m].frente.dest.length}`).join(', ')}`,
   )
@@ -163,8 +196,7 @@ async function main() {
     pe: 'Ruas e caminhos do OpenStreetMap (© colaboradores do OSM, ODbL) com o relevo das curvas de nível de 5 m da PBH; velocidade pela inclinação (função de Tobler), escadas mais lentas, sem vias expressas',
     bicicleta:
       'Ruas do OpenStreetMap com o relevo da PBH; ciclista de potência constante (110 W, 85 kg), até 22 km/h no plano e 30 km/h na descida, sem escadas, empurrando na contramão',
-    carro:
-      'Ruas do OpenStreetMap com mão de direção; velocidade por tipo de via reduzida no pico (fatores estimados, ver LEIAME)',
+    carro: fonteCarro(fatores),
   }
   mkdirSync(SAIDA, { recursive: true })
   const modos = {} as Record<Modo, { ida: string; volta: string; fonte: string }>
