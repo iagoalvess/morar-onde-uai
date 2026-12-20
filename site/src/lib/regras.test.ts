@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { bairrosFixture, indiceFixture, lugaresFixture, matrizFixture } from '../fixtures.ts'
-import { BUSCA_INICIAL, escreverBusca, lerBusca, modosDosMeios, type Busca } from './busca.ts'
-import { atende, cabe, METROS_MINIMOS, ordenar, sugerir } from './regras.ts'
+import {
+  BUSCA_INICIAL,
+  escreverBusca,
+  lerBusca,
+  limitesAuxiliares,
+  modosDosMeios,
+  type Busca,
+} from './busca.ts'
+import { atende, cabe, METROS_MINIMOS, ordenar, poucaOferta, segurancaComparavel, sugerir } from './regras.ts'
 import { coluna, melhoresTrajetos } from './tempos.ts'
 import type { Bairro } from './tipos.ts'
 
@@ -45,6 +52,55 @@ describe('orçamento', () => {
   })
 })
 
+const mudar = (b: Bairro, extra: Partial<Bairro>) => (x: Bairro) => (x === b ? { ...x, ...extra } : x)
+/** Confere que os de pouca oferta vêm todos depois e devolve a marcação de cada linha. */
+const ordemPorOferta = (linhas: ReturnType<typeof ordenar>, b: Busca) => {
+  const f = linhas.map((r) => poucaOferta(r, b))
+  expect(f).toEqual(f.toSorted((x, y) => Number(x) - Number(y)))
+  return f
+}
+const matriz1 = (t: number) => {
+  const v = new DataView(new ArrayBuffer(2))
+  v.setUint16(0, t, true)
+  return v.buffer
+}
+
+describe('pouca oferta', () => {
+  const semVendas = { anuncios: 0, preco: { ...savassi.preco!, confiavel: false } }
+  // Savassi atende comércio e viria cedo; sem vendas nem anúncios, cai para depois de todos os outros.
+  const dados = { ...bairrosFixture, bairros: bairros.map(mudar(savassi, semVendas)) }
+  const busca: Busca = { ...BUSCA_INICIAL, comprar: false, prioridades: [1], preco: 0 }
+  it('no aluguel, sem vendas e sem anúncios vai para o fim', () => {
+    const f = ordemPorOferta(ordenar(dados, null, busca), busca)
+    expect(f).toContain(true)
+    expect(f[0]).toBe(false)
+  })
+  it('sem anúncios mas com vendas não cai (a referência de anúncios é uma fonte só)', () => {
+    const soVendas = { ...bairrosFixture, bairros: bairros.map(mudar(savassi, { anuncios: 0 })) }
+    const r = ordenar(soVendas, null, busca).find((x) => x.b.id === savassi.id)!
+    expect(poucaOferta(r, busca)).toBe(false)
+  })
+  it('na compra, sem vendas suficientes vai para o fim', () => {
+    const compra = { ...busca, comprar: true }
+    expect(ordemPorOferta(ordenar(dados, null, compra), compra)).toContain(true)
+  })
+})
+
+describe('bairros sem moradores e segurança', () => {
+  it('área sem moradores não entra', () => {
+    const dados = {
+      ...bairrosFixture,
+      bairros: bairros.map((b) => (b === savassi ? { ...b, populacao: 0 } : b)),
+    }
+    const busca: Busca = { ...BUSCA_INICIAL, prioridades: [1], preco: 0 }
+    expect(ordenar(dados, null, busca).map((r) => r.b.id)).not.toContain(savassi.id)
+  })
+  it('com poucos registros, segurança não conta como atendida', () => {
+    const s = { ...savassi.seguranca!, roubos12m: 2, furtos12m: 3, porKm2: 1 }
+    expect(segurancaComparavel({ ...savassi, seguranca: s })).toBe(false)
+    expect(atende({ ...savassi, seguranca: s }, cidade)[3]).toBe(false)
+  })
+})
 describe('prioridades', () => {
   it('segue os limites do protótipo', () => {
     const ok = atende(savassi, cidade)
@@ -95,9 +151,41 @@ describe('matrizes de tempo', () => {
     expect([...coluna(v.buffer, 2, 3, 2)]).toEqual([Infinity, 300])
     expect(() => coluna(v.buffer, 3, 3, 0)).toThrow('tamanho inesperado')
   })
-  it('ônibus e metrô juntos usam o arquivo combinado', () => {
-    expect(modosDosMeios([0, 1, 4])).toEqual(['onibus_metro', 'carro'])
-    expect(modosDosMeios([1])).toEqual(['metro'])
+  it('ônibus e metrô juntos usam o arquivo combinado, mais o metrô sem folga e a caminhada', () => {
+    expect(modosDosMeios([0, 1, 4])).toEqual(['onibus_metro', 'carro', 'metro', 'pe'])
+    expect(modosDosMeios([0, 2])).toEqual(['onibus', 'pe'])
+    expect(modosDosMeios([1])).toEqual(['metro', 'pe'])
+    expect(modosDosMeios([4])).toEqual(['carro'])
+    expect(limitesAuxiliares([0])).toEqual({ pe: { max: 20 } })
+    expect(limitesAuxiliares([1, 4])).toEqual({ pe: { max: 20 } })
+    expect(limitesAuxiliares([0, 2])).toEqual({})
+  })
+  it('sem volta no modo da ida, usa a melhor volta de outro e diz qual', () => {
+    const metro = { modo: 'metro' as const, ida: matriz1(20), volta: matriz1(65535) }
+    const om = { modo: 'onibus_metro' as const, ida: matriz1(30), volta: matriz1(30) }
+    expect(melhoresTrajetos([om, metro], 1, 1, [0])[0]![0]).toEqual({
+      ida: 20,
+      volta: 45,
+      modo: 'metro',
+      modoVolta: 'onibus_metro',
+    })
+    expect(melhoresTrajetos([metro], 1, 1, [0])[0]![0]).toEqual({ ida: 20, volta: Infinity, modo: 'metro' })
+    // volta a pé auxiliar também respeita o limite; mais de 3 h vira sem rota
+    const pe = (v: number) => ({ modo: 'pe' as const, ida: matriz1(60), volta: matriz1(v) })
+    const aux = { pe: { max: 20 } }
+    expect(melhoresTrajetos([metro, pe(46)], 1, 1, [0], 65535, aux)[0]![0]!.volta).toBe(Infinity)
+    expect(melhoresTrajetos([metro, pe(18)], 1, 1, [0], 65535, aux)[0]![0]!.volta).toBe(18)
+    expect(melhoresTrajetos([{ ...metro, ida: matriz1(476) }], 1, 1, [0])[0]![0]!.ida).toBe(Infinity)
+  })
+  it('caminhada auxiliar só até o limite; a volta é a do modo da ida', () => {
+    // 1 bairro, 1 lugar. Ônibus: 10 min (vira 15 com a folga), volta 12. A pé: 14 de ida, 20 de volta.
+    const onibus = { modo: 'onibus' as const, ida: matriz1(10), volta: matriz1(12) }
+    const t = (pe: number) =>
+      melhoresTrajetos([onibus, { modo: 'pe', ida: matriz1(pe), volta: matriz1(20) }], 1, 1, [0], 65535, {
+        pe: { max: 15 },
+      })[0]![0]!
+    expect(t(14)).toEqual({ ida: 14, volta: 20, modo: 'pe' })
+    expect(t(16)).toEqual({ ida: 15, volta: 18, modo: 'onibus' })
   })
 })
 
@@ -108,7 +196,7 @@ describe('busca no endereço', () => {
       lugares: [3, 9],
       meios: [0, 2],
       tempo: 4,
-      prioridades: [6, 1],
+      prioridades: [5, 1],
       preco: 2,
     }
     expect(lerBusca(escreverBusca(b), 20)).toEqual(b)
@@ -118,8 +206,17 @@ describe('busca no endereço', () => {
     expect(ruim([0, [1], [], 3, [1], 0])).toBeNull() // sem meio
     expect(ruim([0, [1], [0], 3, [], 0])).toBeNull() // sem prioridade
     expect(ruim([0, [1, 2, 3, 4], [0], 3, [1], 0])).toBeNull() // lugares demais
+    expect(ruim([0, [1], [0], 3, [6], 0, 2])).toBeNull() // prioridade que não existe mais
     expect(lerBusca('#busca=%7B', 20)).toBeNull()
     expect(lerBusca('#sources', 20)).toBeNull()
+  })
+})
+
+describe('link antigo (antes de tirar Escolas)', () => {
+  it('Escolas some e Hospitais e Parques sobem uma posição', () => {
+    expect(ruim([0, [1], [0], 3, [4, 6, 1], 0])!.prioridades).toEqual([5, 1])
+    expect(ruim([0, [1], [0], 3, [5], 0])!.prioridades).toEqual([4])
+    expect(ruim([0, [1], [0], 3, [4], 0])).toBeNull() // só Escolas: começa do zero
   })
 })
 

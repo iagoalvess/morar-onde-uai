@@ -1,4 +1,4 @@
-// Monta a rede do transporte público para o RAPTOR: ônibus do GTFS da BHTrans (dia útil) + linha 1 do metrô.
+// Monta a rede do transporte público para o RAPTOR: ônibus do GTFS da BHTrans (dia útil) + linhas 1 e 2 do metrô.
 
 import { readFileSync } from 'node:fs'
 import { URLS, baixar } from './baixar.ts'
@@ -10,7 +10,7 @@ import { linhasNoZip, textoNoZip } from './zip.ts'
 
 /** Caminhada no transporte público: 4,5 km/h em linha reta × 1,3 (desvio das ruas). */
 export const VEL_CAMINHADA = 4.5 / 3.6 / 1.3
-/** Até onde se anda para pegar o ônibus/metrô (ou ir direto a pé), em linha reta. */
+/** Até onde se anda para pegar o ônibus/metrô, em linha reta. Ir só a pé fica na tabela pe (o site combina). */
 export const ACESSO_MAX = 1000
 /** Baldeação a pé entre paradas diferentes. */
 export const BALDEACAO_MAX = 400
@@ -28,12 +28,17 @@ const FAIXAS: [number, number][] = [
 
 // ---------- metrô ----------
 
-/** Linha 1, de Eldorado a Vilarinho, com os nomes da camada ESTACAO_METRO da PBH. */
+/**
+ * Linha 1, de Novo Eldorado a Vilarinho, com os nomes da camada ESTACAO_METRO da PBH (sem acento).
+ * Novo Eldorado abriu em 10/02/2026; Nova Suíça (parada da linha 1 e baldeação para a linha 2) em 03/07/2026.
+ */
 export const ESTACOES_L1 = [
+  'NOVO ELDORADO',
   'ELDORADO',
   'CIDADE INDUSTRIAL',
   'VILA OESTE',
   'GAMELEIRA',
+  'NOVA SUICA',
   'CALAFATE',
   'CARLOS PRATES',
   'LAGOINHA',
@@ -50,18 +55,30 @@ export const ESTACOES_L1 = [
   'FLORAMAR',
   'VILARINHO',
 ]
-/** Eldorado fica em Contagem e não está na camada da PBH: posição do nó railway=station do OSM. */
-const ELDORADO_LATLON: [number, number] = [-19.9387649, -44.0292937]
+/** Linha 2: por ora só o primeiro trecho (desde 03/07/2026); a linha toda vai até o Barreiro (previsão 2028). */
+export const ESTACOES_L2 = ['NOVA SUICA', 'AMAZONAS']
+/** Em Contagem, fora da camada da PBH. Eldorado: nó railway=station do OSM; Novo Eldorado: Wikipédia. */
+const FORA_DA_CAMADA: Record<string, [number, number]> = {
+  ELDORADO: [-19.9387649, -44.0292937],
+  'NOVO ELDORADO': [-19.93056, -44.04139],
+}
 /**
  * Tempos oficiais (Agência Minas, jun/2023, dados da concessionária Metrô BH): Eldorado → Central 18 min 54 s;
  * Vilarinho → Central 25 min 30 s. Dentro de cada trecho, o tempo é dividido pela distância entre as estações.
  * Intervalo no pico: 7,5 min (Estado de Minas, jul/2024, citando a Metrô BH); a camada da PBH dá 280 viagens por
  * dia útil (~7,7 min de intervalo médio). Funcionamento simulado 5h15–23h.
+ * Novo Eldorado → Eldorado: ~1,5 min (imprensa na inauguração, fev/2026; uma fonte diz 3 min).
+ * ponytail: a parada nova em Nova Suíça não soma tempo ao Eldorado → Central de 2023; refazer quando a Metrô BH
+ * publicar tempos novos.
+ * Linha 2: intervalo de 15 min (Metrô BH, 2026); sem tempo oficial entre estações, usa a velocidade média do
+ * trecho Eldorado → Central da linha 1.
  */
 export const METRO = {
+  novoEldorado: 90,
   eldoradoCentral: 18 * 60 + 54,
   centralVilarinho: 25 * 60 + 30,
   intervalo: 450,
+  intervaloL2: 900,
   abre: h(5, 15),
   fecha: h(23),
 }
@@ -80,36 +97,58 @@ const normalizar = (s: string) =>
     .trim()
     .toUpperCase()
 
-export function estacoesL1(wfs: {
-  features: { geometry: { coordinates: number[] }; properties: Record<string, unknown> }[]
-}): Estacao[] {
+/** Posições das estações de uma linha. A camada da PBH marca Nova Suíça como linha 2; vale para as duas. */
+export function estacoes(
+  wfs: {
+    features: { geometry: { coordinates: number[] }; properties: Record<string, unknown> }[]
+  },
+  nomes: string[],
+): Estacao[] {
   const pos = new Map<string, [number, number]>()
-  for (const f of wfs.features) {
-    if (f.properties.LINHA_METRO_ESTACAO !== 'LINHA 1') continue
+  for (const f of wfs.features)
     pos.set(normalizar(String(f.properties.NOME)), [f.geometry.coordinates[0]!, f.geometry.coordinates[1]!])
-  }
-  pos.set('ELDORADO', paraUtm(...ELDORADO_LATLON))
-  return ESTACOES_L1.map((nome) => {
+  for (const [nome, ll] of Object.entries(FORA_DA_CAMADA)) pos.set(nome, paraUtm(...ll))
+  return nomes.map((nome) => {
     const p = pos.get(nome)
     if (!p) throw new Error(`estação ${nome} não achada na camada ESTACAO_METRO`)
     return { nome, e: p[0], n: p[1] }
   })
 }
 
-/** Tempo acumulado (s) de Eldorado até cada estação. */
+const distancias = (est: Estacao[]) =>
+  est.map((s, i) => (i === 0 ? 0 : Math.hypot(s.e - est[i - 1]!.e, s.n - est[i - 1]!.n)))
+
+/** Tempo acumulado (s) de Novo Eldorado até cada estação da linha 1. */
 export function tempoAcumuladoMetro(est: Estacao[]): number[] {
+  const eld = ESTACOES_L1.indexOf('ELDORADO')
   const central = ESTACOES_L1.indexOf('CENTRAL')
-  const dist = est.map((s, i) => (i === 0 ? 0 : Math.hypot(s.e - est[i - 1]!.e, s.n - est[i - 1]!.n)))
+  const dist = distancias(est)
   const soma = (a: number, b: number) => dist.slice(a + 1, b + 1).reduce((x, y) => x + y, 0)
-  const d1 = soma(0, central)
+  const d1 = soma(eld, central)
   const d2 = soma(central, est.length - 1)
   const t: number[] = [0]
   for (let i = 1; i < est.length; i++)
     t.push(
       t[i - 1]! +
-        (i <= central ? (dist[i]! / d1) * METRO.eldoradoCentral : (dist[i]! / d2) * METRO.centralVilarinho),
+        (i <= eld
+          ? METRO.novoEldorado
+          : i <= central
+            ? (dist[i]! / d1) * METRO.eldoradoCentral
+            : (dist[i]! / d2) * METRO.centralVilarinho),
     )
   return t
+}
+
+/** Linha 2: tempo acumulado pela velocidade média do Eldorado → Central da linha 1 (`l1`: estações da linha 1). */
+export function tempoAcumuladoL2(est: Estacao[], l1: Estacao[]): number[] {
+  const eld = ESTACOES_L1.indexOf('ELDORADO')
+  const central = ESTACOES_L1.indexOf('CENTRAL')
+  const vel =
+    distancias(l1)
+      .slice(eld + 1, central + 1)
+      .reduce((x, y) => x + y, 0) / METRO.eldoradoCentral
+  let t = 0
+  return distancias(est).map((d) => (t += d / vel))
 }
 
 // ---------- montagem ----------
@@ -238,30 +277,41 @@ export async function montarRede({ pontos, lugares }: PontosRede): Promise<{ red
   fechar()
   const nOnibus = viagens.length
 
-  // metrô: estações viram paradas novas
-  const est = estacoesL1(JSON.parse(readFileSync(await baixar(URLS.metro, 'estacao-metro.json'), 'utf8')))
-  const acum = tempoAcumuladoMetro(est)
-  const idxEst = est.map((s) => {
-    pe.push(s.e)
-    pn.push(s.n)
-    return pe.length - 1
-  })
-  for (let t = METRO.abre; t <= METRO.fecha; t += METRO.intervalo) {
-    if (!FAIXAS.some(([a, b]) => t >= a - 3600 && t <= b)) continue
-    viagens.push({
-      paradas: idxEst,
-      chegada: acum.map((x) => t + x),
-      partida: acum.map((x) => t + x),
-      tipo: 2,
+  // metrô: estações viram paradas novas; Nova Suíça é a mesma parada nas duas linhas (baldeação sem andar)
+  const camada = JSON.parse(readFileSync(await baixar(URLS.metro, 'estacao-metro.json'), 'utf8'))
+  const l1 = estacoes(camada, ESTACOES_L1)
+  const l2 = estacoes(camada, ESTACOES_L2)
+  const paradaDaEstacao = new Map<string, number>()
+  const idx = (est: Estacao[]) =>
+    est.map((s) => {
+      const p = paradaDaEstacao.get(s.nome)
+      if (p !== undefined) return p
+      pe.push(s.e)
+      pn.push(s.n)
+      paradaDaEstacao.set(s.nome, pe.length - 1)
+      return pe.length - 1
     })
-    const total = acum.at(-1)!
-    viagens.push({
-      paradas: idxEst.toReversed(),
-      chegada: acum.toReversed().map((x) => t + total - x),
-      partida: acum.toReversed().map((x) => t + total - x),
-      tipo: 2,
-    })
-  }
+  const linhas = [
+    { paradas: idx(l1), acum: tempoAcumuladoMetro(l1), intervalo: METRO.intervalo },
+    { paradas: idx(l2), acum: tempoAcumuladoL2(l2, l1), intervalo: METRO.intervaloL2 },
+  ]
+  for (const { paradas, acum, intervalo } of linhas)
+    for (let t = METRO.abre; t <= METRO.fecha; t += intervalo) {
+      if (!FAIXAS.some(([a, b]) => t >= a - 3600 && t <= b)) continue
+      viagens.push({
+        paradas,
+        chegada: acum.map((x) => t + x),
+        partida: acum.map((x) => t + x),
+        tipo: 2,
+      })
+      const total = acum.at(-1)!
+      viagens.push({
+        paradas: paradas.toReversed(),
+        chegada: acum.toReversed().map((x) => t + total - x),
+        partida: acum.toReversed().map((x) => t + total - x),
+        tipo: 2,
+      })
+    }
 
   // padrões → rotas sem ultrapassagem
   const padroes = new Map<string, Viagem[]>()
@@ -334,12 +384,7 @@ export async function montarRede({ pontos, lugares }: PontosRede): Promise<{ red
     lugarIni: lu.ini,
     lugarParada: lu.a,
     lugarTempo: lu.b,
-    pontoE: Float64Array.from(pontos.map((p) => p.e)),
-    pontoN: Float64Array.from(pontos.map((p) => p.n)),
-    lugarE: Float64Array.from(lugares.map((p) => p.e)),
-    lugarN: Float64Array.from(lugares.map((p) => p.n)),
-    caminhadaMax: ACESSO_MAX,
-    velCaminhada: VEL_CAMINHADA,
+
     partidasIda: PARTIDAS_IDA,
     partidasVolta: PARTIDAS_VOLTA,
     maxViagens: MAX_VIAGENS,

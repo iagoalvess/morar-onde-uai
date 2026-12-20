@@ -195,8 +195,8 @@ async function main() {
   const tp = `Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta).`
   const fontes: Record<Modo, string> = {
     onibus: `Horários oficiais dos ônibus da BHTrans${mes}. ${tp}`,
-    metro: `Metrô linha 1, com os tempos e intervalos divulgados pela operadora. ${tp}`,
-    onibus_metro: `Horários oficiais dos ônibus da BHTrans${mes} e do metrô linha 1. ${tp}`,
+    metro: `Metrô linhas 1 e 2 (Nova Suíça–Amazonas), com os tempos e intervalos divulgados pela operadora. ${tp}`,
+    onibus_metro: `Horários oficiais dos ônibus da BHTrans${mes} e do metrô, linhas 1 e 2. ${tp}`,
     pe: 'Mapa de ruas e caminhos do OpenStreetMap e relevo da Prefeitura: as subidas deixam o caminho mais lento.',
     bicicleta:
       'Mapa de ruas do OpenStreetMap e relevo da Prefeitura, no ritmo de um ciclista comum: mais devagar nas subidas.',

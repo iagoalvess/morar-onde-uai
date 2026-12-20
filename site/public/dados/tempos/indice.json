@@ -1,5 +1,5 @@
 {
-  "geradoEm": "2026-12-20T18:43:38.997Z",
+  "geradoEm": "2026-12-20T20:22:45.107Z",
   "origens": 493,
   "destinos": 721,
   "modos": {
@@ -11,12 +11,12 @@
     "metro": {
       "ida": "metro-ida.bin",
       "volta": "metro-volta.bin",
-      "fonte": "Metrô linha 1, com os tempos e intervalos divulgados pela operadora. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
+      "fonte": "Metrô linhas 1 e 2 (Nova Suíça–Amazonas), com os tempos e intervalos divulgados pela operadora. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "onibus_metro": {
       "ida": "onibus_metro-ida.bin",
       "volta": "onibus_metro-volta.bin",
-      "fonte": "Horários oficiais dos ônibus da BHTrans de dez/2026 e do metrô linha 1. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
+      "fonte": "Horários oficiais dos ônibus da BHTrans de dez/2026 e do metrô, linhas 1 e 2. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "pe": {
       "ida": "pe-ida.bin",

@@ -108,7 +108,6 @@ export const FOTO_DO_TEMA: Record<string, number> = {
   Segurança: F.savassi!,
   'Dia a dia': F.mercado!,
   Silêncio: F['vista-noturna']!,
-  Escolas: F.escola!,
   Saúde: F.liberdade!,
   'Verde e esporte': F.parque!,
   'Chuva forte': F.arrudas!,

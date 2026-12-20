@@ -8,9 +8,9 @@ const estados = (dias: number) => itens(dados, gerado + dias * 864e5).map(([, , 
 
 describe('estado das atualizações', () => {
   it('fica em dia até 45 dias depois da geração e atrasa depois', () => {
-    expect(estados(45).filter((e) => e === 'ok')).toHaveLength(9)
+    expect(estados(45).filter((e) => e === 'ok')).toHaveLength(8)
     expect(estados(46)).not.toContain('ok')
-    expect(estados(46).filter((e) => e === 'atrasado')).toHaveLength(9)
+    expect(estados(46).filter((e) => e === 'atrasado')).toHaveLength(8)
   })
 
   it('fontes fixas e o trânsito não atrasam', () => {

@@ -32,8 +32,8 @@ const CARTOES: [string, string, string][] = [
   ],
   [
     'Tudo perto de casa?',
-    'Só dentro da Floresta há 17 escolas, e em quase todo o bairro há mercado, padaria e farmácia a até 10 minutos a pé.',
-    'Prefeitura de BH · escolas e rede de saúde, dez/2026',
+    'Na Floresta, todo o bairro tem mercado, padaria e farmácia a até 10 minutos a pé, e quase todo ele tem hospital por perto.',
+    'Prefeitura de BH · comércio com alvará e rede de saúde, dez/2026',
   ],
   [
     'Depois que escurece',

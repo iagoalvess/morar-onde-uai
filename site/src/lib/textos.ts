@@ -1,7 +1,7 @@
 // Frases da ficha do bairro. Cada parágrafo é um texto simples; **assim** vira negrito.
 import { type Busca, limite } from './busca.ts'
 import { type Fontes } from './fontes.ts'
-import { METROS, type Linha } from './regras.ts'
+import { METROS, segurancaComparavel, type Linha } from './regras.ts'
 import type { BairrosJson, Modo } from './tipos.ts'
 
 export const dinheiro = (n: number) => 'R$\u00a0' + Math.round(n).toLocaleString('pt-BR')
@@ -59,7 +59,9 @@ export type Contexto = {
 /** Linha curta de números do cartão e da ficha: tempos e preço. */
 export function resumo(r: Linha, { busca, lugares }: Contexto): string[] {
   const valor = limite(busca)
-  const t = r.trajetos.map((x, j) => `**${x.ida} min** até ${lugares[j]}`)
+  const t = r.trajetos.map((x, j) =>
+    x.ida === 0 ? `${lugares[j]} **fica aqui**` : `**${x.ida} min** até ${lugares[j]}`,
+  )
   if (r.cabe) t.push(`**~${r.cabe} m²** com ${dinheiro(valor)}${busca.comprar ? '' : ' por mês'}`)
   else if (r.total && busca.comprar && r.b.preco) t.push(`**${dinheiro(r.b.preco.m2Meio)}** o m²`)
   else if (r.total) t.push(`**${dinheiro(r.total)}** por mês para ${METROS} m²`)
@@ -80,8 +82,12 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
       ? r.trajetos.map((t, j) =>
           t.ida === Infinity
             ? `Não encontramos um trajeto até ${lugares[j]}.`
-            : `**${t.ida} min** até ${lugares[j]}, ${COMO[t.modo]}.` +
-              (t.volta !== Infinity ? ` Na volta, ${t.volta} min.` : ''),
+            : t.ida === 0
+              ? `${lugares[j]} fica neste bairro.`
+              : `**${t.ida} min** até ${lugares[j]}, ${COMO[t.modo]}.` +
+                (t.volta !== Infinity
+                  ? ` Na volta, ${t.volta} min${t.modoVolta ? `, ${COMO[t.modoVolta]}` : ''}.`
+                  : ''),
         )
       : ['Você pulou a escolha dos lugares.'],
     fonte: [...new Set(r.trajetos.map((t) => F.modos[t.modo]))].join(' ') || null,
@@ -127,9 +133,11 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
     const diff = s.roubos12m + s.furtos12m - s.roubosAno - s.furtosAno
     const pico = Math.max(...s.porPeriodo)
     seguranca = [
-      s.porKm2 < cidade.roubosEFurtos12mPorKm2
-        ? 'Há menos furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro.'
-        : 'Há mais furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro.',
+      !segurancaComparavel(b)
+        ? 'Há poucos registros aqui para comparar com a média de BH. Em vilas e áreas pequenas, a polícia costuma anotar o nome do bairro vizinho.'
+        : s.porKm2 < cidade.roubosEFurtos12mPorKm2
+          ? 'Há menos furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro.'
+          : 'Há mais furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro.',
       `No último ano, a polícia registrou ${pl(s.furtos12m, 'furto', 'furtos')} e ${pl(s.roubos12m, 'roubo', 'roubos')}. ` +
         (diff > 0 ? 'O número subiu' : diff < 0 ? 'O número caiu' : 'O número ficou igual') +
         ' em relação ao ano anterior.',
@@ -183,26 +191,6 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
     ...(b.silencio.ferroviaPerto ? ['Há uma linha de trem perto do bairro.'] : []),
   ]
 
-  const E = P.escolasNoBairro
-  const escolas =
-    E.particulares + E.publicas + E.infantis
-      ? [
-          'Dentro do bairro: ' +
-            lista([
-              pl(E.particulares, 'escola particular', 'escolas particulares', 'nenhuma escola particular'),
-              pl(E.publicas, 'pública', 'públicas', 'nenhuma pública'),
-              pl(E.infantis, 'creche ou pré-escola', 'creches ou pré-escolas', 'nenhuma creche'),
-            ]) +
-            '.',
-          ...(E.nomes.length ? [`Entre elas, ${lista(E.nomes)}.`] : []),
-        ]
-      : [
-          'Não há escolas dentro do bairro. ' +
-            (P.cob.escola
-              ? `${nivel(P.cob.escola)}, há escola a até 10 minutos a pé.`
-              : `A mais perto fica a ${distancia(P.med.escola)}.`),
-        ]
-
   const saude = [
     ...(P.centroDeSaude
       ? [`Centro de saúde da região: ${P.centroDeSaude.replace(/^Centro de Sa[uú]de /i, '')}.`]
@@ -242,7 +230,6 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
     { titulo: 'Segurança', texto: seguranca, fonte: F.seguranca },
     { titulo: 'Dia a dia', texto: diaADia, fonte: F.diaADia },
     { titulo: 'Silêncio', texto: silencio, fonte: F.silencio },
-    { titulo: 'Escolas', texto: escolas, fonte: F.escolas },
     { titulo: 'Saúde', texto: saude, fonte: F.saude },
     { titulo: 'Verde e esporte', texto: verde, fonte: F.verde },
     {

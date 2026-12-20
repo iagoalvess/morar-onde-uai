@@ -37,12 +37,8 @@ const CONJUNTOS: Record<string, string> = {
 
 /** Camadas do geoserver da PBH → nome em dados/brutos/. */
 const CAMADAS: Record<string, string> = {
-  'ide_bhgeo:ESCOLAS_PARTICULARES': 'escolas-particulares.json',
-  'ide_bhgeo:ESCOLAS_ESTADUAIS': 'escolas-estaduais.json',
+  // só para achar o CEFET-MG nos lugares (lugares.ts); escolas não entram mais nos dados do bairro
   'ide_bhgeo:ESCOLAS_FEDERAIS': 'escolas-federais.json',
-  'ide_bhgeo:ESCOLAS_MUNICIPAIS_ENSINO_FUNDAMENTAL': 'escolas-municipais.json',
-  'ide_bhgeo:ESCOLAS_MUNICIPAIS_EDUCACAO_INFANTIL': 'escolas-infantis.json',
-  'ide_bhgeo:CRECHES_CONVENIADAS': 'creches.json',
   'ide_bhgeo:HOSPITAIS': 'hospitais.json',
   'ide_bhgeo:ESTACAO_METRO': 'metro.json',
   'ide_bhgeo:ESTACAO_ONIBUS': 'estacoes-onibus.json',

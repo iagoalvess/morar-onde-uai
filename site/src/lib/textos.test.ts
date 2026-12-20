@@ -57,18 +57,6 @@ describe('singular e plural', () => {
       'Houve só 1 venda no último ano, pouco para estimar o preço.',
     )
   })
-  it('escolas dentro do bairro', () => {
-    const b: Bairro = {
-      ...base,
-      perto: {
-        ...base.perto,
-        escolasNoBairro: { particulares: 1, publicas: 0, infantis: 2, nomes: ['Colégio A', 'Escola B'] },
-      },
-    }
-    expect(texto(b, 'Escolas')).toBe(
-      'Dentro do bairro: 1 escola particular, nenhuma pública e 2 creches ou pré-escolas. Entre elas, Colégio A e Escola B.',
-    )
-  })
   it('furtos e roubos', () => {
     const b: Bairro = {
       ...base,
@@ -82,7 +70,7 @@ describe('singular e plural', () => {
       },
     }
     expect(texto(b, 'Segurança')).toBe(
-      'Há menos furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro. No último ano, a polícia registrou nenhum furto e 1 roubo. O número subiu em relação ao ano anterior. A maior parte aconteceu à noite.',
+      'Há poucos registros aqui para comparar com a média de BH. Em vilas e áreas pequenas, a polícia costuma anotar o nome do bairro vizinho. No último ano, a polícia registrou nenhum furto e 1 roubo. O número subiu em relação ao ano anterior. A maior parte aconteceu à noite.',
     )
   })
 })

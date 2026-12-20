@@ -7,7 +7,6 @@ const CATS: Categoria[] = [
   'padaria',
   'farmacia',
   'restaurante',
-  'escola',
   'hospital',
   'upa',
   'parque',
@@ -116,6 +115,7 @@ export const bairrosFixture: BairrosJson = {
         confiavel: !!x.m2,
       },
       aluguel: x.m2 ? { m2: x.m2 * 0.00455, m2Baixo: x.m2 * 0.0036, m2Alto: x.m2 * 0.0058 } : null,
+      anuncios: x.m2 ? 20 : 0,
       seguranca: {
         roubos12m: Math.round(x.furtos * 0.3),
         furtos12m: x.furtos,
@@ -145,12 +145,6 @@ export const bairrosFixture: BairrosJson = {
         },
         moveTipo: id % 2 ? 'MOVE' : 'ônibus',
         bar2quadras: x.bar,
-        escolasNoBairro: {
-          particulares: id % 4,
-          publicas: (id + 1) % 3,
-          infantis: id % 2,
-          nomes: id % 4 ? ['Colégio Santo Antônio', 'Escola Estadual Pedro II'].slice(0, (id % 2) + 1) : [],
-        },
         feira:
           id % 3 ? { nome: 'Feira da Avenida Bernardo Monteiro', quando: 'Domingo de 07:00 às 13:00' } : null,
         centroDeSaude: 'Centro de Saúde ' + x.nome,

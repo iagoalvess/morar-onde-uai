@@ -15,7 +15,7 @@ O que `dados/` gera e o que `site/` lê. Tudo vai para `site/public/dados/`. Que
   periodos: {                      // textos curtos para as fontes
     vendas: string                 // ex.: "dez/2025 a nov/2026"
     seguranca: string
-    cadastros: string              // alvarás, escolas, saúde, parques…
+    cadastros: string              // alvarás, saúde, parques…
     aluguel: string                // mês das referências de aluguel (dados/src/aluguel/referencias-AAAA-MM.json)
   }
   cidade: {
@@ -43,6 +43,7 @@ type Bairro = {
     confiavel: boolean             // vendas >= 20
   } | null
   aluguel: { m2: number; m2Baixo: number; m2Alto: number } | null   // aluguel pedido de apartamento, R$/m²/mês; null se incerto demais (desvio > 25%) ou sem vendas nem anúncios
+  anuncios: number                 // anúncios de aluguel (apartamento + casa) na A Corrida dos Bairros; 0 = menos de 5 ou nenhum
   seguranca: {
     roubos12m: number; furtos12m: number; roubosAno: number; furtosAno: number
     porPeriodo: [number, number, number, number]  // madrugada, manhã, tarde, noite
@@ -54,7 +55,6 @@ type Bairro = {
     nomes: Partial<Record<'hospital'|'upa'|'parque'|'metro'|'move', string>>  // o mais próximo mais comum
     moveTipo: 'MOVE' | 'ônibus' | null
     bar2quadras: number            // % do bairro com bar/casa de show a até 200 m
-    escolasNoBairro: { particulares: number; publicas: number; infantis: number; nomes: string[] }
     feira: { nome: string; quando: string } | null
     centroDeSaude: string | null
     linhasOnibus: string[]         // todas as linhas com parada no bairro, da com mais paradas para a com menos
@@ -64,7 +64,7 @@ type Bairro = {
   alagamento: { onde: string; ano: number }[] | null
 }
 
-type Categoria = 'mercado'|'padaria'|'farmacia'|'restaurante'|'escola'|'hospital'|'upa'|'parque'|'metro'|'move'|'feira'
+type Categoria = 'mercado'|'padaria'|'farmacia'|'restaurante'|'hospital'|'upa'|'parque'|'metro'|'move'|'feira'
 ```
 
 Nomes em texto vêm já em grafia normal (sem CAIXA ALTA, sem "LTDA"/"S/A").

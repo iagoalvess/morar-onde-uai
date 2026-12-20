@@ -15,7 +15,6 @@ export function fontes(periodos: BairrosJson['periodos'], indice: IndiceTempos) 
     diaADia: `Comércio com alvará na Prefeitura e feiras livres, ${cad}. O comércio informal fica de fora.`,
     silencio: `Bares e casas de show com alvará na Prefeitura, ${cad}.`,
     seguranca: `Furtos e roubos registrados pela polícia, ${periodos.seguranca}. Nem todo furto é registrado.`,
-    escolas: `Escolas e creches cadastradas na Prefeitura, ${cad}. Estar perto não garante vaga.`,
     saude: `Centros de saúde, UPAs e hospitais da Prefeitura, ${cad}.`,
     verde: `Parques e ciclovias da Prefeitura, ${cad}.`,
     alagamento: 'Áreas de alagamento mapeadas pela Defesa Civil de BH, 2019.',
@@ -34,7 +33,6 @@ export function referencias(F: Fontes): [string, string][] {
     ['Perto do dia a dia', F.diaADia],
     ['Silêncio', F.silencio],
     ['Segurança', F.seguranca],
-    ['Escolas', F.escolas],
     ['Hospitais', F.saude],
     ['Parques', F.verde],
     // ônibus+metrô já cobre os dois; a pé cobre a bicicleta (mesmo mapa e relevo)

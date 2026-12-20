@@ -73,10 +73,18 @@ metade; o site leria `Uint8Array` em vez de `Uint16Array`.)
 - **Ônibus:** GTFS estático da BHTrans (convencional e suplementar), lido em fluxo do zip (leitor mínimo de Central
   Directory + `inflateRaw`). Dia útil de referência: a próxima quarta-feira sem exceção em `calendar_dates`. Ficam as
   viagens que rodam entre 6h–12h e 16h–22h (19.941). Viagens do mesmo trajeto que se ultrapassam viram rotas separadas.
-- **Metrô (linha 1, 19 estações, Eldorado–Vilarinho):** não está no GTFS; os horários são montados em
-  `transporte.ts`:
-  - posições: camada `ESTACAO_METRO` da PBH (WFS), só `LINHA 1`; Eldorado (Contagem, fora da camada) pelo nó
-    `railway=station` do OSM;
+- **Metrô (linha 1, 21 estações, Novo Eldorado–Vilarinho; linha 2, Nova Suíça–Amazonas):** não está no GTFS; os
+  horários são montados em `transporte.ts`:
+  - estações novas de 2026: Novo Eldorado (aberta em 10/02, ponta oeste da linha 1, em Contagem), Nova Suíça (parada
+    da linha 1 entre Gameleira e Calafate e baldeação para a linha 2) e Amazonas (linha 2, desde 03/07; a linha vai
+    até o Barreiro, previsão 2028). Fontes: Wikipédia (estações Novo Eldorado, Nova Suíça e Amazonas; Linha 2),
+    Estado de Minas e O Tempo, 2026;
+  - posições: camada `ESTACAO_METRO` da PBH (WFS), as duas linhas; Eldorado pelo nó `railway=station` do OSM e
+    Novo Eldorado pela Wikipédia (-19,93056, -44,04139), as duas fora da camada;
+  - Novo Eldorado → Eldorado: **1,5 min** (imprensa na inauguração; uma fonte diz 3 min). A parada nova em Nova Suíça
+    não soma tempo ao trecho Eldorado → Central de 2023;
+  - linha 2: intervalo de **15 min** (Metrô BH, 2026); sem tempo oficial entre as estações, usa a velocidade média do
+    Eldorado → Central;
   - tempos: Eldorado → Central **18 min 54 s** e Vilarinho → Central **25 min 30 s** (Agência Minas, jun/2023, dados da
     concessionária: <https://www.agenciaminas.mg.gov.br/noticia/metro-da-regiao-metropolitana-de-bh-diminui-tempo-de-viagem-entre-estacoes>),
     repartidos entre as estações pela distância; total ~44 min, coerente com os 46 min de linha inteira citados um ano
@@ -86,7 +94,8 @@ metade; o site leria `Uint8Array` em vez de `Uint16Array`.)
     a camada da PBH dá 280 viagens por dia útil, ~7,7 min em média. Simulado 5h15–23h, sempre a 7,5 min.
   - O site da operadora (metrobh.com.br) não respondia (DNS) quando isto foi feito.
 - **Caminhada:** 4,5 km/h em linha reta × 1,3. Acesso e saída até **1 km** em linha reta (~17 min); baldeação a pé
-  entre paradas até **400 m**; ir direto a pé também vale se o destino estiver a até 1 km.
+  entre paradas até **400 m**. Só conta trajeto com **ao menos um embarque**: ir a pé (direto ou de parada em parada)
+  fica na tabela `pe`, que usa ruas e relevo; o site junta as duas e não aplica a folga de pico na caminhada.
 - **Roteamento:** rRAPTOR (RAPTOR por faixa de horário), até **2 baldeações**, com os horários do GTFS. Saídas a cada
   10 min: **7h00–8h30** na ida (bairro → lugar) e **17h00–18h30** na volta (lugar → bairro). O tempo inclui caminhada e
   espera; vale a **mediana das 10 saídas**. Modos: `onibus` (só ônibus), `metro` (só metrô + caminhada),

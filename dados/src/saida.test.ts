@@ -19,7 +19,6 @@ const CATS = [
   'padaria',
   'farmacia',
   'restaurante',
-  'escola',
   'hospital',
   'upa',
   'parque',
@@ -57,6 +56,7 @@ describe('bairros.json', () => {
         [
           'alagamento',
           'aluguel',
+          'anuncios',
           'areaKm2',
           'centro',
           'densidade',
@@ -86,7 +86,6 @@ describe('bairros.json', () => {
           'centroDeSaude',
           'ciclovia',
           'cob',
-          'escolasNoBairro',
           'feira',
           'linhasOnibus',
           'med',
@@ -103,8 +102,6 @@ describe('bairros.json', () => {
       }
       expect(p.bar2quadras >= 0 && p.bar2quadras <= 100).toBe(true)
       expect([null, 'MOVE', 'ônibus']).toContain(p.moveTipo)
-      expect(chaves(p.escolasNoBairro)).toEqual(['infantis', 'nomes', 'particulares', 'publicas'])
-      expect(p.escolasNoBairro.nomes.length).toBeLessThanOrEqual(3)
       expect(Array.isArray(p.linhasOnibus)).toBe(true)
       expect(chaves(b.silencio)).toEqual(['ferroviaPerto', 'rotaDeAviao'])
     }

@@ -36,7 +36,8 @@ export type Entrada = {
   venda: { m2Meio: number; m2Baixo: number; m2Alto: number; vendas: number } | null
 }
 /** Referência de um bairro: log do aluguel de apartamento (y), variância desse log (v) e nº de anúncios de apartamento. */
-export type Obs = { i: number; y: number; v: number; nAp: number; faixa: Faixa | null }
+// n: anúncios de apartamento e de casa somados (o site usa para dizer se há oferta no bairro)
+export type Obs = { i: number; y: number; v: number; nAp: number; n: number; faixa: Faixa | null }
 export type Coef = { a: number; b: number; reg: Record<string, number>; tau2: number }
 export type Aluguel = { m2: number; m2Baixo: number; m2Alto: number }
 
@@ -88,9 +89,23 @@ export function observacoes(ref: Referencias, casar: (nome: string) => number | 
       continue
     }
     const o: Obs | null = r.ap
-      ? { i, y: Math.log(r.ap.m2), v: varMediana(r.ap), nAp: r.ap.n, faixa: r.ap }
+      ? {
+          i,
+          y: Math.log(r.ap.m2),
+          v: varMediana(r.ap),
+          nAp: r.ap.n,
+          n: r.ap.n + (r.casa?.n ?? 0),
+          faixa: r.ap,
+        }
       : r.casa
-        ? { i, y: Math.log(r.casa.m2) + apCasa, v: varMediana(r.casa) + varApCasa, nAp: 0, faixa: null }
+        ? {
+            i,
+            y: Math.log(r.casa.m2) + apCasa,
+            v: varMediana(r.casa) + varApCasa,
+            nAp: 0,
+            n: r.casa.n,
+            faixa: null,
+          }
         : null
     const atual = obs.get(i)
     if (o && (!atual || o.v < atual.v)) obs.set(i, o)

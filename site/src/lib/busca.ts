@@ -16,7 +16,7 @@ export const PRIORIDADES = [
   'Perto do dia a dia',
   'Silêncio',
   'Segurança',
-  'Escolas',
+  // "Escolas" saiu em dez/2026: 97% dos bairros têm escola a até 10 min a pé, não separava nada. Saiu também da ficha e dos dados.
   'Hospitais',
   'Parques',
 ] as const
@@ -56,12 +56,35 @@ export function modosDosMeios(meios: number[]): Modo[] {
   if (m.has(2)) out.push('pe')
   if (m.has(3)) out.push('bicicleta')
   if (m.has(4)) out.push('carro')
+  // Auxiliares, para a folga do ônibus não piorar trechos que não são de ônibus:
+  // o metrô sozinho (sem folga) e a caminhada curta, que dispensa o ônibus (limite em limitesAuxiliares).
+  if (m.has(0) && m.has(1)) out.push('metro')
+  if ((m.has(0) || m.has(1)) && !m.has(2)) out.push('pe')
   return out
 }
 
+/** Quando um modo auxiliar vale: até `max` minutos de ida. */
+export type Auxiliar = { max: number }
+/**
+ * As tabelas de ônibus e metrô só têm trajetos com ao menos um embarque. Quem marcou ônibus ou metrô e o lugar
+ * está perto vai a pé: a caminhada entra até este limite, sem a folga de pico (é o que a pessoa faria).
+ */
+export const CAMINHADA_NO_LUGAR_DO_TRANSPORTE = 20
+export const limitesAuxiliares = (meios: number[]): Partial<Record<Modo, Auxiliar>> =>
+  (meios.includes(0) || meios.includes(1)) && !meios.includes(2)
+    ? { pe: { max: CAMINHADA_NO_LUGAR_DO_TRANSPORTE } }
+    : {}
+
 export const escreverBusca = (b: Busca) =>
   '#busca=' +
-  encodeURIComponent(JSON.stringify([b.comprar ? 1 : 0, b.lugares, b.meios, b.tempo, b.prioridades, b.preco]))
+  encodeURIComponent(
+    JSON.stringify([b.comprar ? 1 : 0, b.lugares, b.meios, b.tempo, b.prioridades, b.preco, VERSAO]),
+  )
+
+// 2: sem "Escolas" nas prioridades. Link antigo (6 itens) tinha Escolas no 4: some, e Hospitais e Parques sobem um.
+const VERSAO = 2
+const prioridadesV1 = (p: unknown) =>
+  Array.isArray(p) ? p.filter((i) => i !== 4).map((i) => (typeof i === 'number' && i > 4 ? i - 1 : i)) : p
 
 const ok = (v: unknown, n: number): v is number =>
   Number.isInteger(v) && (v as number) >= 0 && (v as number) < n
@@ -81,8 +104,9 @@ export function lerBusca(hash: string, totalLugares: number): Busca | null {
     v.length <= max &&
     v.every((x) => ok(x, n)) &&
     new Set(v).size === v.length
-  if (!Array.isArray(s) || s.length !== 6) return null
-  const [c, lugares, meios, tempo, prioridades, preco] = s
+  if (!Array.isArray(s) || !(s.length === 6 || (s.length === 7 && s[6] === VERSAO))) return null
+  const [c, lugares, meios, tempo, p, preco] = s
+  const prioridades: unknown = s.length === 6 ? prioridadesV1(p) : p
   if (
     !ok(c, 2) ||
     !lista(lugares, totalLugares, MAX_LUGARES) ||

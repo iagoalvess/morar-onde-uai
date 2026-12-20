@@ -33,14 +33,7 @@ export interface Rede {
   lugarIni: Int32Array
   lugarParada: Int32Array
   lugarTempo: Int32Array
-  pontoE: Float64Array
-  pontoN: Float64Array
-  lugarE: Float64Array
-  lugarN: Float64Array
-  /** caminhada direta (sem ônibus) entre ponto e lugar, se a distância em linha reta for até `caminhadaMax` */
-  caminhadaMax: number
-  /** m/s já com o fator de desvio */
-  velCaminhada: number
+
   partidasIda: number[]
   partidasVolta: number[]
   /** baldeações + 1 */
@@ -69,6 +62,8 @@ export function mediana(v: ArrayLike<number>): number {
 export class Raptor {
   private tau: Int32Array
   private melhor: Int32Array
+  /** chegada mais cedo a cada parada usando ao menos uma viagem (o que vai para as tabelas) */
+  private embarcou: Int32Array
   private marcada: Uint8Array
   private marcadas: number[] = []
   private qPos: Int32Array
@@ -77,6 +72,7 @@ export class Raptor {
     this.rede = rede
     this.tau = new Int32Array((rede.maxViagens + 1) * rede.nParadas)
     this.melhor = new Int32Array(rede.nParadas)
+    this.embarcou = new Int32Array(rede.nParadas)
     this.marcada = new Uint8Array(rede.nParadas)
     this.qPos = new Int32Array(rede.nRotas).fill(-1)
   }
@@ -89,7 +85,9 @@ export class Raptor {
   }
 
   /**
-   * Para cada saída (em segundos desde 0h), chama `aoChegar(partida, melhor)` com a chegada mais cedo a cada parada.
+   * Para cada saída (em segundos desde 0h), chama `aoChegar(partida, chegada)` com a chegada mais cedo a cada
+   * parada depois de ao menos uma viagem. Ir a pé de uma parada a outra sem embarcar não conta: a caminhada pura
+   * vem da tabela "a pé" (ruas e relevo), e o site aplica a folga de pico só em trajetos com veículo.
    * `acesso` = pares [parada, segundos de caminhada].
    */
   rodar(
@@ -100,9 +98,10 @@ export class Raptor {
   ): void {
     const R = this.rede
     const N = R.nParadas
-    const { tau, melhor, qPos } = this
+    const { tau, melhor, embarcou, qPos } = this
     tau.fill(INF)
     melhor.fill(INF)
+    embarcou.fill(INF)
     for (const t of partidas.toSorted((a, b) => b - a)) {
       for (const p of this.marcadas) this.marcada[p] = 0
       this.marcadas = []
@@ -142,8 +141,9 @@ export class Raptor {
             const p = R.rotaParadas[ini + i]!
             if (viagem >= 0) {
               const a = R.chegada[base + viagem * np + i]!
-              if (a < melhor[p]!) {
-                melhor[p] = a
+              if (a < embarcou[p]!) {
+                embarcou[p] = a
+                if (a < melhor[p]!) melhor[p] = a
                 tau[atual + p] = a
                 this.marcar(p)
               }
@@ -172,15 +172,16 @@ export class Raptor {
           for (let j = R.transfIni[p]!; j < R.transfIni[p + 1]!; j++) {
             const q = R.transfDest[j]!
             const a = tp + R.transfTempo[j]!
-            if (a < melhor[q]!) {
-              melhor[q] = a
+            if (a < embarcou[q]!) {
+              embarcou[q] = a
+              if (a < melhor[q]!) melhor[q] = a
               tau[atual + q] = a
               this.marcar(q)
             }
           }
         }
       }
-      aoChegar(t, melhor)
+      aoChegar(t, embarcou)
     }
   }
 }
@@ -191,29 +192,21 @@ let cache: { rede: Rede; raptor: Raptor } | undefined
 export function rodarTarefa(R: Rede, t: TarefaRaptor): Float32Array {
   if (cache?.rede !== R) cache = { rede: R, raptor: new Raptor(R) }
   const ida = t.sentido === 'ida'
-  const [aIni, aPar, aTem, oE, oN] = ida
-    ? [R.pontoIni, R.pontoParada, R.pontoTempo, R.pontoE, R.pontoN]
-    : [R.lugarIni, R.lugarParada, R.lugarTempo, R.lugarE, R.lugarN]
-  const [dIni, dPar, dTem, dE, dN] = ida
-    ? [R.lugarIni, R.lugarParada, R.lugarTempo, R.lugarE, R.lugarN]
-    : [R.pontoIni, R.pontoParada, R.pontoTempo, R.pontoE, R.pontoN]
+  const [aIni, aPar, aTem] = ida
+    ? [R.pontoIni, R.pontoParada, R.pontoTempo]
+    : [R.lugarIni, R.lugarParada, R.lugarTempo]
+  const [dIni, dPar, dTem] = ida
+    ? [R.lugarIni, R.lugarParada, R.lugarTempo]
+    : [R.pontoIni, R.pontoParada, R.pontoTempo]
   const acesso: [number, number][] = []
   for (let j = aIni[t.origem]!; j < aIni[t.origem + 1]!; j++) acesso.push([aPar[j]!, aTem[j]!])
-  const nDest = dE.length
+  const nDest = dIni.length - 1
   const partidas = ida ? R.partidasIda : R.partidasVolta
-  // caminhada direta, quando perto
-  const direto = new Float64Array(nDest).fill(Infinity)
-  const e0 = oE[t.origem]!
-  const n0 = oN[t.origem]!
-  for (let d = 0; d < nDest; d++) {
-    const dist = Math.hypot(dE[d]! - e0, dN[d]! - n0)
-    if (dist <= R.caminhadaMax) direto[d] = dist / R.velCaminhada
-  }
   const tempos = new Float64Array(nDest * partidas.length)
   let s = 0
   cache.raptor.rodar(acesso, partidas, t.tipos, (saida, melhor) => {
     for (let d = 0; d < nDest; d++) {
-      let a = direto[d]!
+      let a = Infinity
       for (let j = dIni[d]!; j < dIni[d + 1]!; j++) {
         const c = melhor[dPar[j]!]!
         if (c < INF) a = Math.min(a, c - saida + dTem[j]!)

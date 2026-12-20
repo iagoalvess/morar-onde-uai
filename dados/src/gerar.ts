@@ -296,7 +296,6 @@ const catPerto = [
   'padaria',
   'farmacia',
   'restaurante',
-  'escola',
   'hospital',
   'upa',
   'parque',
@@ -311,7 +310,6 @@ const L: Record<Categoria | 'bar', Lugar[]> = {
   farmacia: [],
   restaurante: [],
   bar: [],
-  escola: [],
   hospital: [],
   upa: [],
   parque: [],
@@ -337,18 +335,6 @@ const L: Record<Categoria | 'bar', Lugar[]> = {
   }
 }
 
-type Escola = Lugar & { t: 'particular' | 'publica' | 'infantil' }
-const escolas: Escola[] = (
-  [
-    ['escolas-particulares.json', 'particular'],
-    ['escolas-estaduais.json', 'publica'],
-    ['escolas-federais.json', 'publica'],
-    ['escolas-municipais.json', 'publica'],
-    ['escolas-infantis.json', 'infantil'],
-    ['creches.json', 'infantil'],
-  ] as const
-).flatMap(([a, t]) => wfs(a).map((f) => ({ p: pontoDe(f), nome: nomeLimpo(prop(f, 'NOME')), t })))
-L.escola = escolas
 const hospitais = wfs('hospitais.json').filter((f) => ehHospital(prop(f, 'NOME')))
 L.hospital = hospitais.map((f) => ({ p: pontoDe(f), nome: nomeHospital(prop(f, 'NOME')) }))
 for (const r of csv('saude.csv'))
@@ -421,11 +407,6 @@ for (const f of wfs('pontos-onibus.json')) {
   const m = linhasPorBairro[i]!
   m.set(l, (m.get(l) ?? 0) + 1)
 }
-const escolasPorBairro = bairros.map(() => [] as Escola[])
-for (const e of escolas) {
-  const i = localizar(e.p)
-  if (i !== null) escolasPorBairro[i]!.push(e)
-}
 
 const maisComum = (nomes: (string | undefined)[]) => {
   const c = new Map<string, number>()
@@ -456,17 +437,6 @@ const perto = bairros.map((b, i) => {
   const moveMaisComum = prox.move.find((o) => o?.nome === nomes.move)
   const feiraNome = maisComum(prox.feira.map((o) => o?.nome))
   const feira = prox.feira.find((o) => o?.nome === feiraNome)
-  const esc = escolasPorBairro[i]!
-  const porTipo = (t: Escola['t']) => esc.filter((e) => e.t === t)
-  // até 3 nomes, um de cada tipo primeiro
-  const nomesEsc = [
-    ...new Set(
-      [porTipo('publica'), porTipo('particular'), porTipo('infantil')]
-        .flatMap((l) => l.slice(0, 1))
-        .concat(esc)
-        .map((e) => e.nome!),
-    ),
-  ].slice(0, 3)
   const cs = maisComum(b.pts.map((p) => abrangencia.find((a) => naCaixa(p, a.cx) && dentro(p, a.rs))?.nome))
   let ciclo: [Lugar | null, number] = [null, Infinity]
   for (const p of b.pts) {
@@ -485,12 +455,6 @@ const perto = bairros.map((b, i) => {
     bar2quadras: Math.round(
       (100 * b.pts.filter((p) => idx.bar.maisProximo(p, 200)[1] <= 200).length) / b.pts.length,
     ),
-    escolasNoBairro: {
-      particulares: porTipo('particular').length,
-      publicas: porTipo('publica').length,
-      infantis: porTipo('infantil').length,
-      nomes: nomesEsc,
-    },
     feira: feira ? { nome: feira.nome!, quando: feira.extra ?? '' } : null,
     centroDeSaude: cs ?? null,
     linhasOnibus: [...linhasPorBairro[i]!]
@@ -552,6 +516,7 @@ const saidaBairros = {
       densidade: pop === null ? null : Math.round(pop / b.area),
       preco: preco[i],
       aluguel: aluguel[i],
+      anuncios: obsPorBairro.get(i)?.n ?? 0,
       // sem nenhum registro em 24 meses, o mais provável é o nome não casar entre as bases: melhor não afirmar zero
       seguranca:
         s.r12 + s.f12 + s.ra + s.fa === 0

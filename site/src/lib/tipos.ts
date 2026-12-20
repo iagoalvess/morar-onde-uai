@@ -5,7 +5,6 @@ export type Categoria =
   | 'padaria'
   | 'farmacia'
   | 'restaurante'
-  | 'escola'
   | 'hospital'
   | 'upa'
   | 'parque'
@@ -36,6 +35,7 @@ export type Bairro = {
     confiavel: boolean
   } | null
   aluguel: { m2: number; m2Baixo: number; m2Alto: number } | null
+  anuncios: number // anúncios de aluguel na A Corrida dos Bairros; 0 = menos de 5 ou nenhum
   seguranca: {
     roubos12m: number
     furtos12m: number
@@ -50,7 +50,6 @@ export type Bairro = {
     nomes: Partial<Record<'hospital' | 'upa' | 'parque' | 'metro' | 'move', string>>
     moveTipo: 'MOVE' | 'ônibus' | null
     bar2quadras: number
-    escolasNoBairro: { particulares: number; publicas: number; infantis: number; nomes: string[] }
     feira: { nome: string; quando: string } | null
     centroDeSaude: string | null
     linhasOnibus: string[]

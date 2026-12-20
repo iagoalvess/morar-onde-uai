@@ -6,6 +6,14 @@ import type { Bairro, BairrosJson, Lugar } from './tipos.ts'
 export const METROS = 65 // tamanho de referência para preço e aluguel
 // Tamanho de uma kitnet ou quarto e sala: com 40 m², a periferia (casas e kitnets menores) sumia dos orçamentos baixos.
 export const METROS_MINIMOS = 30
+// Abaixo disso não é bairro de morar (Campus UFMG, Lagoa da Pampulha, Vila Verde): sai do resultado.
+export const MORADORES_MINIMOS = 20
+// Com menos registros no ano, a comparação por km² não diz nada: em vilas a polícia anota o bairro vizinho.
+export const REGISTROS_MINIMOS = 15
+
+/** Furtos e roubos suficientes para comparar com a média; senão, "sem informação". */
+export const segurancaComparavel = (b: Bairro) =>
+  !!b.seguranca && b.seguranca.roubos12m + b.seguranca.furtos12m >= REGISTROS_MINIMOS
 
 /** Prioridade atendida, na ordem de PRIORIDADES. */
 export function atende(b: Bairro, cidade: BairrosJson['cidade']): boolean[] {
@@ -14,8 +22,7 @@ export function atende(b: Bairro, cidade: BairrosJson['cidade']): boolean[] {
     !!b.preco?.confiavel && b.preco.m2Meio <= cidade.m2Meio,
     cob.mercado >= 60 && cob.padaria >= 60 && cob.farmacia >= 60,
     bar2quadras < 15 && !b.silencio.rotaDeAviao && !b.silencio.ferroviaPerto,
-    !!b.seguranca && b.seguranca.porKm2 < cidade.roubosEFurtos12mPorKm2,
-    cob.escola >= 80,
+    segurancaComparavel(b) && b.seguranca!.porKm2 < cidade.roubosEFurtos12mPorKm2,
     med.hospital <= 1500 || med.upa <= 1500,
     cob.parque >= 50,
   ]
@@ -43,8 +50,15 @@ export type Linha = {
 }
 
 /**
- * Bairros que respeitam o tempo e o preço, ordenados por prioridades atendidas,
- * depois pela viagem mais longa e pelo nome.
+ * Mercado pequeno: poucas vendas no ITBI (preço não confiável) e, no aluguel, também sem anúncios na referência.
+ * Só anúncios não basta: a referência é uma fonte só e deixava de fora bairros movimentados como Venda Nova.
+ */
+export const poucaOferta = (r: Linha, busca: Busca) =>
+  !r.b.preco?.confiavel && (busca.comprar || !r.b.anuncios)
+
+/**
+ * Bairros com moradores que respeitam o tempo e o preço. Os de pouca oferta vêm depois;
+ * depois por prioridades atendidas, pela viagem mais longa e pelo nome.
  */
 export function ordenar(dados: BairrosJson, trajetos: Trajeto[][] | null, busca: Busca): Linha[] {
   const valor = limite(busca)
@@ -62,9 +76,15 @@ export function ordenar(dados: BairrosJson, trajetos: Trajeto[][] | null, busca:
         total: total(b, busca.comprar),
       }
     })
-    .filter((r) => r.maisLongo <= max && (!valor || (r.cabe ?? 0) >= METROS_MINIMOS))
+    .filter(
+      (r) =>
+        (r.b.populacao ?? MORADORES_MINIMOS) >= MORADORES_MINIMOS &&
+        r.maisLongo <= max &&
+        (!valor || (r.cabe ?? 0) >= METROS_MINIMOS),
+    )
     .toSorted(
       (x, y) =>
+        Number(poucaOferta(x, busca)) - Number(poucaOferta(y, busca)) ||
         y.atendidas.length - x.atendidas.length ||
         x.maisLongo - y.maisLongo ||
         x.b.nome.localeCompare(y.b.nome, 'pt'),

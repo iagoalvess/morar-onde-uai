@@ -47,6 +47,7 @@ describe('modelo do aluguel', () => {
       y: Math.log(0.5 * x.venda!.m2Meio ** 0.7),
       v: 0.001,
       nAp: 50,
+      n: 50,
       faixa: null,
     }))
     expect(ajustar(o, e).b).toBeCloseTo(0.7, 2)
@@ -56,7 +57,7 @@ describe('modelo do aluguel', () => {
     const c = ajustar(obs, ent)
     const e: Entrada = { regional: 'NE', venda: { m2Meio: 4000, m2Baixo: 3200, m2Alto: 5000, vendas: 100 } }
     const so = estimar(c, e, undefined)!.m2
-    const muitos: Obs = { i: 0, y: Math.log(so * 1.5), v: 0.0001, nAp: 300, faixa: null }
+    const muitos: Obs = { i: 0, y: Math.log(so * 1.5), v: 0.0001, nAp: 300, n: 300, faixa: null }
     expect(estimar(c, e, muitos)!.m2).toBeGreaterThan(so * 1.45)
     expect(estimar(c, { regional: 'NE', venda: null }, undefined)).toBeNull()
   })

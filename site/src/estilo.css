@@ -43,7 +43,7 @@
   --mapa-borda: #0b0b0b;
   --mapa-destaque: #fff;
   --mapa-hover: #eee;
-  /* Estados da página /atualizacoes: contraste AA sobre o fundo e sobre o fundo de cada estado. */
+  /* Estados da página /dados: contraste AA sobre o fundo e sobre o fundo de cada estado. */
   --ok: #4ade80;
   --ok-fundo: #12251a;
   --alerta: #fbbf24;
@@ -1103,17 +1103,32 @@ body.res #guide > .story {
   font-size: 13px;
   color: light-dark(#7a5212, #e6c79a);
 }
-.mais5 {
-  display: block;
-  width: 100%;
-  min-height: 56px;
+.pouca-oferta {
+  margin: 28px 0 12px;
+  font-size: 14px;
+  color: light-dark(#7a5212, #e6c79a);
+}
+.paginas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 15px;
+}
+.paginas button {
+  min-height: 48px;
+  padding: 0 22px;
   background: var(--superficie);
   border-radius: 999px;
   font-size: 16px;
-  margin-top: 6px;
 }
-.mais5:hover {
+.paginas button:hover:not(:disabled) {
   background: var(--superficie-2);
+}
+.paginas button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* Ficha do bairro, na própria página */
@@ -1579,7 +1594,7 @@ body:has(.flutuante) .rodape {
   }
 }
 
-/* Página /atualizacoes */
+/* Página /dados */
 .atualizacoes {
   max-width: 580px;
   margin: 0 auto;

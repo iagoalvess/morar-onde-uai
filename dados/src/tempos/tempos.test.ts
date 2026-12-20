@@ -14,10 +14,12 @@ import { type Relevo, altitude, preencher } from './relevo.ts'
 import {
   ESTACOES_L1,
   METRO,
+  ESTACOES_L2,
   lista,
   semUltrapassagem,
   servicosDoDia,
   tempoAcumuladoMetro,
+  tempoAcumuladoL2,
 } from './transporte.ts'
 import { deUtm, paraUtm } from './utm.ts'
 import { csr, montarGrafo, regras, velBici, velPe } from './vias.ts'
@@ -266,12 +268,7 @@ function redeTeste(): Rede {
     lugarIni: destino.ini,
     lugarParada: destino.a,
     lugarTempo: destino.b,
-    pontoE: Float64Array.from([0]),
-    pontoN: Float64Array.from([0]),
-    lugarE: Float64Array.from([5000]),
-    lugarN: Float64Array.from([0]),
-    caminhadaMax: 1000,
-    velCaminhada: 1,
+
     partidasIda: [h(7, 0), h(7, 10)],
     partidasVolta: [],
     maxViagens: 3,
@@ -290,6 +287,23 @@ describe('raptor', () => {
     const R = redeTeste()
     let c = 0
     new Raptor(R).rodar([[0, 60]], [7 * 3600], 1, (_, melhor) => (c = melhor[2]!))
+    expect(c).toBeGreaterThan(1e8)
+  })
+  it('chegar à parada só andando não conta: tabela de transporte exige ao menos uma viagem', () => {
+    const R = redeTeste()
+    let c = 0
+    // a pé direto até a parada 2 (1 min) e até a 0: vale o trajeto de ônibus, não a caminhada
+    new Raptor(R).rodar(
+      [
+        [2, 60],
+        [0, 60],
+      ],
+      [7 * 3600],
+      3,
+      (t, chegada) => (c = chegada[2]! - t),
+    )
+    expect(c / 60).toBe(25)
+    new Raptor(R).rodar([[2, 60]], [7 * 3600], 3, (_, chegada) => (c = chegada[2]!))
     expect(c).toBeGreaterThan(1e8)
   })
   it('viagens que se ultrapassam viram rotas separadas', () => {
@@ -344,7 +358,16 @@ describe('calendário e metrô', () => {
   it('tempos do metrô batem com os oficiais nas pontas e na Central', () => {
     const est = ESTACOES_L1.map((nome, i) => ({ nome, e: i * 1000, n: 0 }))
     const t = tempoAcumuladoMetro(est)
-    expect(t[ESTACOES_L1.indexOf('CENTRAL')]).toBeCloseTo(METRO.eldoradoCentral, 6)
-    expect(t.at(-1)).toBeCloseTo(METRO.eldoradoCentral + METRO.centralVilarinho, 6)
+    expect(t[ESTACOES_L1.indexOf('ELDORADO')]).toBe(METRO.novoEldorado)
+    expect(t[ESTACOES_L1.indexOf('CENTRAL')]).toBeCloseTo(METRO.novoEldorado + METRO.eldoradoCentral, 6)
+    expect(t.at(-1)).toBeCloseTo(METRO.novoEldorado + METRO.eldoradoCentral + METRO.centralVilarinho, 6)
+  })
+  it('linha 2 anda na velocidade média do Eldorado → Central', () => {
+    const l1 = ESTACOES_L1.map((nome, i) => ({ nome, e: i * 1000, n: 0 }))
+    const vel =
+      (1000 * (ESTACOES_L1.indexOf('CENTRAL') - ESTACOES_L1.indexOf('ELDORADO'))) / METRO.eldoradoCentral
+    const l2 = ESTACOES_L2.map((nome, i) => ({ nome, e: 0, n: i * 900 }))
+    expect(tempoAcumuladoL2(l2, l1)).toEqual([0, 900 / vel])
+    expect(ESTACOES_L1).toContain(ESTACOES_L2[0]) // Nova Suíça: baldeação entre as linhas
   })
 })
