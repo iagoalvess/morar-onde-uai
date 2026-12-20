@@ -58,8 +58,10 @@ export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, 
 const D: Record<Estado, string> = {
   ok: 'M5 12l5 5 9-10',
   atrasado: 'M12 7v6M12 17h.01',
-  fixa: 'M6 12h12',
-  coleta: 'M7 12h.01M12 12h.01M17 12h.01',
+  // relógio: fonte antiga, sem versão mais nova
+  fixa: 'M12 4.5a7.5 7.5 0 1 0 0 15a7.5 7.5 0 1 0 0-15M12 8v4l2.8 1.8',
+  // ampulheta: ainda em coleta
+  coleta: 'M7.5 4.5h9M7.5 19.5h9M8.5 4.5c0 4 7 4.5 7 7.5s-7 3.5-7 7.5M15.5 4.5c0 4-7 4.5-7 7.5s7 3.5 7 7.5',
 }
 
 const Icone = ({ e, rotulo }: { e: Estado; rotulo?: string }) => (
