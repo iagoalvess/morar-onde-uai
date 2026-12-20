@@ -7,6 +7,7 @@
   "scripts": {
     "baixar": "node src/baixar.ts",
     "gerar": "node src/gerar.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "tempos": "node src/tempos/gerar.ts"
   }
 }
