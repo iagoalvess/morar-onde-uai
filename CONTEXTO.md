@@ -10,7 +10,7 @@ Leia isto antes de mexer. É o resumo do que foi decidido e de onde o projeto es
 - como vai (ônibus, metrô, a pé, bicicleta ou carro);
 - o tempo máximo de viagem;
 - se vai alugar ou comprar, e até quanto quer pagar;
-- de 1 a 3 prioridades: custo-benefício, perto do dia a dia, silêncio, segurança, escolas, hospitais e parques.
+- de 1 a 3 prioridades: custo-benefício, perto do dia a dia, silêncio, segurança, hospitais e parques. Escolas saiu em dez/2026: 97% dos bairros têm escola a até 10 min a pé, então não separava nada; deixou de ser medida.
 
 O resultado mostra os bairros com mapa e ficha de cada um, com todo dado acompanhado da fonte, e links para os portais de anúncio.
 
@@ -50,7 +50,7 @@ O site é estático e faz toda a conta no navegador. Não tem servidor, conta ne
   - carrossel em todos os passos;
   - topo nas medidas do america.gov.
 - **Rodapé:** "Projeto independente, com dados públicos", os links Privacidade, Termos de uso e Dados, e "Feito em Belo Horizonte".
-- **Página Dados** (`/atualizacoes`): cada fonte com período e estado. Os estados são ✓ em dia, ! atrasada, relógio para fonte que não muda e X para ainda não disponível. O resumo fica verde quando nenhum dado mensal passou de 45 dias.
+- **Página Dados** (`/dados`): cada fonte com período e estado. Os estados são ✓ em dia, ! atrasada, relógio para fonte que não muda e X para ainda não disponível. O resumo fica verde quando nenhum dado mensal passou de 45 dias.
 
 **Na Cloudflare, conta do autor:**
 
@@ -63,11 +63,16 @@ O Worker grava o feed de posição dos ônibus nos dias úteis de 1 a 7 de cada 
 
 1. **Publicar o site.** O autor valida localmente (`npm run dev`) e depois a publicação é feita com `npm run deploy` (os passos estão no README). O projeto Pages `morar-onde-uai` ainda não existe.
 2. **Criar o repositório público no GitHub** e os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. O `gh` não está instalado nesta máquina.
-3. **Netimóveis:** o link abre a busca de BH inteira, porque o formato por bairro não foi descoberto.
-4. **ZAP:** bairros com "São", "Jardim" ou "Nova" às vezes não existem lá (dá 404).
-5. **Nome da fonte serifada** dos títulos (`site/public/fontes/serifa.woff2`): precisa ser identificado para o crédito.
-6. **Endereço da página Dados:** está em `/atualizacoes`, com o nome "Dados". Proposta não decidida: trocar para `/fontes`. Não pode ser `/dados`, que é a pasta dos arquivos de dados.
-7. **Diagnóstico dos tempos de ônibus:** em 20/12/2026, um agente investigava por que a tabela dá Venda Nova → UFMG em 39 min, se o autor leva cerca de 60 na linha 64. Ele confere a rota escolhida, o ponto de partida e o horário programado. Se achar erro no cálculo, corrija e reveja a folga de 50%, para não contar o atraso duas vezes.
+3. ~~**Netimóveis**~~ (resolvido em 20/12/2026): formato `/{locacao|venda}/minas-gerais/belo-horizonte/bairros/{bairro}`, tirado do sitemap de bairros do próprio portal. 171 bairros têm página no aluguel e 237 na venda; os outros abrem a busca de BH inteira.
+4. ~~**ZAP**~~ (resolvido em 20/12/2026): o ZAP abrevia palavras sem padrão fixo (`s-pedro`, `jd-america`, `cid-nova`, `n-sra-de-fatima`) e às vezes acrescenta a regional (`sta-rita-barreiro`). O endereço de cada bairro sai do guia de bairros do ZAP: 325 de 493 casam; os outros abrem a busca de BH em vez de dar 404.
+   - As exceções ficam em `site/src/lib/portais-bairros.ts`, gerado por `npm run portais -w dados -- --zap <guia.html>`.
+   - O ZAP recusa pedido automático (Cloudflare), então a página do guia é salva à mão pelo navegador.
+   - Rodar só quando um link reclamar; não entra na rotina mensal.
+5. ~~**Nome da fonte serifada**~~ (resolvido em 20/12/2026): é a Source Serif 4 da Adobe, versão variável 4.004 (OFL), lida da tabela de nomes do próprio arquivo. Crédito em CREDITOS.md e licença corrigida em `site/public/fontes/LICENCA-serifa.txt`, que dizia "Google Inc.".
+6. ~~**Endereço da página Dados**~~ (resolvido em 20/12/2026): passou para `/dados`, testado no simulador do Pages (`wrangler pages dev`).
+   - A página e os arquivos em `/dados/...` convivem sem conflito.
+   - O único cuidado é `/dados/` com barra no fim: cairia na regra de cache de uma semana de `/dados/*` do `_headers`, então `site/public/_redirects` manda para `/dados`.
+7. **Diagnóstico dos tempos de ônibus** (adiado para depois de 8/1/2027, decisão do autor: será feito junto com o tempo real gravado). Em 20/12/2026, um agente investigava por que a tabela dá Venda Nova → UFMG em 39 min, se o autor leva cerca de 60 na linha 64. Ele confere a rota escolhida, o ponto de partida e o horário programado. Se achar erro no cálculo, corrija e reveja a folga de 50%, para não contar o atraso duas vezes.
 8. **Gravação antecipada (opcional):** ligar o gravador em 21–23/12/2026 para medir o atraso real antes de janeiro. Por ser trânsito de férias, o valor medido seria o mínimo.
 
 **Depois de 8/1/2027** (fim da primeira semana gravada):
@@ -100,9 +105,14 @@ Em ordem de valor para quem usa:
 5. **Extensão do Chrome (v2):** nos anúncios do QuintoAndar, ZAP, OLX e Netimóveis, mostrar a ficha do bairro do imóvel e o tempo até os lugares da pessoa. Reaproveita os mesmos dados e a experiência do "Uai, cadê o busão?".
 6. **Busca por endereço:** recusada por enquanto. Bairros e pontos conhecidos bastam; voltar a pensar se houver pedido.
 7. **Alertas:** avisar quando o preço de um bairro mudar muito. Exige guardar um contato, o que vai contra a regra de não guardar nada; só com consentimento explícito.
-8. **Outras cidades da região metropolitana:** Contagem, Betim e Nova Lima. Exigem GTFS de outras operadoras (DER-MG) e cadastros de outras prefeituras.
+8. **Outras cidades da região metropolitana:** levantamento completo em [PESQUISA_RMBH.md](PESQUISA_RMBH.md) (20/12/2026).
+   - **Cidades:** as 9 de onde mais gente vai para BH: Contagem, Ribeirão das Neves, Sabará, Ibirité, Santa Luzia, Betim, Nova Lima, Vespasiano e Lagoa Santa.
+   - **Ônibus metropolitano:** resolvido pela página pública da Mobilibus. O Uai, cadê o busão? já usa.
+   - **Demais dados:** quase tudo tem fonte nacional (IBGE/CNEFE, CNES, Sejusp, SGB, OSM).
+   - **Bloqueio:** o preço por bairro (aluguel em nenhuma; venda parcial em 4).
+   - **Antes de programar:** pedir as cidades à A Corrida dos Bairros e o ITBI às prefeituras pela Lei de Acesso à Informação.
 
-**Recusados de propósito:** nota do IDEB (basta saber se tem escola perto), ladeiras, iluminação pública e perguntas sobre renda ou família.
+**Recusados de propósito:** escolas e nota do IDEB (quase todo bairro tem escola perto), ladeiras, iluminação pública e perguntas sobre renda ou família.
 
 ## Infraestrutura e limites gratuitos
 
