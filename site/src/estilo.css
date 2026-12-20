@@ -1654,11 +1654,6 @@ body:has(.flutuante) .rodape {
 .st-lista p {
   color: var(--texto-2);
 }
-.st-lista .st-rotulo {
-  margin-top: 4px;
-  font-size: 14px;
-  font-weight: 500;
-}
 .st-lista .st-ok {
   color: var(--ok);
 }

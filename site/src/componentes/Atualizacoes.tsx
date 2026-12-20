@@ -7,7 +7,7 @@ import type { Dados } from '../lib/dados.ts'
 
 type Estado = 'ok' | 'atrasado' | 'fixa' | 'coleta'
 
-// "Em dia" não aparece escrito: o ✓ basta para quem vê, e o leitor de tela lê o rótulo do ícone.
+// O estado não aparece escrito nos cartões: quem vê tem o ícone, e o leitor de tela lê este rótulo nele.
 const ROTULO: Record<Estado, string> = {
   ok: 'Em dia',
   atrasado: 'Atualização atrasada',
@@ -102,11 +102,10 @@ export function Atualizacoes({ dados }: { dados: Dados }) {
       <ul className="st-lista">
         {lista.map(([titulo, frase, e]) => (
           <li key={titulo}>
-            <Icone e={e} rotulo={e === 'ok' ? ROTULO.ok : undefined} />
+            <Icone e={e} rotulo={ROTULO[e]} />
             <div>
               <h3>{titulo}</h3>
               <p>{frase}</p>
-              {e !== 'ok' && <p className={'st-rotulo st-' + e}>{ROTULO[e]}</p>}
             </div>
           </li>
         ))}
