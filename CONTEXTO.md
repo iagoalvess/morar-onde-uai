@@ -39,8 +39,18 @@ O site é estático e faz toda a conta no navegador. Não tem servidor, conta ne
 - **Site completo:** os 6 passos, o resultado com mapa, cartões e ficha, a comparação, os links dos portais e o menu.
 - **Dados:** 493 bairros e 721 lugares.
 - **Tempos de viagem:** 6 meios, ida no pico da manhã e volta no da tarde.
-- **Aluguel:** modelo calibrado com anúncios. Erro médio de 13,6% no geral e 7,6% nos bairros baratos; 224 bairros com estimativa.
-- **Preço:** linha deslizante de R$ 600 a sem limite.
+- **Aluguel:** modelo calibrado com anúncios (A Corrida dos Bairros) e conferido com o FipeZAP. Erro médio de 13,6% no geral e 6,7% nos bairros baratos; 220 bairros com estimativa. Só estima com 5 vendas de casa ou apartamento, ou com anúncios no bairro: com menos que isso, o Maria Goretti saía a R$ 14/m².
+- **Preço:** linha deslizante de R$ 600 a sem limite. Começa em "Até R$ 2.000" (na compra, em R$ 400 mil), com a parte preenchida em branco.
+- **Tamanho mínimo:** o bairro entra se o orçamento der para pelo menos 30 m², o tamanho de uma kitnet ou de um quarto e sala. Com 40 m², a periferia sumia dos orçamentos baixos: com R$ 1.000 apareciam 13 bairros; com 30 m², 104.
+- **Ônibus no pico:** folga provisória de 50% sobre a tabela da BHTrans (ver "Depois de 8/1/2027").
+- **Visual:**
+  - tema claro e escuro, com seletor no Menu e padrão automático;
+  - menu em painel no canto superior direito;
+  - caixa de busca que acompanha a rolagem e aceita lugares;
+  - carrossel em todos os passos;
+  - topo nas medidas do america.gov.
+- **Rodapé:** "Projeto independente, com dados públicos", os links Privacidade, Termos de uso e Dados, e "Feito em Belo Horizonte".
+- **Página Dados** (`/atualizacoes`): cada fonte com período e estado. Os estados são ✓ em dia, ! atrasada, relógio para fonte que não muda e X para ainda não disponível. O resumo fica verde quando nenhum dado mensal passou de 45 dias.
 
 **Na Cloudflare, conta do autor:**
 
@@ -56,6 +66,9 @@ O Worker grava o feed de posição dos ônibus nos dias úteis de 1 a 7 de cada 
 3. **Netimóveis:** o link abre a busca de BH inteira, porque o formato por bairro não foi descoberto.
 4. **ZAP:** bairros com "São", "Jardim" ou "Nova" às vezes não existem lá (dá 404).
 5. **Nome da fonte serifada** dos títulos (`site/public/fontes/serifa.woff2`): precisa ser identificado para o crédito.
+6. **Endereço da página Dados:** está em `/atualizacoes`, com o nome "Dados". Proposta não decidida: trocar para `/fontes`. Não pode ser `/dados`, que é a pasta dos arquivos de dados.
+7. **Diagnóstico dos tempos de ônibus:** em 20/12/2026, um agente investigava por que a tabela dá Venda Nova → UFMG em 39 min, se o autor leva cerca de 60 na linha 64. Ele confere a rota escolhida, o ponto de partida e o horário programado. Se achar erro no cálculo, corrija e reveja a folga de 50%, para não contar o atraso duas vezes.
+8. **Gravação antecipada (opcional):** ligar o gravador em 21–23/12/2026 para medir o atraso real antes de janeiro. Por ser trânsito de férias, o valor medido seria o mínimo.
 
 **Depois de 8/1/2027** (fim da primeira semana gravada):
 
@@ -78,7 +91,10 @@ O carro passa então a usar a lentidão medida em vez da estimativa por tipo de 
 Em ordem de valor para quem usa:
 
 1. **Trânsito medido:** fatores por mês e por faixa horária, com a média de vários meses para tirar o efeito das férias. Considerar as faixas exclusivas de ônibus, onde o ônibus anda mais rápido que o carro.
-2. **Aluguel cada vez mais certo:** mais fontes de anúncios, histórico mensal e o aluguel de casa separado do de apartamento. Mostrar a tendência do bairro (subindo ou caindo).
+2. **Aluguel cada vez mais certo:**
+   - mais fontes de anúncios e histórico mensal;
+   - estimativa separada para kitnet, apartamento e casa: hoje o m² vem de anúncios de apartamento, e a kitnet costuma ser mais cara por m² e a casa da periferia, um pouco mais barata;
+   - mostrar a tendência do bairro, subindo ou caindo.
 3. **Páginas por bairro** (`/bairro/savassi`): a ficha completa com endereço próprio, boa para busca no Google e para compartilhar.
 4. **Mais horários:** ônibus à noite e no fim de semana, para quem trabalha em turno ou estuda à noite.
 5. **Extensão do Chrome (v2):** nos anúncios do QuintoAndar, ZAP, OLX e Netimóveis, mostrar a ficha do bairro do imóvel e o tempo até os lugares da pessoa. Reaproveita os mesmos dados e a experiência do "Uai, cadê o busão?".
