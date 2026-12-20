@@ -46,7 +46,7 @@ type Bairro = {
     roubos12m: number; furtos12m: number; roubosAno: number; furtosAno: number
     porPeriodo: [number, number, number, number]  // madrugada, manhã, tarde, noite
     porKm2: number
-  } | null
+  } | null                       // null: nenhum registro da Sejusp em 24 meses (vila sem nome nas bases); não é zero
   perto: {                         // medido no bairro inteiro (grade de 75 m)
     cob: Record<Categoria, number> // % do bairro com um deles a até 800 m (~10 min a pé)
     med: Record<Categoria, number> // distância típica (m) até o mais próximo
@@ -56,7 +56,7 @@ type Bairro = {
     escolasNoBairro: { particulares: number; publicas: number; infantis: number; nomes: string[] }
     feira: { nome: string; quando: string } | null
     centroDeSaude: string | null
-    linhasOnibus: string[]         // linhas que passam no bairro
+    linhasOnibus: string[]         // todas as linhas com parada no bairro, da com mais paradas para a com menos
     ciclovia: string | null        // nome da via com ciclovia mais próxima, se a até 1 km
   }
   silencio: { rotaDeAviao: boolean; ferroviaPerto: boolean }
@@ -83,7 +83,7 @@ type Lugar = {
 }
 ```
 
-Os primeiros itens são os 493 bairros (`tipo: 'Bairro'`, `id` igual ao do bairro); depois os pontos conhecidos. Sem nomes repetidos.
+Os primeiros itens são os 493 bairros (`tipo: 'Bairro'`, `id` igual ao do bairro); depois os pontos conhecidos. Sem nomes repetidos: se um ponto tem o nome de um bairro, fica só o bairro. O nome de um bairro pode ser outro quando o bairro é o próprio lugar (o bairro Campus UFMG aparece como "UFMG · Campus Pampulha", ainda `tipo: 'Bairro'`).
 
 ## `tempos/`
 
