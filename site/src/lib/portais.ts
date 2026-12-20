@@ -1,5 +1,6 @@
 // Links para os portais de anúncio, já com o bairro, o tipo de negócio e o preço escolhido.
 // Formatos conferidos à mão em 20/12/2026 (ver o teste ao lado).
+import { NETIMOVEIS, ZAP } from './portais-bairros.ts'
 import { semAcento } from './regras.ts'
 
 export type Portal = { nome: string; logo: string; url: string }
@@ -9,9 +10,13 @@ export function portais(bairro: string, comprar: boolean, valor: number): Portal
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-|-$/g, '')
   const tipo = comprar ? 'venda' : 'aluguel'
-  // ZAP abrevia "Santa" e "Santo" (sta-efigenia, sto-antonio).
-  // ponytail: bairros com "São", "Jardim" ou "Nova" às vezes não existem no ZAP (404); sem lista oficial deles.
-  const zap = slug.replace(/^santa-/, 'sta-').replace(/^santo-/, 'sto-')
+  // Endereço do bairro em cada portal: regra padrão ou a exceção de portais-bairros.ts, tirada das listas
+  // públicas dos portais (dados/src/portais.ts). null = o portal não tem o bairro: busca de BH inteira.
+  // ZAP abrevia "Santa" e "Santo" (sta-efigenia, sto-antonio) e, às vezes, "São", "Jardim", "Nova"...
+  const zap = bairro in ZAP ? ZAP[bairro] : slug.replace(/^santa-/, 'sta-').replace(/^santo-/, 'sto-')
+  const transacaoNet = comprar ? 'venda' : 'locacao'
+  const lista = NETIMOVEIS[transacaoNet]
+  const net = bairro in lista ? lista[bairro] : slug
   return [
     {
       nome: 'QuintoAndar',
@@ -22,7 +27,7 @@ export function portais(bairro: string, comprar: boolean, valor: number): Portal
     {
       nome: 'ZAP',
       logo: 'zap',
-      url: `https://www.zapimoveis.com.br/${tipo}/imoveis/mg+belo-horizonte++${zap}/${valor ? '?precoMaximo=' + valor : ''}`,
+      url: `https://www.zapimoveis.com.br/${tipo}/imoveis/mg+belo-horizonte${zap ? '++' + zap : ''}/${valor ? '?precoMaximo=' + valor : ''}`,
     },
     {
       nome: 'OLX',
@@ -33,8 +38,8 @@ export function portais(bairro: string, comprar: boolean, valor: number): Portal
     {
       nome: 'Netimóveis',
       logo: 'netimoveis',
-      // ponytail: o endereço por bairro do Netimóveis não abre resultados; por ora, a busca de BH inteira.
-      url: `https://www.netimoveis.com/${comprar ? 'venda' : 'locacao'}/minas-gerais/belo-horizonte`,
+      // Formato do sitemap de bairros do Netimóveis; o portal não tem filtro de preço no endereço.
+      url: `https://www.netimoveis.com/${transacaoNet}/minas-gerais/belo-horizonte${net ? '/bairros/' + net : ''}`,
     },
   ]
 }
