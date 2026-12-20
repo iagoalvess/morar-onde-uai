@@ -62,7 +62,8 @@ O Worker grava o feed de posição dos ônibus nos dias úteis de 1 a 7 de cada 
 1. rodar `node --env-file=.env dados/src/transito/gerar.ts`;
 2. conferir os fatores dos corredores (Antônio Carlos, Cristiano Machado, Amazonas, Contorno);
 3. regenerar os tempos (`npm run tempos`) e publicar;
-4. em `site/src/componentes/Atualizacoes.tsx`, trocar o "Ainda não disponível" (ícone X) do trânsito por "Em dia", com o mês da medição.
+4. **Ônibus no pico:** hoje os tempos de ônibus levam uma folga provisória de 50% (`FOLGA_PICO` em `site/src/lib/tempos.ts`), porque a tabela da BHTrans é otimista no pico (linha 64, Venda Nova → UFMG: 39 min na tabela, ~60 na prática). Medir o tempo real por linha com o feed gravado e trocar a folga pelo fator medido;
+5. em `site/src/componentes/Atualizacoes.tsx`, trocar o "Ainda não disponível" (ícone X) do trânsito por "Em dia", com o mês da medição.
 
 O carro passa então a usar a lentidão medida em vez da estimativa por tipo de rua. Janeiro é férias escolares: troque pelos dados de fevereiro quando saírem.
 

@@ -19,6 +19,14 @@ export function coluna(
   return out
 }
 
+/**
+ * Folga de pico provisória: os horários oficiais da BHTrans são o tempo planejado, e no pico o ônibus leva mais
+ * (ex.: linha 64, Venda Nova → UFMG: 39 min na tabela, ~60 min na prática). Vale para ida e volta.
+ * ponytail: fator único para a cidade; trocar pelo tempo medido por linha com o gravador (transito/), a partir de jan/2027.
+ * O metrô dentro de onibus_metro também leva a folga, o que pesa um pouco a mais nesse modo.
+ */
+export const FOLGA_PICO: Partial<Record<Modo, number>> = { onibus: 1.5, onibus_metro: 1.5 }
+
 export type Trajeto = { ida: number; volta: number; modo: Modo }
 
 export type MatrizModo = { modo: Modo; ida: ArrayBuffer; volta: ArrayBuffer }
@@ -35,11 +43,16 @@ export function melhoresTrajetos(
   lugares: number[],
   semRota = 65535,
 ): Trajeto[][] {
-  const cols = matrizes.map((m) => ({
-    modo: m.modo,
-    ida: lugares.map((d) => coluna(m.ida, origens, destinos, d, semRota)),
-    volta: lugares.map((d) => coluna(m.volta, origens, destinos, d, semRota)),
-  }))
+  const cols = matrizes.map((m) => {
+    const f = FOLGA_PICO[m.modo] ?? 1
+    const ler = (buf: ArrayBuffer, d: number) =>
+      coluna(buf, origens, destinos, d, semRota).map((t) => Math.round(t * f))
+    return {
+      modo: m.modo,
+      ida: lugares.map((d) => ler(m.ida, d)),
+      volta: lugares.map((d) => ler(m.volta, d)),
+    }
+  })
   return Array.from({ length: origens }, (_, o) =>
     lugares.map((__, j) => {
       let melhor: Trajeto = { ida: Infinity, volta: Infinity, modo: matrizes[0]?.modo ?? 'onibus' }
