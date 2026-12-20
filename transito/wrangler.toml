@@ -18,9 +18,9 @@ bucket_name = "morar-onde-uai-transito"
 [vars]
 # "sim" grava a qualquer hora (só para testar com `wrangler dev`).
 GRAVAR_SEMPRE = "nao"
-# "nao" grava o CSV sem gzip (~150 KB em vez de ~45 KB por minuto). Use só se o painel mostrar
-# execuções passando do limite de CPU do plano gratuito (ver LEIAME.md).
-COMPRIMIR = "sim"
+# "nao" grava o CSV sem gzip (~150 KB por minuto). Medido em 20/12/2026: com gzip a execução gastava 10–14 ms de
+# CPU (limite gratuito: 10 ms); sem gzip, 1–2 ms. Os arquivos expiram em 180 dias para caber nos 10 GB do R2.
+COMPRIMIR = "nao"
 
 [observability]
 enabled = true

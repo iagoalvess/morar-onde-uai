@@ -11,7 +11,7 @@ Duas partes:
 
 - **Fonte:** `https://temporeal.pbh.gov.br/?param=C` (PBH/SUMOB, CC-BY). É um CSV separado por `;` com o cabeçalho `EV; HR; LT; LG; NV; VL; NL; DG; SV; DT`. O firewall bloqueia pedidos sem user-agent de navegador, então o Worker manda um. Os detalhes do feed estão em `cade-o-busao/docs/fase-0.md`.
 - **Quando grava:** o cron `* 9-22 1-7 * *` (UTC) roda a cada minuto dos dias 1 a 7, das 6h às 19h59 de Brasília. O código descarta sábado, domingo e feriado (nacionais, Carnaval, Quarta de Cinzas, Sexta Santa, Corpus Christi e os de BH: 15/8 e 8/12) sem buscar nada. Os dias 1 a 7 têm cada dia da semana uma vez, então cada mês grava 3 a 5 dias úteis.
-- **O que grava:** o CSV como veio, comprimido em gzip pelo `CompressionStream` nativo, na chave `AAAA/MM/DD/hh/mm.csv.gz` (hora de Brasília). Com `COMPRIMIR = "nao"`, grava o CSV puro em `….csv`. Se o feed não responde um CSV (403 do firewall, página de erro), o Worker não grava nada e a execução aparece como falha no painel.
+- **O que grava:** o CSV como veio, na chave `AAAA/MM/DD/hh/mm.csv` (hora de Brasília). Com `COMPRIMIR = "sim"`, comprime em gzip pelo `CompressionStream` nativo e grava em `….csv.gz`, mas gasta CPU demais (ver abaixo). Se o feed não responde um CSV (403 do firewall, página de erro), tenta de novo depois de 5 s e de 15 s; se ainda falhar, não grava nada e a execução aparece como falha no painel. Em 20/12/2026, o firewall recusou 3 de 15 minutos vindos da Cloudflare, ao acaso.
 - **Teste local**, sem a Cloudflare:
   - `npm run dev -w transito` sobe o Worker com um R2 local (em `.wrangler/`). `curl "http://localhost:8787/__scheduled?cron=*+9-22+1-7+*+*"` dispara uma gravação.
   - `npm run gravar -w transito -- 3` roda o mesmo código por 3 horas, gravando em `transito/brutos/` (fora do git), em qualquer dia e horário.
@@ -25,20 +25,20 @@ Medido em 20/12/2026 (domingo, ~2.430 ônibus no feed). Num dia útil passam de 
 | Execuções do cron                     | 7 dias × 14 h × 60 = **5.880** (só as dos dias úteis buscam o feed) | 100 mil **por dia** |
 | Escritas no R2 (classe A)             | 5 dias × 14 h × 60 = **4.200**                                      | 1 milhão            |
 | Tamanho de uma gravação               | ~150 KB de CSV → **~46 KB** em gzip                                 | —                   |
-| Espaço novo no R2                     | 4.200 × ~50 KB ≈ **210 MB** (sem gzip: ~690 MB)                     | 10 GB no total      |
+| Espaço novo no R2                     | 4.200 × ~165 KB ≈ **690 MB** (com gzip: ~210 MB)                    | 10 GB no total      |
 | Leituras no R2 (classe B), na análise | ~4.200 GET + ~5 listagens                                           | 10 milhões          |
 | Saída de dados do R2                  | grátis                                                              | —                   |
 
-Com a regra de expiração de 730 dias (passo 4 abaixo), o bucket fica em ~5 GB. Sem gzip, use 365 dias (~8 GB).
+Com a regra de expiração de 180 dias (passo 4 abaixo), o bucket fica em ~4 GB.
 
-**CPU:** o gzip de 150 KB leva ~6–8 ms no Node deste computador. É perto dos 10 ms do plano gratuito. Por isso o Worker pede o feed sem compressão na rede (`Accept-Encoding: identity`) e não lê o CSV. Na primeira semana, confira no painel (Workers → morar-onde-uai-transito → Metrics → CPU time). Se aparecer "Exceeded CPU", mude `COMPRIMIR = "nao"` no `wrangler.toml` e publique de novo. A análise lê os dois formatos.
+**CPU (medido na Cloudflare em 20/12/2026):** com gzip, 10–14 ms por execução, no limite dos 10 ms do plano gratuito; sem gzip, 1–2 ms. Por isso o padrão é `COMPRIMIR = "nao"`. O Worker também pede o feed sem compressão na rede (`Accept-Encoding: identity`) e não lê o CSV. A análise lê os dois formatos.
 
 ### Passos do autor (uma vez)
 
 1. Ative o R2 na conta Cloudflare (painel → R2 → _Purchase R2 / Enable_). O plano gratuito pede um cartão cadastrado, mas não cobra dentro dos limites acima.
 2. Entre na conta pelo terminal: `npx wrangler login`. Num ambiente sem navegador, use `CLOUDFLARE_API_TOKEN` com um token que tenha _Workers Scripts: Edit_ e _Workers R2 Storage: Edit_.
 3. Crie o bucket: `npx wrangler r2 bucket create morar-onde-uai-transito`
-4. Crie a regra de expiração: `npx wrangler r2 bucket lifecycle add morar-onde-uai-transito expira-2-anos --expire-days 730`
+4. Crie a regra de expiração: `npx wrangler r2 bucket lifecycle add morar-onde-uai-transito expira-180-dias --expire-days 180`
 5. Publique: `npm run deploy -w transito`
 6. Para conferir sem esperar o dia 1, publique com cron a cada minuto e gravação sempre ligada. Acompanhe por 2 ou 3 minutos com `npx wrangler tail` e veja se as chaves aparecem com `npx wrangler r2 object list morar-onde-uai-transito`. Depois volte ao normal com `npm run deploy -w transito`. A publicação de teste é:
    `npx wrangler deploy --var GRAVAR_SEMPRE:sim --triggers "* * * * *"`

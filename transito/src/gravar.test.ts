@@ -52,13 +52,26 @@ describe('gravação', () => {
     await expect(
       gravarMinuto(destino, instante, {
         buscar: feedFalso(403, '<html>Acesso Bloqueado', '') as typeof fetch,
+        esperas: [0, 0],
       }),
-    ).rejects.toThrow(/HTTP 403/)
+    ).rejects.toThrow(/HTTP 403 sem CSV em 3 tentativas/)
     // 200 sem o anexo .csv também não é o feed
     await expect(
-      gravarMinuto(destino, instante, { buscar: feedFalso(200, '<html>', '') as typeof fetch }),
+      gravarMinuto(destino, instante, { buscar: feedFalso(200, '<html>', '') as typeof fetch, esperas: [] }),
     ).rejects.toThrow(/sem CSV/)
     expect(gravados.size).toBe(0)
+  })
+
+  it('tenta de novo quando o firewall recusa um minuto', async () => {
+    const { destino, gravados } = destinoFalso()
+    let chamadas = 0
+    const buscar = (async (...args: Parameters<typeof fetch>) =>
+      ++chamadas === 1
+        ? feedFalso(403, '<html>Acesso Bloqueado', '')(...args)
+        : feedFalso()(...args)) as typeof fetch
+    await gravarMinuto(destino, instante, { buscar, esperas: [0, 0] })
+    expect(chamadas).toBe(2)
+    expect(gravados.size).toBe(1)
   })
 
   it('o Worker não busca nada fora da janela', async () => {

@@ -14,6 +14,8 @@ const CABECALHOS = {
   'Accept-Encoding': 'identity',
 }
 const TEMPO_LIMITE_MS = 25_000
+/** Esperas antes de tentar de novo, se o firewall recusar; somadas, cabem folgadas no minuto. */
+const ESPERAS_MS = [5_000, 15_000]
 
 /** O que a gravação precisa de um bucket R2 (o binding do Worker serve; a pasta local também). */
 export interface Destino {
@@ -39,18 +41,31 @@ export interface Gravacao {
 export async function gravarMinuto(
   destino: Destino,
   instante: Date | number,
-  { comprimir = true, buscar = fetch }: { comprimir?: boolean; buscar?: typeof fetch } = {},
+  {
+    comprimir = true,
+    buscar = fetch,
+    esperas = ESPERAS_MS,
+  }: { comprimir?: boolean; buscar?: typeof fetch; esperas?: readonly number[] } = {},
 ): Promise<Gravacao> {
-  const resposta = await buscar(ENDERECO_FEED, {
-    headers: CABECALHOS,
-    signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
-  })
-  // O servidor diz text/html mesmo quando manda CSV; o que distingue o CSV da página de bloqueio
-  // (403 do firewall) é o anexo "tempo_real_convencional_csv_….csv".
-  const anexo = resposta.headers.get('content-disposition') ?? ''
-  if (!resposta.ok || !resposta.body || !anexo.includes('.csv')) {
+  // O firewall do feed recusa (403) alguns minutos ao acaso vindos da Cloudflare (medido em 20/12/2026:
+  // 3 de 15). Tenta de novo depois de esperar; a espera não conta no limite de CPU.
+  let resposta: Response
+  let anexo: string
+  for (let tentativa = 0; ; tentativa++) {
+    resposta = await buscar(ENDERECO_FEED, {
+      headers: CABECALHOS,
+      signal: AbortSignal.timeout(TEMPO_LIMITE_MS),
+    })
+    // O servidor diz text/html mesmo quando manda CSV; o que distingue o CSV da página de bloqueio
+    // (403 do firewall) é o anexo "tempo_real_convencional_csv_….csv".
+    anexo = resposta.headers.get('content-disposition') ?? ''
+    if (resposta.ok && resposta.body && anexo.includes('.csv')) break
     await resposta.body?.cancel()
-    throw new Error(`Feed respondeu HTTP ${resposta.status} sem CSV (content-disposition: "${anexo}")`)
+    if (tentativa >= esperas.length)
+      throw new Error(
+        `Feed respondeu HTTP ${resposta.status} sem CSV em ${tentativa + 1} tentativas (content-disposition: "${anexo}")`,
+      )
+    await new Promise((r) => setTimeout(r, esperas[tentativa]))
   }
 
   // O R2 exige tamanho conhecido para gravar um fluxo: junta tudo num ArrayBuffer antes.
