@@ -1,0 +1,4 @@
+# Gravações locais do feed (grandes): só locais
+brutos/
+.wrangler/
+.dev.vars

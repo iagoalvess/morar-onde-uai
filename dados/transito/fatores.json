@@ -1,0 +1,12 @@
+{
+  "geradoEm": "2026-12-20T16:54:40.295Z",
+  "dias": [],
+  "trechos": 0,
+  "grade": { "epsg": 31983, "lado": 250 },
+  "faixas": { "manha": ["07:00-08:30"], "tarde": ["17:00-18:30"], "livre": ["10:00-15:00", "00:00-05:00"] },
+  "minimoAmostras": 30,
+  "percentil": 0.75,
+  "fatorMaximo": 4,
+  "acimaDoTeto": 0,
+  "celulas": {}
+}

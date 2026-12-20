@@ -3,5 +3,15 @@
   "version": "0.0.0",
   "license": "MIT",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --test-scheduled --var GRAVAR_SEMPRE:sim",
+    "deploy": "wrangler deploy",
+    "gravar": "node src/gravar-local.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261217.1",
+    "wrangler": "^4.176.0"
+  }
 }

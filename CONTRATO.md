@@ -74,12 +74,23 @@ Tudo o que a pessoa pode buscar no primeiro passo.
 
 ```ts
 type Lugar = {
-  id: number                       // = posição no array; é o destino nas matrizes de tempo
-  nome: string                     // ex.: "UFMG · Campus Pampulha", "Savassi", "Estação Vilarinho (metrô)"
-  tipo: 'Bairro'|'Referência'|'Universidade'|'Shopping'|'Aeroporto'|'Ponto conhecido'|'Hospital'|'Metrô'|'Estação de ônibus'
-  x: number; y: number             // sistema do mapa
-  e: number; n: number             // UTM (m)
-  bairro: number | null            // id do bairro onde fica
+  id: number // = posição no array; é o destino nas matrizes de tempo
+  nome: string // ex.: "UFMG · Campus Pampulha", "Savassi", "Estação Vilarinho (metrô)"
+  tipo:
+    | 'Bairro'
+    | 'Referência'
+    | 'Universidade'
+    | 'Shopping'
+    | 'Aeroporto'
+    | 'Ponto conhecido'
+    | 'Hospital'
+    | 'Metrô'
+    | 'Estação de ônibus'
+  x: number
+  y: number // sistema do mapa
+  e: number
+  n: number // UTM (m)
+  bairro: number | null // id do bairro onde fica
 }
 ```
 
@@ -93,9 +104,9 @@ Tempo de viagem, em minutos, de cada bairro (origem) até cada lugar (destino), 
   ```ts
   {
     geradoEm: string
-    origens: number                // = bairros.length
-    destinos: number               // = lugares.length
-    modos: Record<Modo, { ida: string; volta: string; fonte: string }>  // nomes dos arquivos .bin
+    origens: number // = bairros.length
+    destinos: number // = lugares.length
+    modos: Record<Modo, { ida: string; volta: string; fonte: string }> // nomes dos arquivos .bin
     semRota: 65535
   }
   type Modo = 'onibus' | 'metro' | 'onibus_metro' | 'pe' | 'bicicleta' | 'carro'
@@ -113,3 +124,11 @@ Tempo de viagem, em minutos, de cada bairro (origem) até cada lugar (destino), 
 
 - Orçamento: `cabe = limite / (comprar ? preco.m2Meio : aluguel.m2)`; bairro entra se `cabe >= 40` m².
 - Prioridades: ver `privado/prototipo.html`, função `rank`.
+
+## `dados/transito/fatores.json` (só dentro de `dados/`, não publicado)
+
+Lentidão medida pelos ônibus (feed da BHTrans gravado pelo Worker `transito/` na primeira semana útil de cada mês). Formato completo em `transito/LEIAME.md`.
+
+- `celulas` é indexado por `"E_N"`: canto sudoeste da célula de 250 m, em UTM 23S.
+- Cada célula: `manha` e `tarde` (fator ≥ 1, ou `null` com poucas amostras), `n` (trechos em livre, manhã e tarde) e `v` (velocidade dos ônibus, km/h).
+- Tempo de carro no pico = tempo livre × fator. `ida` usa `manha`, `volta` usa `tarde`. Célula ausente ou `null`: vale o padrão por tipo de via de `dados/src/tempos/vias.ts`.

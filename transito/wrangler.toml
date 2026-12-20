@@ -1,0 +1,26 @@
+# Gravador do feed de posição dos ônibus da PBH (ver LEIAME.md).
+name = "morar-onde-uai-transito"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+# Sem rota pública: o Worker só roda pelo cron.
+workers_dev = false
+preview_urls = false
+
+# Horário em UTC. 9h–22h59 UTC = 6h–19h59 em Brasília (UTC−3, sem horário de verão).
+# Dias 1 a 7 de cada mês; o código descarta fim de semana e feriado.
+[triggers]
+crons = ["* 9-22 1-7 * *"]
+
+[[r2_buckets]]
+binding = "FEED"
+bucket_name = "morar-onde-uai-transito"
+
+[vars]
+# "sim" grava a qualquer hora (só para testar com `wrangler dev`).
+GRAVAR_SEMPRE = "nao"
+# "nao" grava o CSV sem gzip (~150 KB em vez de ~45 KB por minuto). Use só se o painel mostrar
+# execuções passando do limite de CPU do plano gratuito (ver LEIAME.md).
+COMPRIMIR = "sim"
+
+[observability]
+enabled = true
