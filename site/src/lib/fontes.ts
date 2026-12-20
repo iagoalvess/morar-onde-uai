@@ -36,8 +36,12 @@ export function referencias(F: Fontes): [string, string][] {
     ['Escolas', F.escolas],
     ['Hospitais', F.saude],
     ['Parques', F.verde],
-    ['Ônibus e metrô', [...new Set([m.onibus, m.metro, m.onibus_metro])].join(' ')],
-    ['A pé, de bicicleta e de carro', [...new Set([m.pe, m.bicicleta, m.carro])].join(' ')],
+    // ônibus+metrô já cobre os dois; a pé cobre a bicicleta (mesmo mapa e relevo)
+    ['Ônibus e metrô', m.onibus_metro],
+    [
+      'A pé, de bicicleta e de carro',
+      `${m.pe} De carro: ${m.carro.replace(/^[^.]*\.\s*/, '').replace(/^./, (c) => c.toLowerCase())}`,
+    ],
     ['Alagamentos', F.alagamento],
     ['Mapa e estações', F.estacoes],
     ['Moradores', F.moradores],

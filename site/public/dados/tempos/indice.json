@@ -1,37 +1,37 @@
 {
-  "geradoEm": "2026-12-20T17:05:02.300Z",
+  "geradoEm": "2026-12-20T18:43:38.997Z",
   "origens": 493,
   "destinos": 721,
   "modos": {
     "onibus": {
       "ida": "onibus-ida.bin",
       "volta": "onibus-volta.bin",
-      "fonte": "Ônibus da BHTrans (convencional e suplementar). GTFS 202612191929, dia útil de referência 20261223: 19941 viagens de ônibus nas faixas, 224 de metrô, 711 rotas, 9945 paradas. RAPTOR (até 2 baldeações), mediana de 10 saídas a cada 10 min (7h–8h30 na ida, 17h–18h30 na volta), com caminhada e espera"
+      "fonte": "Horários oficiais dos ônibus da BHTrans de dez/2026. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "metro": {
       "ida": "metro-ida.bin",
       "volta": "metro-volta.bin",
-      "fonte": "Metrô linha 1 (horários montados com tempos e intervalo divulgados pela Metrô BH) + caminhada. GTFS 202612191929, dia útil de referência 20261223: 19941 viagens de ônibus nas faixas, 224 de metrô, 711 rotas, 9945 paradas. RAPTOR (até 2 baldeações), mediana de 10 saídas a cada 10 min (7h–8h30 na ida, 17h–18h30 na volta), com caminhada e espera"
+      "fonte": "Metrô linha 1, com os tempos e intervalos divulgados pela operadora. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "onibus_metro": {
       "ida": "onibus_metro-ida.bin",
       "volta": "onibus_metro-volta.bin",
-      "fonte": "Ônibus da BHTrans + metrô linha 1. GTFS 202612191929, dia útil de referência 20261223: 19941 viagens de ônibus nas faixas, 224 de metrô, 711 rotas, 9945 paradas. RAPTOR (até 2 baldeações), mediana de 10 saídas a cada 10 min (7h–8h30 na ida, 17h–18h30 na volta), com caminhada e espera"
+      "fonte": "Horários oficiais dos ônibus da BHTrans de dez/2026 e do metrô linha 1. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "pe": {
       "ida": "pe-ida.bin",
       "volta": "pe-volta.bin",
-      "fonte": "Ruas e caminhos do OpenStreetMap (© colaboradores do OSM, ODbL) com o relevo das curvas de nível de 5 m da PBH; velocidade pela inclinação (função de Tobler), escadas mais lentas, sem vias expressas"
+      "fonte": "Mapa de ruas e caminhos do OpenStreetMap e relevo da Prefeitura: as subidas deixam o caminho mais lento."
     },
     "bicicleta": {
       "ida": "bicicleta-ida.bin",
       "volta": "bicicleta-volta.bin",
-      "fonte": "Ruas do OpenStreetMap com o relevo da PBH; ciclista de potência constante (110 W, 85 kg), até 22 km/h no plano e 30 km/h na descida, sem escadas, empurrando na contramão"
+      "fonte": "Mapa de ruas do OpenStreetMap e relevo da Prefeitura, no ritmo de um ciclista comum: mais devagar nas subidas."
     },
     "carro": {
       "ida": "carro-ida.bin",
       "volta": "carro-volta.bin",
-      "fonte": "Ruas do OpenStreetMap com mão de direção; velocidade por tipo de via reduzida no pico (fatores estimados, ver LEIAME)"
+      "fonte": "Mapa de ruas do OpenStreetMap, respeitando a mão de direção. A lentidão no horário de pico é uma estimativa por tipo de rua. Não inclui o tempo para estacionar."
     }
   },
   "semRota": 65535

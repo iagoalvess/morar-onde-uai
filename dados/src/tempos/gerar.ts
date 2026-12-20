@@ -49,8 +49,9 @@ export function carregarFatores(
   return existsSync(arquivo) ? (JSON.parse(readFileSync(arquivo, 'utf8')) as Fatores) : null
 }
 
+// Textos de fonte que o site mostra: linguagem simples (o método técnico fica no LEIAME).
 const FONTE_CARRO =
-  'Ruas do OpenStreetMap com mão de direção; velocidade por tipo de via reduzida no pico (fatores estimados, ver LEIAME)'
+  'Mapa de ruas do OpenStreetMap, respeitando a mão de direção. A lentidão no horário de pico é uma estimativa por tipo de rua. Não inclui o tempo para estacionar.'
 
 /** "2027-02-01" → "01/02/2027" */
 const br = (d: string) => d.split('-').toReversed().join('/')
@@ -66,9 +67,9 @@ export function fonteCarro(f: Fatores | null): string {
         ? `, semana de ${br(dias[0]!)}`
         : `, dias úteis de ${br(dias[0]!)} a ${br(dias.at(-1)!)}`
   return (
-    'Ruas do OpenStreetMap com mão de direção; lentidão no pico medida pelos ônibus da BHTrans' +
+    'Mapa de ruas do OpenStreetMap, respeitando a mão de direção. Lentidão no horário de pico medida pelos ônibus da BHTrans' +
     quando +
-    '; onde não houve medida, velocidade por tipo de via reduzida no pico (fatores estimados, ver LEIAME)'
+    '; onde não houve medida, uma estimativa por tipo de rua. Não inclui o tempo para estacionar.'
   )
 }
 
@@ -188,14 +189,17 @@ async function main() {
     matrizes[m] = { ida: mat('ida'), volta: mat('volta') }
   }
 
-  const tp = `${resumo}. RAPTOR (até 2 baldeações), mediana de 10 saídas a cada 10 min (7h–8h30 na ida, 17h–18h30 na volta), com caminhada e espera`
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
+  const ref = resumo.match(/referência (\d{4})(\d\d)/)
+  const mes = ref ? ` de ${MESES[Number(ref[2]) - 1]}/${ref[1]}` : ''
+  const tp = `Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta).`
   const fontes: Record<Modo, string> = {
-    onibus: `Ônibus da BHTrans (convencional e suplementar). ${tp}`,
-    metro: `Metrô linha 1 (horários montados com tempos e intervalo divulgados pela Metrô BH) + caminhada. ${tp}`,
-    onibus_metro: `Ônibus da BHTrans + metrô linha 1. ${tp}`,
-    pe: 'Ruas e caminhos do OpenStreetMap (© colaboradores do OSM, ODbL) com o relevo das curvas de nível de 5 m da PBH; velocidade pela inclinação (função de Tobler), escadas mais lentas, sem vias expressas',
+    onibus: `Horários oficiais dos ônibus da BHTrans${mes}. ${tp}`,
+    metro: `Metrô linha 1, com os tempos e intervalos divulgados pela operadora. ${tp}`,
+    onibus_metro: `Horários oficiais dos ônibus da BHTrans${mes} e do metrô linha 1. ${tp}`,
+    pe: 'Mapa de ruas e caminhos do OpenStreetMap e relevo da Prefeitura: as subidas deixam o caminho mais lento.',
     bicicleta:
-      'Ruas do OpenStreetMap com o relevo da PBH; ciclista de potência constante (110 W, 85 kg), até 22 km/h no plano e 30 km/h na descida, sem escadas, empurrando na contramão',
+      'Mapa de ruas do OpenStreetMap e relevo da Prefeitura, no ritmo de um ciclista comum: mais devagar nas subidas.',
     carro: fonteCarro(fatores),
   }
   mkdirSync(SAIDA, { recursive: true })

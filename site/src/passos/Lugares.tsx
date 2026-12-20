@@ -91,14 +91,16 @@ export function Lugares({ todos, escolhidos, mudar, seguir }: Props) {
               ref={campo}
               id="query"
               role="combobox"
-              aria-label="Onde você vai todo dia?"
+              aria-label="Lugar que você frequenta"
               aria-autocomplete="list"
               aria-controls="matches"
               aria-expanded={opcoes.length > 0}
               aria-activedescendant={cursor >= 0 ? 'option' + cursor : undefined}
               autoComplete="off"
               spellCheck={false}
-              placeholder={escolhidos.length ? 'Mais algum lugar?' : 'Onde você vai todo dia?'}
+              placeholder={
+                escolhidos.length ? 'Mais algum lugar?' : 'Trabalho, faculdade ou outro lugar da rotina'
+              }
               value={texto}
               onChange={(e) => {
                 setTexto(e.target.value)

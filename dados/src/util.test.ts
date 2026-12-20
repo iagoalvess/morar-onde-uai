@@ -68,6 +68,20 @@ describe('nomes', () => {
     expect(nomeLimpo('Museu Da Imagem E Do Som')).toBe('Museu da Imagem e do Som')
     expect(nomeVia('AVE TERESA CRISTINA')).toBe('Avenida Teresa Cristina')
     expect(quandoFeira('QUARTA-FEIRA DE 07:00 ÀS 13:00')).toBe('Quarta-feira, das 7h às 13h')
+    expect(quandoFeira('QUARTA-FEIRA DE 07:00 ÀS 15:00 E TERÇA-FEIRA DE 07:00 ÀS 15:00')).toBe(
+      'Terça-feira e quarta-feira, das 7h às 15h',
+    )
+    expect(
+      quandoFeira(
+        'DOMINGO DE 07:00 ÀS 15:00 E SÁBADO DE 07:00 ÀS 15:00 E TERÇA-FEIRA E QUINTA-FEIRA DE 07:00 ÀS 15:00',
+      ),
+    ).toBe('Terça-feira, quinta-feira, sábado e domingo, das 7h às 15h')
+    expect(quandoFeira('SÁBADO DE 07:00 ÀS 13:00 E TERÇA-FEIRA DE 16:00 ÀS 20:00')).toBe(
+      'Terça-feira, das 16h às 20h; sábado, das 7h às 13h',
+    )
+    expect(quandoFeira('SEGUNDA-FEIRA A DOMINGO DE 07:00 ÀS 15:00')).toBe(
+      'Segunda-feira a domingo, das 7h às 15h',
+    )
     expect(nomeShopping('Patio_Savassi')).toBe('Pátio Savassi')
     expect(nomeShopping('Via_Brasil')).toBe('Shopping Via Brasil')
   })

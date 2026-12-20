@@ -322,6 +322,9 @@ export function nomeVia(s: string): string {
   return t ? `${t} ${nomeLimpo(resto.join(' '))}` : nomeLimpo(s)
 }
 
+const SEMANA = ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo', 'feriado']
+const ordem = (d: string) => SEMANA.findIndex((dia) => d.startsWith(dia))
+const lista = (ds: string[]) => (ds.length > 1 ? ds.slice(0, -1).join(', ') + ' e ' + ds.at(-1) : ds[0]!)
 const hora = (hh: string, mm: string) => `${Number(hh)}h${mm === '00' ? '' : mm}`
 /** "QUARTA-FEIRA DE 07:00 ÀS 13:00" → "Quarta-feira, das 7h às 13h". */
 export function quandoFeira(s: string): string {
@@ -332,7 +335,21 @@ export function quandoFeira(s: string): string {
       / de (\d\d):(\d\d) às (\d\d):(\d\d)/g,
       (_, h1: string, m1: string, h2: string, m2: string) => `, das ${hora(h1, m1)} às ${hora(h2, m2)}`,
     )
-  return t.charAt(0).toUpperCase() + t.slice(1)
+  // A PBH repete o horário por dia e fora de ordem ("quarta…, das 7h às 15h e terça…, das 7h às 15h"):
+  // junta os dias de cada horário e põe em ordem de segunda a domingo.
+  const partes = [...t.matchAll(/(.+?), das (\S+) às (\S+?)(?: e |$)/g)]
+  if (partes.map((m) => m[0]).join('') !== t) return t.charAt(0).toUpperCase() + t.slice(1)
+  const porHorario = new Map<string, string[]>()
+  for (const [, dias, ini, fim] of partes) {
+    const h = `das ${ini} às ${fim}`
+    porHorario.set(h, [...(porHorario.get(h) ?? []), ...dias!.split(/, | e /)])
+  }
+  const out = [...porHorario]
+    .map(([h, ds]) => [[...new Set(ds)].toSorted((a, b) => ordem(a) - ordem(b)), h] as const)
+    .toSorted((a, b) => ordem(a[0][0]!) - ordem(b[0][0]!))
+    .map(([ds, h]) => `${lista(ds)}, ${h}`)
+    .join('; ')
+  return out.charAt(0).toUpperCase() + out.slice(1)
 }
 
 // ---------- comércio (alvarás) ----------

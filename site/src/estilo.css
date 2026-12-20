@@ -134,7 +134,7 @@ header {
   margin: 0 48px;
   height: 92px;
 }
-header button {
+header > button {
   width: 80px;
   font-weight: 500;
 }
@@ -552,21 +552,70 @@ footer {
   color: #0b0b0b;
 }
 
-/* Menu */
-dialog {
-  background: #222;
+/* Menu: painel escuro, links grandes no centro (como o america.gov) */
+dialog.menu {
+  background: #0e0f12;
   color: #fff;
   border: 0;
-  padding: 28px;
-  width: min(440px, 94%);
-  border-radius: 26px;
+  padding: 28px 28px 56px;
+  width: min(540px, 94vw);
+  max-height: 92vh;
+  border-radius: 32px;
   margin: auto;
+  box-shadow: 0 0 0 1px #ffffff14;
 }
-dialog::backdrop {
-  background: #000b;
+dialog.menu::backdrop {
+  background: #000c;
 }
-dialog p {
-  margin: 18px 0;
+.menu-topo {
+  display: flex;
+  justify-content: space-between;
+  min-height: 52px;
+}
+.menu-topo .menu-x:only-child {
+  margin-left: auto;
+}
+.menu-x {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border-radius: 50%;
+  background: #1f2024;
+  font-size: 20px;
+}
+.menu-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 24px;
+}
+.menu-links button {
+  min-height: 0;
+  padding: 2px 8px;
+  background: none;
+  border-radius: 12px;
+  font-size: clamp(30px, 6vw, 42px);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.menu-links button:hover {
+  background: none;
+  color: #bbb;
+}
+.menu-texto {
+  max-width: 44ch;
+  margin: 16px auto 0;
+}
+.menu-texto h2 {
+  font-size: 34px;
+  margin-bottom: 18px;
+}
+.menu-texto p {
+  margin: 14px 0;
+  color: #c3c3c3;
+  font-size: 17px;
+  line-height: 1.5;
 }
 
 /* Página inicial: cartões informativos e fontes */
