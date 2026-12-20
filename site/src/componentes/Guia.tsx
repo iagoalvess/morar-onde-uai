@@ -7,7 +7,7 @@ import { Credito, Imagem } from './Fotos.tsx'
 const CARTOES: [string, string, string][] = [
   [
     'Até a Praça Sete',
-    'No pico da manhã, o ônibus leva cerca de 14 minutos da Floresta até a Praça Sete. Do Buritis, são 47 minutos.',
+    'No pico da manhã, o ônibus leva cerca de 13 minutos da Floresta até a Praça Sete. Do Buritis, são 46 minutos.',
     'BHTrans · dez/2026',
   ],
   [
