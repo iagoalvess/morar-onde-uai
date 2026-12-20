@@ -7,6 +7,7 @@ import type { Dados } from '../lib/dados.ts'
 
 type Estado = 'ok' | 'atrasado' | 'fixa' | 'coleta'
 
+// "Em dia" não aparece escrito: o ✓ basta para quem vê, e o leitor de tela lê o rótulo do ícone.
 const ROTULO: Record<Estado, string> = {
   ok: 'Em dia',
   atrasado: 'Atualização atrasada',
@@ -61,8 +62,11 @@ const D: Record<Estado, string> = {
   coleta: 'M7 12h.01M12 12h.01M17 12h.01',
 }
 
-const Icone = ({ e }: { e: Estado }) => (
-  <span className={'st-icone st-' + e} aria-hidden="true">
+const Icone = ({ e, rotulo }: { e: Estado; rotulo?: string }) => (
+  <span
+    className={'st-icone st-' + e}
+    {...(rotulo ? { role: 'img', 'aria-label': rotulo } : { 'aria-hidden': true })}
+  >
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2">
       <path d={D[e]} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -71,15 +75,25 @@ const Icone = ({ e }: { e: Estado }) => (
 
 export function Atualizacoes({ dados }: { dados: Dados }) {
   const lista = itens(dados)
-  const atrasado = lista.some(([, , e]) => e === 'atrasado')
+  const emDiaN = lista.filter(([, , e]) => e === 'ok').length
+  // O pior estado manda: atrasado é âmbar; fontes antigas ou em coleta deixam o resumo neutro, nunca "tudo em dia".
+  const resumo: Estado = lista.some(([, , e]) => e === 'atrasado')
+    ? 'atrasado'
+    : emDiaN < lista.length
+      ? 'fixa'
+      : 'ok'
   return (
     <section className="atualizacoes">
       <h1 id="title" tabIndex={-1}>
         Atualizações
       </h1>
-      <div className={'st-resumo st-' + (atrasado ? 'atrasado' : 'ok')}>
-        <Icone e={atrasado ? 'atrasado' : 'ok'} />
-        <p>{atrasado ? 'Há dados com atualização atrasada' : 'Todos os dados estão em dia'}</p>
+      <div className={'st-resumo st-' + resumo}>
+        <Icone e={resumo} />
+        <p>
+          {resumo === 'ok'
+            ? 'Todos os dados estão em dia'
+            : `${emDiaN} de ${lista.length} fontes em dia${resumo === 'atrasado' ? ': há atualização atrasada' : ''}`}
+        </p>
         <p>
           Gerados em <time dateTime={dados.bairros.geradoEm}>{data(dados.bairros.geradoEm)}</time>
         </p>
@@ -88,11 +102,11 @@ export function Atualizacoes({ dados }: { dados: Dados }) {
       <ul className="st-lista">
         {lista.map(([titulo, frase, e]) => (
           <li key={titulo}>
-            <Icone e={e} />
+            <Icone e={e} rotulo={e === 'ok' ? ROTULO.ok : undefined} />
             <div>
               <h3>{titulo}</h3>
               <p>{frase}</p>
-              <p className={'st-rotulo st-' + e}>{ROTULO[e]}</p>
+              {e !== 'ok' && <p className={'st-rotulo st-' + e}>{ROTULO[e]}</p>}
             </div>
           </li>
         ))}

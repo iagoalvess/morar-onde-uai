@@ -6,14 +6,18 @@ import { Atualizacoes } from './componentes/Atualizacoes.tsx'
 import { type Busca, BUSCA_INICIAL, escreverBusca, lerBusca } from './lib/busca.ts'
 import { carregarDados, type Dados } from './lib/dados.ts'
 import { fontes as montarFontes } from './lib/fontes.ts'
-import { type Passo, Passos } from './passos/Passos.tsx'
+import { Lugares } from './passos/Lugares.tsx'
+import { CaixaFlutuante, type Passo, Passos } from './passos/Passos.tsx'
 import { Resultado } from './resultado/Resultado.tsx'
 
 // Página única; /atualizacoes é escolhida pelo caminho (o Pages e o Vite devolvem o index.html para ela).
-const ATUALIZACOES = location.pathname.replace(/\/+$/, '') === '/atualizacoes'
-if (ATUALIZACOES) document.title = 'Atualizações dos dados · Morar onde, uai?'
+const TITULO = document.title
+const naAtualizacoes = () => location.pathname.replace(/\/+$/, '') === '/atualizacoes'
+const NA_PAGINA = naAtualizacoes()
+if (NA_PAGINA) document.title = 'Atualizações dos dados · Morar onde, uai?'
 
 export function App() {
+  const [atualizacoes, setAtualizacoes] = useState(NA_PAGINA)
   const [dados, setDados] = useState<Dados | null>(null)
   const [erro, setErro] = useState(false)
   const [busca, setBusca] = useState<Busca>(BUSCA_INICIAL)
@@ -35,10 +39,17 @@ export function App() {
     carregarDados()
       .then((d) => {
         setDados(d)
-        if (!ATUALIZACOES) lerEndereco(d)
+        if (!NA_PAGINA) lerEndereco(d)
       })
       .catch(() => setErro(true))
   }, [lerEndereco])
+
+  // Voltar do navegador depois de sair de /atualizacoes pela caixa flutuante: recarrega a página certa.
+  useEffect(() => {
+    const voltar = () => naAtualizacoes() !== atualizacoes && location.reload()
+    addEventListener('popstate', voltar)
+    return () => removeEventListener('popstate', voltar)
+  }, [atualizacoes])
 
   // Vindo do menu em /atualizacoes: "/#guide" ou "/#sources" só existem depois dos dados.
   useEffect(() => {
@@ -47,11 +58,11 @@ export function App() {
   }, [dados])
 
   useEffect(() => {
-    if (!dados || ATUALIZACOES) return
+    if (!dados || atualizacoes) return
     const mudou = () => location.hash.startsWith('#busca=') && lerEndereco(dados)
     addEventListener('hashchange', mudou)
     return () => removeEventListener('hashchange', mudou)
-  }, [dados, lerEndereco])
+  }, [dados, lerEndereco, atualizacoes])
 
   // O estado da busca fica no endereço enquanto o resultado está aberto.
   useEffect(() => {
@@ -98,7 +109,7 @@ export function App() {
             <p className="sub" aria-busy="true">
               Carregando…
             </p>
-          ) : ATUALIZACOES ? (
+          ) : atualizacoes ? (
             <Atualizacoes dados={dados} />
           ) : passo === 'resultado' ? (
             <Resultado
@@ -123,7 +134,24 @@ export function App() {
           )}
         </main>
       </div>
-      {!ATUALIZACOES && <Guia fontes={fontes} />}
+      {!atualizacoes && <Guia fontes={fontes} />}
+      {atualizacoes && dados && (
+        // A mesma caixa da página inicial; ao seguir, a busca continua na página inicial, no passo 2.
+        <CaixaFlutuante>
+          <Lugares
+            prefixo="f-"
+            todos={dados.lugares}
+            escolhidos={busca.lugares.map((id) => dados.lugares[id]!)}
+            mudar={(ids) => mudar({ lugares: ids })}
+            seguir={() => {
+              history.pushState(null, '', '/')
+              document.title = TITULO
+              setAtualizacoes(false)
+              ir('meios')
+            }}
+          />
+        </CaixaFlutuante>
+      )}
       <Rodape />
     </>
   )

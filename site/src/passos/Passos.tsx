@@ -5,17 +5,18 @@ import { dinheiro } from '../lib/textos.ts'
 import type { Lugar } from '../lib/tipos.ts'
 import { Lugares } from './Lugares.tsx'
 
-/** Como no america.gov: quando a caixa inicial sai da tela, uma igual fica fixa embaixo e leva de volta a ela. */
-function CaixaFlutuante({
+/** Como no america.gov: quando a caixa inicial sai da tela, uma igual fica fixa embaixo e leva de volta a ela.
+ * Sem `alvo` (página de atualizações, que não tem a caixa inicial), fica sempre visível. */
+export function CaixaFlutuante({
   alvo,
   children,
 }: {
-  alvo: React.RefObject<HTMLDivElement | null>
+  alvo?: React.RefObject<HTMLDivElement | null>
   children: React.ReactNode
 }) {
-  const [fora, setFora] = useState(false)
+  const [fora, setFora] = useState(!alvo)
   useEffect(() => {
-    const el = alvo.current
+    const el = alvo?.current
     if (!el) return
     const obs = new IntersectionObserver(([e]) =>
       setFora(!e!.isIntersecting && e!.boundingClientRect.top < 0),
