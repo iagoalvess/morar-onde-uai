@@ -22,9 +22,17 @@ const TEXTOS = {
   ],
   privacidade: [
     'Privacidade',
-    'Não pedimos nome, e-mail, renda nem endereço.',
+    'Não pedimos nome, e-mail, renda nem endereço. Não há conta, cookies nem ferramentas de rastreamento.',
     'A busca é feita no seu próprio navegador: suas respostas não são enviadas nem guardadas por nós.',
     'O link copiado leva a busca no próprio endereço. Só quem recebe o link vê as respostas.',
+    'Se você escolher o tema claro ou escuro, essa escolha fica salva no seu navegador.',
+    'Como qualquer site, a hospedagem (Cloudflare) registra dados técnicos de acesso, como o endereço IP, para funcionar e se proteger de ataques.',
+  ],
+  termos: [
+    'Termos de uso',
+    'O site é gratuito e independente. Não é da Prefeitura, da BHTrans, da polícia nem de nenhum portal de imóveis.',
+    'Tempos, preços e aluguéis são estimativas feitas com dados públicos. Podem estar desatualizados ou não valer para um imóvel específico: confira antes de decidir.',
+    'Os anúncios ficam nos portais, que têm suas próprias regras. Não intermediamos aluguel nem venda.',
   ],
 } as const
 
@@ -165,10 +173,17 @@ export function Cabecalho() {
             <button type="button" onClick={() => ir('sources')}>
               De onde vêm os dados
             </button>
+          </nav>
+        )}
+        {!texto && (
+          <div className="menu-pe">
+            <button type="button" onClick={() => setTexto('termos')}>
+              Termos de uso
+            </button>
             <button type="button" onClick={() => setTexto('privacidade')}>
               Privacidade
             </button>
-          </nav>
+          </div>
         )}
       </dialog>
     </header>

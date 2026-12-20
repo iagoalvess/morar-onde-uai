@@ -53,12 +53,9 @@ O Worker grava o feed de posição dos ônibus nos dias úteis de 1 a 7 de cada 
 
 1. **Publicar o site.** O autor valida localmente (`npm run dev`) e depois a publicação é feita com `npm run deploy` (os passos estão no README). O projeto Pages `morar-onde-uai` ainda não existe.
 2. **Criar o repositório público no GitHub** e os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`. O `gh` não está instalado nesta máquina.
-3. **Caixa de busca que acompanha a rolagem** na página inicial, como no america.gov: quando a caixa inicial sai da tela, aparece uma fixa embaixo.
-4. **Termos de uso e privacidade** como links pequenos no pé do menu. O texto de privacidade deve dizer que a hospedagem (Cloudflare) registra dados técnicos de acesso, como o IP, e que o tema fica salvo no navegador. Sem cookies, sem rastreadores e sem conta.
-5. **Tema claro com seletor** (automático, claro e escuro) no menu: estava sendo feito por um agente em 20/12; confira se foi para o git.
-6. **Netimóveis:** o link abre a busca de BH inteira, porque o formato por bairro não foi descoberto.
-7. **ZAP:** bairros com "São", "Jardim" ou "Nova" às vezes não existem lá (dá 404).
-8. **Nome da fonte serifada** dos títulos (`site/public/fontes/serifa.woff2`): precisa ser identificado para o crédito.
+3. **Netimóveis:** o link abre a busca de BH inteira, porque o formato por bairro não foi descoberto.
+4. **ZAP:** bairros com "São", "Jardim" ou "Nova" às vezes não existem lá (dá 404).
+5. **Nome da fonte serifada** dos títulos (`site/public/fontes/serifa.woff2`): precisa ser identificado para o crédito.
 
 **Depois de 8/1/2027** (fim da primeira semana gravada):
 

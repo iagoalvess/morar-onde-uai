@@ -264,6 +264,48 @@ footer {
 .bar {
   min-height: 48px;
 }
+/* Caixa fixa embaixo, quando a inicial sai da tela (página inicial) */
+.flutuante {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(700px, calc(100vw - 32px));
+  min-height: 0;
+  padding: 12px 12px 12px 28px;
+  border-radius: 999px;
+  background: var(--caixa);
+  box-shadow:
+    0 0 0 1px var(--anel),
+    0 12px 40px #0006;
+  color: var(--texto-3);
+  font-size: 17px;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 16px);
+  transition:
+    opacity 0.25s,
+    transform 0.25s;
+}
+.flutuante.visivel {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+.flutuante .arrow {
+  border-radius: 50%;
+  background: var(--forte);
+  font-size: 20px;
+}
+.flutuante:hover {
+  background: var(--caixa);
+  color: var(--texto);
+}
 .arrow {
   display: grid;
   place-items: center;
@@ -684,6 +726,23 @@ dialog.menu::backdrop {
   background: none;
   color: light-dark(#555, #bbb);
 }
+.menu-pe {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin-top: 36px;
+}
+.menu-pe button {
+  min-height: 0;
+  padding: 4px 2px;
+  background: none;
+  color: var(--texto-3);
+  font-size: 16px;
+}
+.menu-pe button:hover {
+  background: none;
+  color: var(--texto);
+}
 .menu-texto {
   max-width: 44ch;
   margin: 16px auto 0;
@@ -960,7 +1019,7 @@ body.res #guide > .story {
 }
 .cartao .num {
   font: 400 44px/1 var(--serif);
-  color: light-dark(#6e6e6e, #5a5a5a);
+  color: light-dark(#6e6e6e, #858585);
   letter-spacing: -0.04em;
   min-width: 52px;
 }

@@ -1,9 +1,40 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controles, Fundo } from '../componentes/Carrossel.tsx'
 import { type Busca, MAX_PRIORIDADES, MEIOS, PRECOS, PRIORIDADES, TEMPOS } from '../lib/busca.ts'
 import { dinheiro } from '../lib/textos.ts'
 import type { Lugar } from '../lib/tipos.ts'
 import { Lugares } from './Lugares.tsx'
+
+/** Como no america.gov: quando a caixa inicial sai da tela, uma igual fica fixa embaixo e leva de volta a ela. */
+function CaixaFlutuante({ alvo, texto }: { alvo: React.RefObject<HTMLDivElement | null>; texto: string }) {
+  const [fora, setFora] = useState(false)
+  useEffect(() => {
+    const el = alvo.current
+    if (!el) return
+    const obs = new IntersectionObserver(([e]) =>
+      setFora(!e!.isIntersecting && e!.boundingClientRect.top < 0),
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [alvo])
+  return (
+    <button
+      type="button"
+      className={'flutuante' + (fora ? ' visivel' : '')}
+      tabIndex={fora ? 0 : -1}
+      aria-hidden={!fora}
+      onClick={() => {
+        scrollTo({ top: 0, behavior: 'smooth' })
+        document.getElementById('query')?.focus({ preventScroll: true })
+      }}
+    >
+      <span>{texto}</span>
+      <span className="arrow blue" aria-hidden="true">
+        →
+      </span>
+    </button>
+  )
+}
 
 export const ORDEM = ['lugares', 'meios', 'tempo', 'negocio', 'preco', 'prioridades', 'resultado'] as const
 export type Passo = (typeof ORDEM)[number]
@@ -194,6 +225,7 @@ export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudar
   else caixa = <Prioridades busca={busca} mudar={mudar} />
 
   const ultimo = passo === 'prioridades'
+  const caixaRef = useRef<HTMLDivElement>(null)
   return (
     <>
       {passo !== 'lugares' && <p className="passo">Passo {pos + 1} de 6</p>}
@@ -203,7 +235,7 @@ export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudar
       <p className="sub">{subs[passo]}</p>
       <div className="photo">
         <Fundo atual={foto} />
-        <div className="box">
+        <div className="box" ref={caixaRef}>
           {caixa}
           {passo !== 'lugares' && (
             <div className="actions row">
@@ -229,6 +261,12 @@ export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudar
         </div>
       </div>
       {passo === 'lugares' && <Controles atual={foto} mudar={mudarFoto} />}
+      {passo === 'lugares' && (
+        <CaixaFlutuante
+          alvo={caixaRef}
+          texto={busca.lugares.length ? 'Mais algum lugar?' : 'Trabalho, faculdade ou outro lugar da rotina'}
+        />
+      )}
     </>
   )
 }
