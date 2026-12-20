@@ -16,6 +16,7 @@ O que `dados/` gera e o que `site/` lê. Tudo vai para `site/public/dados/`. Que
     vendas: string                 // ex.: "dez/2025 a nov/2026"
     seguranca: string
     cadastros: string              // alvarás, escolas, saúde, parques…
+    aluguel: string                // mês das referências de aluguel (dados/src/aluguel/referencias-AAAA-MM.json)
   }
   cidade: {
     m2Meio: number                 // R$/m² de venda, mediana de BH

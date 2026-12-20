@@ -526,6 +526,7 @@ const saidaBairros = {
     vendas: `${rotuloMes(mesesItbi[0]!.mes)} a ${rotuloMes(mesesItbi.at(-1)!.mes)}`,
     seguranca: `${rotuloMes(J.ini)} a ${rotuloMes(J.fim)}`,
     cadastros: rotuloMes(statSync(caminhoBruto('alvaras.csv')).mtime.toISOString().slice(0, 7)),
+    aluguel: rotuloMes(REF_ALUGUEL.data.slice(0, 7)),
   },
   cidade: {
     m2Meio: m2Cidade,

@@ -162,6 +162,8 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
                 </button>
               ) : null,
             )}
+            {/* Recarrega a página sem a busca no endereço: volta ao primeiro passo, vazio. */}
+            <a href="/">Nova busca</a>
           </div>
           <Copiar />
         </div>

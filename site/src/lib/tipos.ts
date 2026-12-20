@@ -62,7 +62,7 @@ export type Bairro = {
 
 export type BairrosJson = {
   geradoEm: string
-  periodos: { vendas: string; seguranca: string; cadastros: string }
+  periodos: { vendas: string; seguranca: string; cadastros: string; aluguel: string }
   cidade: { m2Meio: number; aluguelK: number; roubosEFurtos12mPorKm2: number; densidade: number }
   bairros: Bairro[]
 }

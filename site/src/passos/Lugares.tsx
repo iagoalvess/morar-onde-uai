@@ -8,10 +8,12 @@ type Props = {
   escolhidos: Lugar[]
   mudar: (ids: number[]) => void
   seguir: () => void
+  /** Prefixo dos ids, para a caixa flutuante não repetir os da principal. */
+  prefixo?: string
 }
 
 /** Caixa "Onde você vai todo dia?": até três lugares como etiquetas; sugestões só ao digitar. */
-export function Lugares({ todos, escolhidos, mudar, seguir }: Props) {
+export function Lugares({ todos, escolhidos, mudar, seguir, prefixo = '' }: Props) {
   const [texto, setTexto] = useState('')
   const [opcoes, setOpcoes] = useState<Lugar[]>([])
   const [cursor, setCursor] = useState(-1)
@@ -66,7 +68,7 @@ export function Lugares({ todos, escolhidos, mudar, seguir }: Props) {
     const desce = e.key === 'ArrowDown'
     const c = cursor < 0 ? (desce ? 0 : m.length - 1) : (cursor + (desce ? 1 : -1) + m.length) % m.length
     setCursor(c)
-    document.getElementById('option' + c)?.scrollIntoView({ block: 'nearest' })
+    document.getElementById(prefixo + 'option' + c)?.scrollIntoView({ block: 'nearest' })
   }
 
   const cabe = escolhidos.length < MAX_LUGARES
@@ -89,13 +91,13 @@ export function Lugares({ todos, escolhidos, mudar, seguir }: Props) {
           {cabe && (
             <input
               ref={campo}
-              id="query"
+              id={prefixo + 'query'}
               role="combobox"
               aria-label="Lugar que você frequenta"
               aria-autocomplete="list"
-              aria-controls="matches"
+              aria-controls={prefixo + 'matches'}
               aria-expanded={opcoes.length > 0}
-              aria-activedescendant={cursor >= 0 ? 'option' + cursor : undefined}
+              aria-activedescendant={cursor >= 0 ? prefixo + 'option' + cursor : undefined}
               autoComplete="off"
               spellCheck={false}
               placeholder={
@@ -134,13 +136,19 @@ export function Lugares({ todos, escolhidos, mudar, seguir }: Props) {
       </div>
       {cabe && (
         <>
-          <div id="matches" role="listbox" aria-label="Lugares" hidden={!opcoes.length}>
+          <div
+            id={prefixo + 'matches'}
+            className="matches"
+            role="listbox"
+            aria-label="Lugares"
+            hidden={!opcoes.length}
+          >
             {opcoes.map((l, i) => (
               // O teclado fica no campo (setas, Enter, Esc); o clique é para mouse e toque.
               // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
               <div
                 key={l.id}
-                id={'option' + i}
+                id={prefixo + 'option' + i}
                 role="option"
                 aria-selected={i === cursor}
                 tabIndex={-1}

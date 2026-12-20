@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export function Marca() {
   return (
@@ -35,6 +35,12 @@ const TEXTOS = {
     'Os anúncios ficam nos portais, que têm suas próprias regras. Não intermediamos aluguel nem venda.',
   ],
 } as const
+
+type Texto = keyof typeof TEXTOS
+
+/** Abre o menu, já num dos textos se pedido (o rodapé usa para Privacidade e Termos). */
+export const abrirMenu = (texto: Texto | null = null) =>
+  dispatchEvent(new CustomEvent('menu', { detail: texto }))
 
 type Tema = 'auto' | 'claro' | 'escuro'
 
@@ -87,30 +93,33 @@ const TEMAS: [Tema, string, React.ReactNode][] = [
 
 export function Cabecalho() {
   const menu = useRef<HTMLDialogElement>(null)
-  const [texto, setTexto] = useState<keyof typeof TEXTOS | null>(null)
+  const [texto, setTexto] = useState<Texto | null>(null)
   const [tema, setTema] = useState(lerTema)
   const fechar = () => menu.current?.close()
   const ir = (id: string | null) => {
     fechar()
-    if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+    // Fora da página inicial (em /atualizacoes), volta para ela.
+    if (location.pathname !== '/') location.assign('/' + (id ? '#' + id : ''))
+    else if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
     else scrollTo({ top: 0, behavior: 'smooth' })
   }
+  useEffect(() => {
+    const abrir = (e: Event) => {
+      setTexto((e as CustomEvent<Texto | null>).detail)
+      menu.current?.showModal()
+      // Foco inicial no ✕, como antes do seletor de tema (senão o anel de foco parece um segundo tema ativo).
+      menu.current?.querySelector<HTMLElement>('[aria-label="Fechar menu"]')?.focus()
+    }
+    addEventListener('menu', abrir)
+    return () => removeEventListener('menu', abrir)
+  }, [])
   return (
     <header>
-      <div className="brand">
+      <a className="brand" href="/" aria-label="Morar onde, uai? · página inicial">
         <Marca />
         Morar onde, uai?
-      </div>
-      <button
-        type="button"
-        className="blue"
-        onClick={() => {
-          setTexto(null)
-          menu.current?.showModal()
-          // Foco inicial no ✕, como antes do seletor de tema (senão o anel de foco parece um segundo tema ativo).
-          menu.current?.querySelector<HTMLElement>('[aria-label="Fechar menu"]')?.focus()
-        }}
-      >
+      </a>
+      <button type="button" className="blue" onClick={() => abrirMenu()}>
         Menu
       </button>
       {/* Clique fora do painel (no fundo) fecha; pelo teclado, o Esc nativo do <dialog> já fecha. */}

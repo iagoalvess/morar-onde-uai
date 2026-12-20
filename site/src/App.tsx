@@ -1,11 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Cabecalho } from './componentes/Cabecalho.tsx'
 import { Guia } from './componentes/Guia.tsx'
+import { Rodape } from './componentes/Rodape.tsx'
+import { Atualizacoes } from './componentes/Atualizacoes.tsx'
 import { type Busca, BUSCA_INICIAL, escreverBusca, lerBusca } from './lib/busca.ts'
 import { carregarDados, type Dados } from './lib/dados.ts'
 import { fontes as montarFontes } from './lib/fontes.ts'
 import { type Passo, Passos } from './passos/Passos.tsx'
 import { Resultado } from './resultado/Resultado.tsx'
+
+// Página única; /atualizacoes é escolhida pelo caminho (o Pages e o Vite devolvem o index.html para ela).
+const ATUALIZACOES = location.pathname.replace(/\/+$/, '') === '/atualizacoes'
+if (ATUALIZACOES) document.title = 'Atualizações dos dados · Morar onde, uai?'
 
 export function App() {
   const [dados, setDados] = useState<Dados | null>(null)
@@ -14,7 +20,7 @@ export function App() {
   const [passo, setPasso] = useState<Passo>('lugares')
   const [editando, setEditando] = useState(false)
   const [foto, setFoto] = useState(0)
-  const foco = useRef<'titulo' | 'caixa' | null>(null)
+  const foco = useRef<'titulo' | null>(null)
 
   // Link com #busca= abre direto no resultado.
   const lerEndereco = useCallback((d: Dados) => {
@@ -29,13 +35,19 @@ export function App() {
     carregarDados()
       .then((d) => {
         setDados(d)
-        lerEndereco(d)
+        if (!ATUALIZACOES) lerEndereco(d)
       })
       .catch(() => setErro(true))
   }, [lerEndereco])
 
+  // Vindo do menu em /atualizacoes: "/#guide" ou "/#sources" só existem depois dos dados.
   useEffect(() => {
-    if (!dados) return
+    if (dados && /^#(guide|sources)$/.test(location.hash))
+      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+  }, [dados])
+
+  useEffect(() => {
+    if (!dados || ATUALIZACOES) return
     const mudou = () => location.hash.startsWith('#busca=') && lerEndereco(dados)
     addEventListener('hashchange', mudou)
     return () => removeEventListener('hashchange', mudou)
@@ -52,9 +64,6 @@ export function App() {
     if (foco.current === 'titulo') {
       scrollTo(0, 0)
       document.getElementById('title')?.focus({ preventScroll: true })
-    } else if (foco.current === 'caixa') {
-      scrollTo({ top: 0, behavior: 'smooth' })
-      document.getElementById('query')?.focus({ preventScroll: true })
     }
     foco.current = null
   }, [passo])
@@ -69,17 +78,6 @@ export function App() {
     setEditando(true)
     foco.current = 'titulo'
     setPasso(p)
-  }
-  const recomecar = () => {
-    setBusca(BUSCA_INICIAL)
-    setEditando(false)
-    history.replaceState(null, '', location.pathname + location.search)
-    foco.current = 'caixa'
-    setPasso('lugares')
-    if (passo === 'lugares') {
-      scrollTo({ top: 0, behavior: 'smooth' })
-      document.getElementById('query')?.focus({ preventScroll: true })
-    }
   }
 
   const fontes = useMemo(() => dados && montarFontes(dados.bairros.periodos, dados.indice), [dados])
@@ -100,6 +98,8 @@ export function App() {
             <p className="sub" aria-busy="true">
               Carregando…
             </p>
+          ) : ATUALIZACOES ? (
+            <Atualizacoes dados={dados} />
           ) : passo === 'resultado' ? (
             <Resultado
               key={escreverBusca(busca)}
@@ -123,13 +123,8 @@ export function App() {
           )}
         </main>
       </div>
-      <Guia fontes={fontes} />
-      <footer>
-        <span>Projeto independente · Dados públicos de Belo Horizonte</span>
-        <button type="button" onClick={recomecar}>
-          Recomeçar
-        </button>
-      </footer>
+      {!ATUALIZACOES && <Guia fontes={fontes} />}
+      <Rodape />
     </>
   )
 }

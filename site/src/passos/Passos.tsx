@@ -6,7 +6,13 @@ import type { Lugar } from '../lib/tipos.ts'
 import { Lugares } from './Lugares.tsx'
 
 /** Como no america.gov: quando a caixa inicial sai da tela, uma igual fica fixa embaixo e leva de volta a ela. */
-function CaixaFlutuante({ alvo, texto }: { alvo: React.RefObject<HTMLDivElement | null>; texto: string }) {
+function CaixaFlutuante({
+  alvo,
+  children,
+}: {
+  alvo: React.RefObject<HTMLDivElement | null>
+  children: React.ReactNode
+}) {
   const [fora, setFora] = useState(false)
   useEffect(() => {
     const el = alvo.current
@@ -18,21 +24,10 @@ function CaixaFlutuante({ alvo, texto }: { alvo: React.RefObject<HTMLDivElement 
     return () => obs.disconnect()
   }, [alvo])
   return (
-    <button
-      type="button"
-      className={'flutuante' + (fora ? ' visivel' : '')}
-      tabIndex={fora ? 0 : -1}
-      aria-hidden={!fora}
-      onClick={() => {
-        scrollTo({ top: 0, behavior: 'smooth' })
-        document.getElementById('query')?.focus({ preventScroll: true })
-      }}
-    >
-      <span>{texto}</span>
-      <span className="arrow blue" aria-hidden="true">
-        →
-      </span>
-    </button>
+    // inert enquanto escondida: fora do Tab e do leitor de tela
+    <div className={'flutuante' + (fora ? ' visivel' : '')} inert={!fora}>
+      {children}
+    </div>
   )
 }
 
@@ -260,12 +255,17 @@ export function Passos({ passo, busca, mudar, ir, editando, lugares, foto, mudar
           )}
         </div>
       </div>
-      {passo === 'lugares' && <Controles atual={foto} mudar={mudarFoto} />}
+      <Controles atual={foto} mudar={mudarFoto} />
       {passo === 'lugares' && (
-        <CaixaFlutuante
-          alvo={caixaRef}
-          texto={busca.lugares.length ? 'Mais algum lugar?' : 'Trabalho, faculdade ou outro lugar da rotina'}
-        />
+        <CaixaFlutuante alvo={caixaRef}>
+          <Lugares
+            prefixo="f-"
+            todos={lugares}
+            escolhidos={busca.lugares.map((id) => lugares[id]!)}
+            mudar={(ids) => mudar({ lugares: ids })}
+            seguir={() => ir(seguinte)}
+          />
+        </CaixaFlutuante>
       )}
     </>
   )

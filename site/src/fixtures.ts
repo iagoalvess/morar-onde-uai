@@ -85,7 +85,12 @@ const cada = (v: (c: Categoria) => number) =>
 
 export const bairrosFixture: BairrosJson = {
   geradoEm: '2026-12-19T00:00:00Z',
-  periodos: { vendas: 'dez/2025 a nov/2026', seguranca: 'nov/2025 a out/2026', cadastros: 'dez/2026' },
+  periodos: {
+    vendas: 'dez/2025 a nov/2026',
+    seguranca: 'nov/2025 a out/2026',
+    cadastros: 'dez/2026',
+    aluguel: 'dez/2026',
+  },
   cidade: { m2Meio: 6400, aluguelK: 0.00455, roubosEFurtos12mPorKm2: 180, densidade: 7200 },
   bairros: BASES.map((x, id): Bairro => {
     const area = 1.2 + (id % 3) * 0.6

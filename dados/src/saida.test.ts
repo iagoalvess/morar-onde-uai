@@ -40,7 +40,7 @@ describe('bairros.json', () => {
   it('tem o formato do contrato no topo', () => {
     expect(chaves(B)).toEqual(['bairros', 'cidade', 'geradoEm', 'periodos'])
     expect(Number.isNaN(Date.parse(B.geradoEm))).toBe(false)
-    expect(chaves(B.periodos)).toEqual(['cadastros', 'seguranca', 'vendas'])
+    expect(chaves(B.periodos)).toEqual(['aluguel', 'cadastros', 'seguranca', 'vendas'])
     expect(chaves(B.cidade)).toEqual(['aluguelK', 'densidade', 'm2Meio', 'roubosEFurtos12mPorKm2'])
     for (const v of Object.values(B.cidade)) expect(num(v)).toBe(true)
   })

@@ -143,7 +143,7 @@ Manchas de inundação delimitadas pela Defesa Civil (2019): o bairro entra se a
 
 ### `periodos`
 
-`vendas`: os 12 meses do ITBI. `seguranca`: a janela de 12 meses da Sejusp. `cadastros`: o mês em que os alvarás foram baixados (os cadastros da PBH não têm data de referência única).
+`vendas`: os 12 meses do ITBI. `seguranca`: a janela de 12 meses da Sejusp. `cadastros`: o mês em que os alvarás foram baixados (os cadastros da PBH não têm data de referência única). `aluguel`: o mês do campo `data` do `src/aluguel/referencias-AAAA-MM.json` usado.
 
 ## `lugares.json`
 
