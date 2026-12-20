@@ -558,14 +558,16 @@ dialog.menu {
   color: #fff;
   border: 0;
   padding: 28px 28px 56px;
-  width: min(540px, 94vw);
-  max-height: 92vh;
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
   border-radius: 32px;
-  margin: auto;
+  /* painel ancorado no canto superior direito, como na inspiração */
+  margin: 16px 16px auto auto;
   box-shadow: 0 0 0 1px #ffffff14;
 }
 dialog.menu::backdrop {
-  background: #000c;
+  background: #0008;
+  backdrop-filter: blur(14px);
 }
 .menu-topo {
   display: flex;
