@@ -1,0 +1,30 @@
+# Dependências e saídas de build
+node_modules/
+dist/
+.wrangler/
+coverage/
+*.tsbuildinfo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Editor e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# CSVs baixados das fontes (grandes): só locais, o gerador lê daqui
+dados/brutos/
+
+# Referências de terceiros: só locais, não publicar
+marca/referencias/
+
+# Bastidores do projeto (protótipos, rascunhos, explorações): só locais
+privado/

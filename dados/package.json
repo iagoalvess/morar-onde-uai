@@ -1,0 +1,12 @@
+{
+  "name": "dados",
+  "version": "0.0.0",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "baixar": "node src/baixar.ts",
+    "gerar": "node src/gerar.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}
