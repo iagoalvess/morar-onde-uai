@@ -11,7 +11,7 @@ type Props = {
   irPara: (id: number) => void
 }
 
-/** Todos os bairros em tons da regional; os do resultado mais claros e clicáveis. Não muda ao passar o mouse. */
+/** Todos os bairros em tons da regional (contorno e destaque vêm do CSS, por tema); os do resultado mais claros e clicáveis. Não muda ao passar o mouse. */
 const Base = memo(function Base({
   bairros,
   ids,
@@ -29,7 +29,6 @@ const Base = memo(function Base({
         d={b.svg}
         data-area={clicavel ? b.id : undefined}
         onClick={clicavel ? () => irPara(b.id) : undefined}
-        stroke="#0b0b0b"
         strokeWidth="1.5"
         vectorEffect="non-scaling-stroke"
         fill={tom(b, clicavel)}
@@ -64,8 +63,7 @@ export function Mapa({ bairros, mostrados, lugares, atual, irPara }: Props) {
         {destaque && (
           <path
             d={destaque.svg}
-            fill="#fff"
-            stroke="#0b0b0b"
+            className="destaque"
             strokeWidth="1.5"
             vectorEffect="non-scaling-stroke"
             onClick={() => irPara(destaque.id)}

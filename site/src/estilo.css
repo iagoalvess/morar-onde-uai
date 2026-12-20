@@ -14,12 +14,59 @@
   src: url('/fontes/serifa.woff2') format('woff2');
 }
 
-/* Preto e branco, inspirado no america.gov. A cor vem das fotos (e dos tons das regionais no mapa). */
+/* Preto e branco, inspirado no america.gov. A cor vem das fotos (e dos tons das regionais no mapa).
+   Tema: o script do index.html põe data-tema="claro" ou "escuro" no <html> (segue o sistema no automático).
+   Cores pontuais usam light-dark(claro, escuro), que segue o color-scheme definido aqui. */
 :root {
   color-scheme: dark;
   --sans: Inter, Arial, sans-serif;
   --serif: Serifa, Georgia, serif;
   --largura: min(1200px, max(912px, 62vw));
+  --fundo: #080808;
+  --moldura-a: #141414;
+  --moldura-b: #0b0b0b;
+  --texto: #fff;
+  --texto-2: #c3c3c3;
+  --texto-3: #9a9a9a;
+  --caixa: #0b0b0b;
+  --anel: #ffffff1a;
+  --superficie: #141414;
+  --superficie-2: #1f1f1f;
+  --botao: #222;
+  --botao-hover: #383838;
+  --forte: #fff;
+  --forte-hover: #ddd;
+  --contra: #0b0b0b;
+  --borda: #333;
+  --foco: #fff;
+  --mapa-fundo: #111;
+  --mapa-borda: #0b0b0b;
+  --mapa-destaque: #fff;
+  --mapa-hover: #eee;
+}
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --fundo: #fff;
+  --moldura-a: #f5f5f5;
+  --moldura-b: #efefef;
+  --texto: #111;
+  --texto-2: #454545;
+  --texto-3: #5e5e5e;
+  --caixa: #fff;
+  --anel: #0000001a;
+  --superficie: #e8e8e8;
+  --superficie-2: #e2e2e2;
+  --botao: #e6e6e6;
+  --botao-hover: #d2d2d2;
+  --forte: #111;
+  --forte-hover: #383838;
+  --contra: #fff;
+  --borda: #d0d0d0;
+  --foco: #111;
+  --mapa-fundo: #e4e4e4;
+  --mapa-borda: #f7f7f7;
+  --mapa-destaque: #1a1a1a;
+  --mapa-hover: #444;
 }
 
 * {
@@ -27,8 +74,8 @@
 }
 body {
   margin: 0;
-  color: #fff;
-  background: #080808;
+  color: var(--texto);
+  background: var(--fundo);
   font: 400 16px/1.45 var(--sans);
   letter-spacing: -0.025em;
 }
@@ -47,8 +94,8 @@ button,
 input,
 .link {
   border: 0;
-  background: #222;
-  color: #fff;
+  background: var(--botao);
+  color: var(--texto);
   padding: 11px 17px;
   border-radius: 28px;
   min-height: 44px;
@@ -56,8 +103,8 @@ input,
 }
 button:hover,
 .link:hover {
-  background: #383838;
-  color: #fff;
+  background: var(--botao-hover);
+  color: var(--texto);
 }
 button:active {
   transform: scale(0.98);
@@ -67,7 +114,7 @@ button:disabled {
   cursor: default;
 }
 :focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--foco);
   outline-offset: 3px;
 }
 [tabindex='-1']:focus {
@@ -76,13 +123,13 @@ button:disabled {
 .blue,
 .link,
 button[aria-pressed='true'] {
-  background: #fff;
-  color: #090909;
+  background: var(--forte);
+  color: var(--contra);
 }
 .blue:hover,
 button[aria-pressed='true']:hover {
-  background: #ddd;
-  color: #111;
+  background: var(--forte-hover);
+  color: var(--contra);
 }
 .link {
   display: inline-block;
@@ -92,7 +139,7 @@ small {
   display: block;
   margin: 8px 0;
   font-size: 14px;
-  color: #c3c3c3;
+  color: var(--texto-2);
 }
 [hidden] {
   display: none !important;
@@ -107,10 +154,10 @@ svg {
   place-items: center;
   font-size: 12px;
   font-weight: 500;
-  color: #c3c3c3;
+  color: var(--texto-2);
 }
 .frame {
-  background: linear-gradient(115deg, #141414, #0b0b0b);
+  background: linear-gradient(115deg, var(--moldura-a), var(--moldura-b));
   border-radius: 48px;
   margin: 0 32px;
   padding: 16px 0 72px;
@@ -150,6 +197,9 @@ header > button {
   height: 40px;
   flex: none;
 }
+.brand .olho {
+  fill: light-dark(#fff, #000);
+}
 h1,
 h2 {
   font: 400 min(96px, 9.6vw) / 1 var(--serif);
@@ -171,12 +221,12 @@ p {
   text-align: center;
   font-size: 24px;
   line-height: 31px;
-  color: #c3c3c3;
+  color: var(--texto-2);
   margin: 20px auto 48px;
 }
 .passo {
   margin: 0 0 10px;
-  color: #9a9a9a;
+  color: var(--texto-3);
   font-size: 14px;
   letter-spacing: 0.02em;
   text-align: center;
@@ -184,7 +234,7 @@ p {
 footer {
   margin: 24px 6%;
   flex-wrap: wrap;
-  color: #c3c3c3;
+  color: var(--texto-2);
   font-size: 14px;
 }
 
@@ -196,7 +246,7 @@ footer {
   max-width: var(--largura);
   margin: auto;
   min-height: 675px;
-  background: #171717;
+  background: light-dark(#e5e5e5, #171717);
   border-radius: 64px;
   padding: 16px;
   display: flex;
@@ -205,10 +255,10 @@ footer {
   gap: 36px;
 }
 .box {
-  background: #0b0b0b;
+  background: var(--caixa);
   border-radius: 48px;
   padding: 24px;
-  box-shadow: 0 0 0 2px #ffffff1a;
+  box-shadow: 0 0 0 2px var(--anel);
   transition: 0.25s;
 }
 .bar {
@@ -221,7 +271,7 @@ footer {
   height: 48px;
   padding: 0;
   flex: none;
-  color: #101010;
+  color: var(--contra);
 }
 .arrow svg {
   width: 22px;
@@ -260,15 +310,16 @@ footer {
   border-radius: 50%;
   display: inline-grid;
   place-items: center;
-  background: #1c1c1c;
-  color: #e8e8e8;
+  background: light-dark(#fff, #1c1c1c);
+  color: light-dark(#111, #e8e8e8);
 }
 .carousel button:hover {
-  background: #2a2a2a;
+  background: light-dark(#e6e6e6, #2a2a2a);
 }
 
-/* Crédito da foto: ⓘ de 32 px, 14 px da borda */
+/* Crédito da foto: ⓘ de 32 px, 14 px da borda. Fica sobre a foto: claro nos dois temas. */
 .attr {
+  --foco: #fff;
   position: absolute;
   right: 14px;
   bottom: 14px;
@@ -336,7 +387,7 @@ footer {
   border-radius: 12px;
 }
 .first input::placeholder {
-  color: #c7c7c7;
+  color: light-dark(#555, #c7c7c7);
 }
 .bar input:focus,
 .bar input:focus-visible {
@@ -347,8 +398,8 @@ footer {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: #fff;
-  color: #0b0b0b;
+  background: var(--forte);
+  color: var(--contra);
   font-weight: 550;
   min-height: 38px;
   padding: 6px 12px 6px 16px;
@@ -360,8 +411,8 @@ footer {
   opacity: 0.6;
 }
 .chip:hover {
-  background: #ddd;
-  color: #0b0b0b;
+  background: var(--forte-hover);
+  color: var(--contra);
 }
 #matches {
   margin-top: 8px;
@@ -377,10 +428,10 @@ footer {
 }
 #matches [aria-selected='true'],
 #matches [role='option']:hover {
-  background: #333;
+  background: light-dark(#e8e8e8, #333);
 }
 #matches [role='option'] small {
-  color: #8a8a8a;
+  color: light-dark(#5e5e5e, #8a8a8a);
   font-size: 13px;
   white-space: nowrap;
 }
@@ -444,11 +495,11 @@ footer {
   min-height: 48px;
   padding: 10px 20px;
   font-size: 17px;
-  background: #1f1f1f;
+  background: var(--superficie-2);
 }
 .escolha button[aria-pressed='true'] {
-  background: #fff;
-  color: #0b0b0b;
+  background: var(--forte);
+  color: var(--contra);
 }
 .escolha button[aria-pressed='true']::before {
   content: none;
@@ -473,19 +524,19 @@ footer {
 .preco input::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: #3a3a3a;
+  background: light-dark(#b8b8b8, #3a3a3a);
 }
 .preco input::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: #3a3a3a;
+  background: light-dark(#b8b8b8, #3a3a3a);
 }
 .preco input::-webkit-slider-thumb {
   width: 24px;
   height: 24px;
   margin-top: -10px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--forte);
   appearance: none;
 }
 .preco input::-moz-range-thumb {
@@ -493,24 +544,24 @@ footer {
   height: 24px;
   border: 0;
   border-radius: 50%;
-  background: #fff;
+  background: var(--forte);
 }
 .preco input:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--foco);
   outline-offset: 4px;
 }
 .preco .pontas {
   display: flex;
   justify-content: space-between;
   margin-top: 6px;
-  color: #a8a8a8;
+  color: light-dark(#5e5e5e, #a8a8a8);
   font-size: 14px;
 }
 .seg {
   position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #1c1c1c;
+  background: light-dark(#ebebeb, #1c1c1c);
   border-radius: 999px;
   padding: 6px;
 }
@@ -520,7 +571,7 @@ footer {
   bottom: 6px;
   left: 6px;
   width: calc(50% - 6px);
-  background: #fff;
+  background: var(--forte);
   border-radius: 999px;
   transition:
     transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
@@ -537,7 +588,7 @@ footer {
   z-index: 1;
   border: 0;
   background: none;
-  color: #bbb;
+  color: light-dark(#4f4f4f, #bbb);
   font-size: 18px;
   padding: 16px;
   min-height: 56px;
@@ -545,17 +596,17 @@ footer {
 }
 .seg button:hover {
   background: none;
-  color: #fff;
+  color: var(--texto);
 }
 .seg[data-v='0'] button:first-of-type,
 .seg[data-v='1'] button:last-of-type {
-  color: #0b0b0b;
+  color: var(--contra);
 }
 
 /* Menu: painel escuro, links grandes no centro (como o america.gov) */
 dialog.menu {
-  background: #0e0f12;
-  color: #fff;
+  background: light-dark(#fff, #0e0f12);
+  color: var(--texto);
   border: 0;
   padding: 28px 28px 56px;
   width: min(540px, calc(100vw - 32px));
@@ -563,26 +614,54 @@ dialog.menu {
   border-radius: 32px;
   /* painel ancorado no canto superior direito, como na inspiração */
   margin: 16px 16px auto auto;
-  box-shadow: 0 0 0 1px #ffffff14;
+  box-shadow: 0 0 0 1px light-dark(#00000014, #ffffff14);
 }
 dialog.menu::backdrop {
-  background: #0008;
+  background: light-dark(#0004, #0008);
   backdrop-filter: blur(14px);
 }
 .menu-topo {
   display: flex;
-  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
   min-height: 52px;
 }
-.menu-topo .menu-x:only-child {
+.menu-topo .menu-x:last-child {
   margin-left: auto;
+}
+/* Seletor de tema: cápsula escura com três botões redondos, a mesma nos dois temas */
+.tema {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #1f2024;
+}
+.tema button,
+.tema button:hover,
+.tema button[aria-pressed='true'] {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: none;
+  color: #fff;
+}
+.tema button:hover {
+  background: #383838;
+}
+.tema button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px #fff;
 }
 .menu-x {
   width: 52px;
   height: 52px;
   padding: 0;
   border-radius: 50%;
-  background: #1f2024;
+  background: light-dark(#ebebeb, #1f2024);
   font-size: 20px;
 }
 .menu-links {
@@ -603,7 +682,7 @@ dialog.menu::backdrop {
 }
 .menu-links button:hover {
   background: none;
-  color: #bbb;
+  color: light-dark(#555, #bbb);
 }
 .menu-texto {
   max-width: 44ch;
@@ -615,7 +694,7 @@ dialog.menu::backdrop {
 }
 .menu-texto p {
   margin: 14px 0;
-  color: #c3c3c3;
+  color: var(--texto-2);
   font-size: 17px;
   line-height: 1.5;
 }
@@ -647,12 +726,12 @@ dialog.menu::backdrop {
 .story p,
 #sources p {
   font-size: 19px;
-  color: #c3c3c3;
+  color: var(--texto-2);
   line-height: 1.45;
   margin: 16px 0;
 }
 #guide > .story small {
-  color: #aaa;
+  color: light-dark(#555, #aaa);
   font-size: 13px;
 }
 #guide > .story p {
@@ -685,7 +764,7 @@ dialog.menu::backdrop {
 }
 .source {
   padding-top: 20px;
-  border-top: 1px solid #333;
+  border-top: 1px solid var(--borda);
 }
 .source h3 {
   margin: 0;
@@ -701,8 +780,10 @@ body.res #guide > .story {
   display: none;
 }
 
-/* Resultado */
+/* Resultado. O topo fica sobre a foto: texto branco nos dois temas. */
 .res-hero {
+  --foco: #fff;
+  color: #fff;
   position: relative;
   max-width: var(--largura);
   margin: 8px auto 40px;
@@ -743,6 +824,7 @@ body.res #guide > .story {
 .res-chips button,
 .res-share {
   background: #ffffff1f;
+  color: #fff;
   backdrop-filter: blur(8px);
   font-size: 15px;
   min-height: 40px;
@@ -751,6 +833,7 @@ body.res #guide > .story {
 .res-chips button:hover,
 .res-share:hover {
   background: #ffffff38;
+  color: #fff;
 }
 .res-share {
   position: absolute;
@@ -798,14 +881,24 @@ body.res #guide > .story {
   width: 100%;
   display: block;
   max-height: 560px;
-  background: #111;
+  background: var(--mapa-fundo);
   border-radius: 24px;
 }
 .map [data-area] {
   cursor: pointer;
 }
+.map path {
+  stroke: var(--mapa-borda);
+}
+.map .destaque {
+  fill: var(--mapa-destaque);
+}
 .map [data-area]:hover {
-  fill: #eee;
+  fill: var(--mapa-hover);
+}
+/* No claro, o resto da cidade (tons escuros da regional) fica esmaecido para os bairros do resultado se destacarem. */
+[data-tema='claro'] .map path:not([data-area], .destaque) {
+  fill-opacity: 0.45;
 }
 .map text {
   pointer-events: none;
@@ -817,7 +910,7 @@ body.res #guide > .story {
   gap: 8px;
   flex-wrap: wrap;
   font-size: 13px;
-  color: #9a9a9a;
+  color: var(--texto-3);
   margin: 12px 0 0;
 }
 .legenda .pin {
@@ -845,7 +938,7 @@ body.res #guide > .story {
   align-items: center;
   gap: 20px;
   cursor: pointer;
-  background: #141414;
+  background: var(--superficie);
   border-radius: 32px;
   padding: 26px 28px;
   margin: 0 0 16px;
@@ -855,24 +948,24 @@ body.res #guide > .story {
     box-shadow 0.25s;
 }
 .cartao:hover {
-  background: #1c1c1c;
+  background: light-dark(#e0e0e0, #1c1c1c);
 }
 .cartao.on {
-  background: #1a1a1a;
-  box-shadow: inset 0 0 0 1px #ffffff40;
+  background: light-dark(#e2e2e2, #1a1a1a);
+  box-shadow: inset 0 0 0 1px light-dark(#00000059, #ffffff40);
 }
 .cartao:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--foco);
   outline-offset: 2px;
 }
 .cartao .num {
   font: 400 44px/1 var(--serif);
-  color: #5a5a5a;
+  color: light-dark(#6e6e6e, #5a5a5a);
   letter-spacing: -0.04em;
   min-width: 52px;
 }
 .cartao.on .num {
-  color: #fff;
+  color: var(--texto);
 }
 .cartao .meio {
   flex: 1;
@@ -893,45 +986,49 @@ body.res #guide > .story {
 }
 .cartao .chev {
   font-size: 30px;
-  color: #666;
+  color: light-dark(#6e6e6e, #666);
   line-height: 1;
   margin-left: 4px;
 }
 .cartao:hover .chev,
 .cartao.on .chev {
-  color: #fff;
+  color: var(--texto);
 }
 .dados {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 18px;
-  color: #aaa;
+  color: light-dark(#4f4f4f, #aaa);
   font-size: 15px;
 }
 .dados b {
-  color: #fff;
+  color: var(--texto);
   font-weight: 600;
   font-size: 17px;
 }
 .forma {
   flex: none;
 }
+/* Os tons pastel das regionais somem no cinza-claro: no claro, escurecidos. */
+[data-tema='claro'] :is(.forma, .det-comp i) {
+  filter: brightness(0.7) saturate(1.5);
+}
 .aviso-chuva {
   margin: 8px 0 0;
   font-size: 13px;
-  color: #e6c79a;
+  color: light-dark(#7a5212, #e6c79a);
 }
 .mais5 {
   display: block;
   width: 100%;
   min-height: 56px;
-  background: #141414;
+  background: var(--superficie);
   border-radius: 999px;
   font-size: 16px;
   margin-top: 6px;
 }
 .mais5:hover {
-  background: #1f1f1f;
+  background: var(--superficie-2);
 }
 
 /* Ficha do bairro, na própria página */
@@ -982,10 +1079,10 @@ body.res #guide > .story {
   font-size: 14px;
   min-height: 38px;
   padding: 7px 14px;
-  background: #1f1f1f;
+  background: var(--superficie-2);
 }
 .det-comp button:hover {
-  background: #2c2c2c;
+  background: light-dark(#d4d4d4, #2c2c2c);
 }
 .det-comp i {
   width: 10px;
@@ -1001,7 +1098,7 @@ body.res #guide > .story {
   font: 600 13px system-ui;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #8a8a8a;
+  color: light-dark(#5e5e5e, #8a8a8a);
 }
 .det-links .row {
   gap: 12px;
@@ -1031,7 +1128,7 @@ body.res #guide > .story {
 .link.logo:hover {
   background: none;
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px #0007;
+  box-shadow: 0 6px 18px light-dark(#0003, #0007);
 }
 #detalhe .det-row {
   margin: 72px 0;
@@ -1042,7 +1139,7 @@ body.res #guide > .story {
 }
 .det-txt {
   font-size: 18px;
-  color: #c9c9c9;
+  color: light-dark(#333, #c9c9c9);
   line-height: 1.6;
   margin-bottom: 10px;
 }
@@ -1050,7 +1147,7 @@ body.res #guide > .story {
   margin: 0 0 8px;
 }
 .det-txt b {
-  color: #fff;
+  color: var(--texto);
   font-weight: 600;
 }
 .det-txt .nome {
@@ -1064,7 +1161,7 @@ body.res #guide > .story {
   margin-top: 14px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: #8f8f8f;
+  color: light-dark(#5e5e5e, #8f8f8f);
 }
 
 @media (prefers-reduced-motion: no-preference) {

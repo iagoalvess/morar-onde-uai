@@ -5,7 +5,7 @@ export function Marca() {
     <svg aria-hidden="true" viewBox="0 0 100 100" fill="currentColor">
       <g transform="translate(0 -3)">
         <path d="M2 56Q27 16 59 29Q68 32 73 41L99 51 69 51Q28 48 24 74Q13 62 30 44Q14 48 2 56Z" />
-        <circle cx="56" cy="39" r="6" fill="#000" />
+        <circle className="olho" cx="56" cy="39" r="6" />
         <circle cx="57" cy="39" r="3.12" />
         <path transform="translate(26.7 28) scale(.66)" d="M11 81Q31 15 55 59Q67 42 76 65Q85 53 90 81Z" />
       </g>
@@ -28,9 +28,59 @@ const TEXTOS = {
   ],
 } as const
 
+type Tema = 'auto' | 'claro' | 'escuro'
+
+// Mesma lógica do script no index.html, que aplica o tema antes da primeira pintura e acompanha o sistema no automático.
+const lerTema = (): Tema => {
+  try {
+    const t = localStorage.getItem('tema')
+    return t === 'claro' || t === 'escuro' ? t : 'auto'
+  } catch {
+    return 'auto'
+  }
+}
+const aplicarTema = (t: Tema) => {
+  try {
+    if (t === 'auto') localStorage.removeItem('tema')
+    else localStorage.setItem('tema', t)
+  } catch {
+    // Sem localStorage (modo privado restrito): o tema vale só nesta visita.
+  }
+  document.documentElement.dataset.tema =
+    t !== 'auto' ? t : matchMedia('(prefers-color-scheme: light)').matches ? 'claro' : 'escuro'
+}
+
+const icone = (d: string) => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d={d} />
+  </svg>
+)
+const TEMAS: [Tema, string, React.ReactNode][] = [
+  ['auto', 'Tema automático', icone('M3 5h18v11H3zM8 20h8M12 16v4')],
+  [
+    'claro',
+    'Tema claro',
+    icone(
+      'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+    ),
+  ],
+  ['escuro', 'Tema escuro', icone('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z')],
+]
+
 export function Cabecalho() {
   const menu = useRef<HTMLDialogElement>(null)
   const [texto, setTexto] = useState<keyof typeof TEXTOS | null>(null)
+  const [tema, setTema] = useState(lerTema)
   const fechar = () => menu.current?.close()
   const ir = (id: string | null) => {
     fechar()
@@ -49,6 +99,8 @@ export function Cabecalho() {
         onClick={() => {
           setTexto(null)
           menu.current?.showModal()
+          // Foco inicial no ✕, como antes do seletor de tema (senão o anel de foco parece um segundo tema ativo).
+          menu.current?.querySelector<HTMLElement>('[aria-label="Fechar menu"]')?.focus()
         }}
       >
         Menu
@@ -62,6 +114,22 @@ export function Cabecalho() {
         onClick={(e) => e.target === e.currentTarget && fechar()}
       >
         <div className="menu-topo">
+          <div className="tema" role="group" aria-label="Tema">
+            {TEMAS.map(([t, rotulo, svg]) => (
+              <button
+                key={t}
+                type="button"
+                aria-label={rotulo}
+                aria-pressed={tema === t}
+                onClick={() => {
+                  aplicarTema(t)
+                  setTema(t)
+                }}
+              >
+                {svg}
+              </button>
+            ))}
+          </div>
           {texto && (
             <button
               type="button"
