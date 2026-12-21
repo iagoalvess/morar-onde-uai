@@ -91,6 +91,24 @@ export function ordenar(dados: BairrosJson, trajetos: Trajeto[][] | null, busca:
     )
 }
 
+/** Ordens que a pessoa pode escolher no resultado. "Recomendados" é a de `ordenar`. */
+export const ORDENS = ['Recomendados', 'Menos tempo', 'Mais barato', 'Mais seguro'] as const
+
+/** Furtos e roubos por km²; sem registros suficientes para comparar, vai para o fim. */
+const porKm2 = (r: Linha) => (segurancaComparavel(r.b) ? r.b.seguranca!.porKm2 : Infinity)
+
+/** Reordena o resultado de `ordenar` pelo critério escolhido; empate cai na ordem recomendada. */
+export function reordenar(linhas: Linha[], ordem: number): Linha[] {
+  const chaves: (((r: Linha) => number) | undefined)[] = [
+    undefined,
+    (r) => r.maisLongo,
+    (r) => r.total ?? Infinity,
+    porKm2,
+  ]
+  const chave = chaves[ordem]
+  return chave ? linhas.toSorted((x, y) => chave(x) - chave(y)) : linhas
+}
+
 const ORDEM_TIPOS = [
   'Bairro',
   'Referência',

@@ -12,7 +12,7 @@ import {
 import { carregarMatrizes, type Dados } from '../lib/dados.ts'
 import type { Fontes } from '../lib/fontes.ts'
 import { FOTOS } from '../lib/fotos.ts'
-import { ordenar, poucaOferta } from '../lib/regras.ts'
+import { ORDENS, ordenar, poucaOferta, reordenar } from '../lib/regras.ts'
 import { melhoresTrajetos, noProprioBairro, type Trajeto } from '../lib/tempos.ts'
 import { densidadeTipica, dinheiro, resumo, type Contexto } from '../lib/textos.ts'
 import type { Passo } from '../passos/Passos.tsx'
@@ -91,6 +91,7 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
   const [trajetos, setTrajetos] = useState<Trajeto[][] | null>(null)
   const [erro, setErro] = useState(false)
   const [pagina, setPagina] = useState(0)
+  const [ordem, setOrdem] = useState(0)
   const [atual, setAtual] = useState(-1)
   const [ficha, setFicha] = useState<number[] | null>(null)
   const rolar = useRef(false)
@@ -124,8 +125,8 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
 
   const pronto = !precisa || trajetos !== null
   const rows = useMemo(
-    () => (pronto ? ordenar(bairros, trajetos, busca) : []),
-    [pronto, bairros, trajetos, busca],
+    () => (pronto ? reordenar(ordenar(bairros, trajetos, busca), ordem) : []),
+    [pronto, bairros, trajetos, busca, ordem],
   )
   // Páginas de 5 que se substituem, para a lista não crescer e empurrar a ficha para baixo.
   const paginas = Math.ceil(rows.length / POR_PAGINA)
@@ -238,16 +239,34 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
               />
             </aside>
             <div>
+              <div className="ordem" role="group" aria-label="Ordenar bairros">
+                <span>Ordenar por</span>
+                {ORDENS.map((o, i) => (
+                  <button
+                    key={o}
+                    type="button"
+                    aria-pressed={ordem === i}
+                    onClick={() => {
+                      setOrdem(i)
+                      setPagina(0)
+                    }}
+                  >
+                    {o}
+                  </button>
+                ))}
+              </div>
               {mostrados.map((r, n) => (
                 // Cartão inteiro clicável, como no protótipo; Enter e espaço também abrem.
                 <Fragment key={r.b.id}>
-                  {poucaOferta(r, busca) && (n === 0 || !poucaOferta(mostrados[n - 1]!, busca)) && (
-                    <p className="pouca-oferta">
-                      Nos bairros abaixo houve poucas vendas registradas
-                      {busca.comprar ? '' : ' e quase não achamos anúncios de aluguel'}: os portais podem ter
-                      pouca coisa.
-                    </p>
-                  )}
+                  {ordem === 0 &&
+                    poucaOferta(r, busca) &&
+                    (n === 0 || !poucaOferta(mostrados[n - 1]!, busca)) && (
+                      <p className="pouca-oferta">
+                        Nos bairros abaixo houve poucas vendas registradas
+                        {busca.comprar ? '' : ' e quase não achamos anúncios de aluguel'}: os portais podem
+                        ter pouca coisa.
+                      </p>
+                    )}
                   <div
                     id={'r' + r.b.id}
                     className={'cartao' + (r.b.id === idAtual ? ' on' : '')}
@@ -273,6 +292,20 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
                           </span>
                         ))}
                       </div>
+                      {busca.prioridades.length > 0 && (
+                        <p className="prioridades">
+                          {busca.prioridades.map((i) => {
+                            const ok = r.atendidas.includes(i)
+                            return (
+                              <span key={i} className={ok ? 'sim' : 'nao'}>
+                                <span aria-hidden="true">{ok ? '✓' : '✕'}</span>
+                                <span className="sr-only">{ok ? 'Atende: ' : 'Não atende: '}</span>
+                                {PRIORIDADES[i]}
+                              </span>
+                            )
+                          })}
+                        </p>
+                      )}
                       {r.b.alagamento?.length ? (
                         <p className="aviso-chuva">Parte do bairro pode alagar em chuva forte</p>
                       ) : null}

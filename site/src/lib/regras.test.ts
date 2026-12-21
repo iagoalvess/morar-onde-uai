@@ -8,7 +8,16 @@ import {
   modosDosMeios,
   type Busca,
 } from './busca.ts'
-import { atende, cabe, METROS_MINIMOS, ordenar, poucaOferta, segurancaComparavel, sugerir } from './regras.ts'
+import {
+  atende,
+  cabe,
+  METROS_MINIMOS,
+  ordenar,
+  poucaOferta,
+  reordenar,
+  segurancaComparavel,
+  sugerir,
+} from './regras.ts'
 import { coluna, melhoresTrajetos, noProprioBairro } from './tempos.ts'
 import type { Bairro } from './tipos.ts'
 
@@ -115,6 +124,8 @@ describe('prioridades', () => {
   })
 })
 
+const crescente = (xs: number[]) => expect(xs).toEqual(xs.toSorted((a, b) => a - b))
+
 describe('ordenação', () => {
   it('mais prioridades primeiro, depois a viagem mais longa menor', () => {
     const busca: Busca = { ...BUSCA_INICIAL, lugares: [praca], meios: [0, 4], tempo: 6, prioridades: [1, 2] }
@@ -140,6 +151,19 @@ describe('ordenação', () => {
     const ambos = so([2, 4])
     expect(ambos.ida).toBe(Math.min(pe.ida, carro.ida))
     expect(ambos.modo).toBe(pe.ida <= carro.ida ? 'pe' : 'carro')
+  })
+  it('a pessoa pode reordenar por tempo, preço ou segurança; empate fica na ordem recomendada', () => {
+    const busca: Busca = { ...BUSCA_INICIAL, lugares: [praca], meios: [0, 4], tempo: 6, prioridades: [0, 3] }
+    const rows = ordenar(bairrosFixture, trajetos(busca), busca)
+    expect(reordenar(rows, 0)).toBe(rows)
+    crescente(reordenar(rows, 1).map((r) => r.maisLongo))
+    crescente(reordenar(rows, 2).map((r) => r.total ?? Infinity))
+    const seguro = reordenar(rows, 3)
+    crescente(seguro.map((r) => (segurancaComparavel(r.b) ? r.b.seguranca!.porKm2 : Infinity)))
+    // sem registros suficientes para comparar vai para o fim, na ordem recomendada
+    const semDado = seguro.filter((r) => !segurancaComparavel(r.b))
+    expect(semDado).toEqual(rows.filter((r) => !segurancaComparavel(r.b)))
+    expect(reordenar(rows, 1)).toHaveLength(rows.length)
   })
 })
 

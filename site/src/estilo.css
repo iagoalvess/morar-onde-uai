@@ -1089,6 +1089,47 @@ body.res #guide > .story {
   font-size: 13px;
   color: light-dark(#7a5212, #e6c79a);
 }
+/* Ordenar o resultado: pílulas pequenas acima dos cartões */
+.ordem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 16px;
+}
+.ordem > span {
+  color: var(--texto-3);
+  font-size: 14px;
+  margin-right: 4px;
+}
+.ordem button {
+  min-height: 38px;
+  padding: 7px 15px;
+  font-size: 14px;
+  background: var(--superficie);
+}
+.ordem button[aria-pressed='true'] {
+  background: var(--forte);
+  color: var(--contra);
+}
+/* Prioridades escolhidas no cartão: o que o bairro atende e o que não */
+.prioridades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 10px 0 0;
+  font-size: 14px;
+}
+.prioridades .sim {
+  color: var(--texto);
+}
+.prioridades .nao {
+  color: var(--texto-3);
+}
+.prioridades span[aria-hidden] {
+  margin-right: 5px;
+  font-weight: 600;
+}
 .pouca-oferta {
   margin: 28px 0 12px;
   font-size: 14px;
