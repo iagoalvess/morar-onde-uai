@@ -32,9 +32,9 @@ const seta = (d: string) => (
 
 const reduzir = () => matchMedia('(prefers-reduced-motion: reduce)')
 
-/** Controles pequenos abaixo da foto. Começa pausado; troca a cada 6,5 s depois de tocar em reproduzir. */
+/** Controles pequenos abaixo da foto. Começa tocando (troca a cada 6,5 s), menos para quem pediu menos movimento. */
 export function Controles({ atual, mudar }: { atual: number; mudar: (i: number) => void }) {
-  const [tocando, setTocando] = useState(false)
+  const [tocando, setTocando] = useState(() => !reduzir().matches)
   const passar = (d: number) => mudar((atual + d + NO_CARROSSEL) % NO_CARROSSEL)
 
   useEffect(() => {

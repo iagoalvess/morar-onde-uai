@@ -22,7 +22,7 @@ O site é estático e faz toda a conta no navegador. Não tem servidor, conta ne
 - **Tom:** sério, claro e sem jargão. O jeito mineiro fica só no nome. Termos técnicos (mediana, GTFS, base, algoritmo) não aparecem para o usuário; as notas de fonte também são em linguagem simples. Frases curtas, no máximo três linhas por bloco.
 - **Visual:** inspirado ao máximo no america.gov:
   - preto com texto branco, mais o tema claro opcional;
-  - caixa central sobre a foto e carrossel que começa pausado, com controles pequenos;
+  - caixa central sobre a foto e carrossel que começa tocando (pausado só para quem pede menos movimento), com controles pequenos;
   - crédito de cada foto num ⓘ pequeno;
   - cartões de foto só informativos, sem nada interativo abaixo da busca;
   - menu em painel no canto superior direito, com links grandes;
