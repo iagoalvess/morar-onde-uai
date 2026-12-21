@@ -62,19 +62,22 @@ export function Ficha({ linhas, outros, ctx, abrir }: Props) {
         </div>
         <div className="det-comp">
           {um ? (
-            <>
-              <p className="passo">Comparar com</p>
-              <div className="row">
-                {outros
-                  .filter((x) => x.b.id !== r.b.id)
-                  .map((x) => (
-                    <button key={x.b.id} type="button" onClick={() => abrir([r.b.id, x.b.id])}>
-                      <i style={{ background: tom(x.b, true) }} />
-                      {x.b.nome}
-                    </button>
-                  ))}
-              </div>
-            </>
+            // com um bairro só no resultado, não há com quem comparar
+            outros.some((x) => x.b.id !== r.b.id) && (
+              <>
+                <p className="passo">Comparar com</p>
+                <div className="row">
+                  {outros
+                    .filter((x) => x.b.id !== r.b.id)
+                    .map((x) => (
+                      <button key={x.b.id} type="button" onClick={() => abrir([r.b.id, x.b.id])}>
+                        <i style={{ background: tom(x.b, true) }} />
+                        {x.b.nome}
+                      </button>
+                    ))}
+                </div>
+              </>
+            )
           ) : (
             <div className="row">
               {linhas.map((x) => (

@@ -54,13 +54,27 @@ export type Contexto = {
   cidade: BairrosJson['cidade']
   lugares: string[] // nomes dos lugares escolhidos, na ordem
   fontes: Fontes
+  /** Densidade do bairro típico (mediana). A média da cidade conta matas, campus e lagoa e deixa quase todo bairro "mais cheio". */
+  densidadeTipica: number
 }
+
+/** Mediana da densidade dos bairros com moradores. */
+export const densidadeTipica = (bairros: { densidade?: number | null }[]) => {
+  const v = bairros
+    .map((b) => b.densidade ?? 0)
+    .filter((d) => d > 0)
+    .toSorted((a, z) => a - z)
+  return v[Math.floor(v.length / 2)] ?? 0
+}
+
+/** Estação a mais que isso não ajuda quem mora no bairro: a linha sai da ficha. */
+const ESTACAO_LONGE = 3000
 
 /** Linha curta de números do cartão e da ficha: tempos e preço. */
 export function resumo(r: Linha, { busca, lugares }: Contexto): string[] {
   const valor = limite(busca)
   const t = r.trajetos.map((x, j) =>
-    x.ida === 0 ? `${lugares[j]} **fica aqui**` : `**${x.ida} min** até ${lugares[j]}`,
+    x.aqui ? `${lugares[j]} **é este bairro**` : `**${x.ida} min** até ${lugares[j]}`,
   )
   if (r.cabe) t.push(`**~${r.cabe} m²** com ${dinheiro(valor)}${busca.comprar ? '' : ' por mês'}`)
   else if (r.total && busca.comprar && r.b.preco) t.push(`**${dinheiro(r.b.preco.m2Meio)}** o m²`)
@@ -69,7 +83,7 @@ export function resumo(r: Linha, { busca, lugares }: Contexto): string[] {
 }
 
 export function blocos(r: Linha, ctx: Contexto): Bloco[] {
-  const { busca, cidade, lugares, fontes: F } = ctx
+  const { busca, cidade, lugares, fontes: F, densidadeTipica: tipica } = ctx
   const { b, cabe, total } = r
   const p = b.preco
   const s = b.seguranca
@@ -82,15 +96,15 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
       ? r.trajetos.map((t, j) =>
           t.ida === Infinity
             ? `Não encontramos um trajeto até ${lugares[j]}.`
-            : t.ida === 0
-              ? `${lugares[j]} fica neste bairro.`
+            : t.aqui
+              ? `${lugares[j]} é este bairro, um dos lugares que você escolheu.`
               : `**${t.ida} min** até ${lugares[j]}, ${COMO[t.modo]}.` +
-                (t.volta !== Infinity
+                (t.volta !== Infinity && (t.modoVolta || Math.abs(t.volta - t.ida) > 2)
                   ? ` Na volta, ${t.volta} min${t.modoVolta ? `, ${COMO[t.modoVolta]}` : ''}.`
                   : ''),
         )
       : ['Você pulou a escolha dos lugares.'],
-    fonte: [...new Set(r.trajetos.map((t) => F.modos[t.modo]))].join(' ') || null,
+    fonte: [...new Set(r.trajetos.filter((t) => !t.aqui).map((t) => F.modos[t.modo]))].join(' ') || null,
   }
 
   const aluguel: Bloco = {
@@ -106,6 +120,7 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
     fonte: F.aluguel,
   }
 
+  const outros = p ? p.vendas - p.apartamentos - p.casas : 0
   const venda: Bloco = {
     titulo: 'Preço de venda',
     texto: !p
@@ -123,14 +138,24 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
                   `Apartamentos saem por volta de ${dinheiro(p.m2ApartamentoMeio)} o m², e casas, ${dinheiro(p.m2CasaMeio)}.`,
                 ]
               : []),
-            `No último ano, foram ${pl(p.vendas, 'venda', 'vendas', 'nenhuma venda')}: ${pl(p.apartamentos, 'apartamento', 'apartamentos')} e ${pl(p.casas, 'casa', 'casas', 'nenhuma casa')}.`,
+            `No último ano, foram ${pl(p.vendas, 'venda', 'vendas', 'nenhuma venda')}: ` +
+              lista([
+                pl(p.apartamentos, 'apartamento', 'apartamentos'),
+                pl(p.casas, 'casa', 'casas', 'nenhuma casa'),
+                outros > 0
+                  ? pl(outros, 'de outro tipo', 'de outros tipos') + ' (lojas, salas, terrenos)'
+                  : null,
+              ]) +
+              '.',
           ],
     fonte: F.preco,
   }
 
   let seguranca: string[] = ['Não temos informação de segurança para este bairro.']
   if (s) {
-    const diff = s.roubos12m + s.furtos12m - s.roubosAno - s.furtosAno
+    const antes = s.roubosAno + s.furtosAno
+    const agora = s.roubos12m + s.furtos12m
+    const pct = antes ? Math.round((100 * (agora - antes)) / antes) : 0
     const pico = Math.max(...s.porPeriodo)
     seguranca = [
       !segurancaComparavel(b)
@@ -138,9 +163,13 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
         : s.porKm2 < cidade.roubosEFurtos12mPorKm2
           ? 'Há menos furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro.'
           : 'Há mais furtos e roubos aqui do que na média de BH, considerando o tamanho do bairro.',
-      `No último ano, a polícia registrou ${pl(s.furtos12m, 'furto', 'furtos')} e ${pl(s.roubos12m, 'roubo', 'roubos')}. ` +
-        (diff > 0 ? 'O número subiu' : diff < 0 ? 'O número caiu' : 'O número ficou igual') +
-        ' em relação ao ano anterior.',
+      `No último ano, a polícia registrou ${lista([s.furtos12m ? pl(s.furtos12m, 'furto', 'furtos') : null, s.roubos12m ? pl(s.roubos12m, 'roubo', 'roubos') : null]) || 'nenhum furto ou roubo'}, ` +
+        // com poucos registros a porcentagem engana (de 1 para 2 é +100%): vai o número do ano anterior
+        (antes < 20 || agora < 20
+          ? `contra ${antes ? antes.toLocaleString('pt-BR') : 'nenhum'} no ano anterior.`
+          : Math.abs(pct) <= 5
+            ? 'quase o mesmo que no ano anterior.'
+            : `${Math.abs(pct)}% ${pct > 0 ? 'mais' : 'menos'} que no ano anterior.`),
       ...(pico > 0
         ? [
             `A maior parte aconteceu ${['de madrugada', 'de manhã', 'à tarde', 'à noite'][s.porPeriodo.indexOf(pico)]}.`,
@@ -197,7 +226,7 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
       : []),
     P.cob.hospital >= 60
       ? `${nivel(P.cob.hospital)}, há hospital a até 10 minutos a pé.`
-      : `O hospital mais perto costuma ficar a ${distancia(P.med.hospital)}${P.nomes.hospital ? ` (${P.nomes.hospital})` : ''}.`,
+      : `Da maior parte do bairro, o hospital mais perto fica a ${distancia(P.med.hospital)}${P.nomes.hospital ? ` (${P.nomes.hospital})` : ''}.`,
     P.nomes.upa
       ? `UPA mais perto: ${P.nomes.upa.replace(/^Unidade de Pronto Atendimento /i, '')}, a ${distancia(P.med.upa)}.`
       : `A UPA mais perto fica a ${distancia(P.med.upa)}.`,
@@ -207,18 +236,32 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
   const verde = [
     P.cob.parque >= 60
       ? `${nivel(P.cob.parque)}, há parque a até 10 minutos a pé${parque ? ` (o ${parque})` : ''}.`
-      : `O parque mais perto${parque ? `, o ${parque},` : ''} costuma ficar a ${distancia(P.med.parque)}.`,
+      : `Da maior parte do bairro, o parque mais perto${parque ? `, o ${parque},` : ''} fica a ${distancia(P.med.parque)}.`,
     ...(P.ciclovia ? [`Tem ciclovia perto, na ${P.ciclovia}.`] : []),
   ]
 
   const estacao = P.moveTipo === 'MOVE' ? 'do MOVE' : 'de ônibus'
+  const metroLonge = P.cob.metro < 30 && P.med.metro > ESTACAO_LONGE
+  const moveLonge = P.cob.move < 30 && P.med.move > ESTACAO_LONGE
   const transporte = [
-    P.cob.metro >= 30
-      ? `${nivel(P.cob.metro)}, há estação de metrô a até 10 minutos a pé${P.nomes.metro ? ` (${P.nomes.metro})` : ''}.`
-      : `A estação de metrô mais perto${P.nomes.metro ? `, ${P.nomes.metro},` : ''} costuma ficar a ${distancia(P.med.metro)}.`,
-    P.cob.move >= 30
-      ? `${nivel(P.cob.move)}, há estação ${estacao} a até 10 minutos a pé${P.nomes.move ? ` (${P.nomes.move})` : ''}.`
-      : `A estação ${estacao} mais perto${P.nomes.move ? `, ${P.nomes.move},` : ''} costuma ficar a ${distancia(P.med.move)}.`,
+    ...(metroLonge && moveLonge
+      ? [`Não há estação de metrô nem ${estacao} a menos de 3 km.`]
+      : [
+          ...(metroLonge
+            ? []
+            : [
+                P.cob.metro >= 30
+                  ? `${nivel(P.cob.metro)}, há estação de metrô a até 10 minutos a pé${P.nomes.metro ? ` (${P.nomes.metro})` : ''}.`
+                  : `Da maior parte do bairro, a estação de metrô mais perto${P.nomes.metro ? `, ${P.nomes.metro},` : ''} fica a ${distancia(P.med.metro)}.`,
+              ]),
+          ...(moveLonge
+            ? []
+            : [
+                P.cob.move >= 30
+                  ? `${nivel(P.cob.move)}, há estação ${estacao} a até 10 minutos a pé${P.nomes.move ? ` (${P.nomes.move})` : ''}.`
+                  : `${!metroLonge && P.cob.metro < 30 ? 'A' : 'Da maior parte do bairro, a'} estação ${estacao} mais perto${P.nomes.move ? `, ${P.nomes.move},` : ''} fica a ${distancia(P.med.move)}.`,
+              ]),
+        ]),
     ...(P.linhasOnibus.length
       ? [`Linhas que passam pela região: ${lista(P.linhasOnibus.slice(0, 5))}.`]
       : []),
@@ -247,9 +290,13 @@ export function blocos(r: Linha, ctx: Contexto): Bloco[] {
       texto: [
         b.populacao !== null
           ? `${b.populacao.toLocaleString('pt-BR')} pessoas moravam aqui em 2022. ` +
-            ((b.densidade ?? 0) > cidade.densidade
-              ? 'É um bairro mais cheio que a média de BH.'
-              : 'É um bairro mais espaçado que a média de BH.')
+            (!tipica || !b.densidade
+              ? ''
+              : b.densidade < tipica * 0.7
+                ? 'É mais espaçado que a maioria dos bairros de BH.'
+                : b.densidade > tipica * 1.8
+                  ? 'É mais cheio que a maioria dos bairros de BH.'
+                  : 'É parecido com a maioria dos bairros de BH.')
           : 'Não temos a contagem de moradores.',
       ],
       fonte: F.moradores,

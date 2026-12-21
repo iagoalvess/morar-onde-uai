@@ -13,8 +13,8 @@ import { carregarMatrizes, type Dados } from '../lib/dados.ts'
 import type { Fontes } from '../lib/fontes.ts'
 import { FOTOS } from '../lib/fotos.ts'
 import { ordenar, poucaOferta } from '../lib/regras.ts'
-import { melhoresTrajetos, type Trajeto } from '../lib/tempos.ts'
-import { dinheiro, resumo, type Contexto } from '../lib/textos.ts'
+import { melhoresTrajetos, noProprioBairro, type Trajeto } from '../lib/tempos.ts'
+import { densidadeTipica, dinheiro, resumo, type Contexto } from '../lib/textos.ts'
 import type { Passo } from '../passos/Passos.tsx'
 import { Ficha } from './Ficha.tsx'
 import { Mapa } from './Mapa.tsx'
@@ -103,13 +103,16 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
         (m) =>
           vivo &&
           setTrajetos(
-            melhoresTrajetos(
-              m,
-              indice.origens,
-              indice.destinos,
-              busca.lugares,
-              indice.semRota,
-              limitesAuxiliares(busca.meios),
+            noProprioBairro(
+              melhoresTrajetos(
+                m,
+                indice.origens,
+                indice.destinos,
+                busca.lugares,
+                indice.semRota,
+                limitesAuxiliares(busca.meios),
+              ),
+              busca.lugares.map((id) => lugares[id]!),
             ),
           ),
       )
@@ -117,7 +120,7 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
     return () => {
       vivo = false
     }
-  }, [dados, indice, busca, precisa])
+  }, [dados, indice, lugares, busca, precisa])
 
   const pronto = !precisa || trajetos !== null
   const rows = useMemo(
@@ -129,7 +132,14 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
   const inicio = pagina * POR_PAGINA
   const mostrados = rows.slice(inicio, inicio + POR_PAGINA)
   const escolhidos = busca.lugares.map((id) => lugares[id]!)
-  const ctx: Contexto = { busca, cidade: bairros.cidade, lugares: escolhidos.map((l) => l.nome), fontes }
+  const tipica = useMemo(() => densidadeTipica(bairros.bairros), [bairros])
+  const ctx: Contexto = {
+    busca,
+    cidade: bairros.cidade,
+    lugares: escolhidos.map((l) => l.nome),
+    fontes,
+    densidadeTipica: tipica,
+  }
   const idAtual = mostrados.some((r) => r.b.id === atual) ? atual : (mostrados[0]?.b.id ?? -1)
   const idsFicha = ficha ?? (rows[0] ? [rows[0].b.id] : [])
   const naFicha = idsFicha.map((id) => rows.find((r) => r.b.id === id)).filter((r) => !!r)

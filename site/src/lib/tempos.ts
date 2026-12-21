@@ -1,6 +1,6 @@
 // Leitura das matrizes de tempo (Uint16 little-endian, linha = bairro de origem, coluna = lugar).
 import type { Auxiliar } from './busca.ts'
-import type { Modo } from './tipos.ts'
+import type { Lugar, Modo } from './tipos.ts'
 
 /** Tempos de todos os bairros até um lugar: coluna `destino` da matriz. 65535 (sem rota) vira Infinity. */
 export function coluna(
@@ -32,8 +32,23 @@ export const FOLGA_PICO: Partial<Record<Modo, number>> = { onibus: 1.5, onibus_m
 /** Acima disso (em minutos, antes da folga) é rota de madrugada ou com espera absurda: vira "sem rota". */
 const MAIS_DE_3H = 180
 
-/** `modoVolta`: só quando a volta não pôde ser pelo mesmo modo da ida. */
-export type Trajeto = { ida: number; volta: number; modo: Modo; modoVolta?: Modo }
+/** `modoVolta`: só quando a volta não pôde ser pelo mesmo modo da ida. `aqui`: o lugar é o próprio bairro. */
+export type Trajeto = { ida: number; volta: number; modo: Modo; modoVolta?: Modo; aqui?: true }
+
+/**
+ * Lugar que é um bairro, visto do próprio bairro: tempo 0. A tabela dá o tempo dos pontos do bairro até o centro
+ * dele (7 a 20 min), que não quer dizer nada para quem já mora lá. Ponto dentro do bairro (Praça Sete no Centro)
+ * mantém o tempo: num bairro grande ele conta.
+ */
+export function noProprioBairro(t: Trajeto[][], lugares: Pick<Lugar, 'tipo' | 'bairro'>[]): Trajeto[][] {
+  return t.map((linha, o) =>
+    linha.map((x, j) =>
+      lugares[j]?.tipo === 'Bairro' && lugares[j]?.bairro === o
+        ? { ida: 0, volta: 0, modo: x.modo, aqui: true }
+        : x,
+    ),
+  )
+}
 
 export type MatrizModo = { modo: Modo; ida: ArrayBuffer; volta: ArrayBuffer }
 

@@ -3,7 +3,7 @@ import { bairrosFixture, indiceFixture } from '../fixtures.ts'
 import { BUSCA_INICIAL } from './busca.ts'
 import { fontes } from './fontes.ts'
 import type { Linha } from './regras.ts'
-import { blocos, distancia, lista, pl, resumo, type Contexto } from './textos.ts'
+import { blocos, densidadeTipica, distancia, lista, pl, resumo, type Contexto } from './textos.ts'
 import type { Bairro } from './tipos.ts'
 
 const F = fontes(bairrosFixture.periodos, indiceFixture)
@@ -22,6 +22,7 @@ const ctx: Contexto = {
   cidade: bairrosFixture.cidade,
   lugares: ['Praça Sete'],
   fontes: F,
+  densidadeTipica: densidadeTipica(bairrosFixture.bairros),
 }
 const texto = (b: Bairro, titulo: string, c = ctx, l = linha(b)) =>
   blocos(l, c)
@@ -70,7 +71,7 @@ describe('singular e plural', () => {
       },
     }
     expect(texto(b, 'Segurança')).toBe(
-      'Há poucos registros aqui para comparar com a média de BH. Em vilas e áreas pequenas, a polícia costuma anotar o nome do bairro vizinho. No último ano, a polícia registrou nenhum furto e 1 roubo. O número subiu em relação ao ano anterior. A maior parte aconteceu à noite.',
+      'Há poucos registros aqui para comparar com a média de BH. Em vilas e áreas pequenas, a polícia costuma anotar o nome do bairro vizinho. No último ano, a polícia registrou 1 roubo, contra nenhum no ano anterior. A maior parte aconteceu à noite.',
     )
   })
 })

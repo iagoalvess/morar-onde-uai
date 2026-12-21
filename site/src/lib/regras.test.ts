@@ -9,7 +9,7 @@ import {
   type Busca,
 } from './busca.ts'
 import { atende, cabe, METROS_MINIMOS, ordenar, poucaOferta, segurancaComparavel, sugerir } from './regras.ts'
-import { coluna, melhoresTrajetos } from './tempos.ts'
+import { coluna, melhoresTrajetos, noProprioBairro } from './tempos.ts'
 import type { Bairro } from './tipos.ts'
 
 const { cidade, bairros } = bairrosFixture
@@ -195,6 +195,21 @@ describe('matrizes de tempo', () => {
       volta: 28,
       modo: 'pe',
     })
+  })
+  it('lugar que é bairro, visto do próprio bairro: tempo 0; ponto dentro do bairro mantém o tempo', () => {
+    const t = { ida: 7, volta: 8, modo: 'carro' as const }
+    const r = noProprioBairro(
+      [
+        [t, t],
+        [t, t],
+      ],
+      [
+        { tipo: 'Bairro', bairro: 1 },
+        { tipo: 'Referência', bairro: 1 },
+      ],
+    )
+    expect(r[0]).toEqual([t, t])
+    expect(r[1]).toEqual([{ ida: 0, volta: 0, modo: 'carro', aqui: true }, t])
   })
 })
 
