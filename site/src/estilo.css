@@ -466,6 +466,9 @@ p {
   min-height: 38px;
   padding: 6px 12px 6px 16px;
   font-size: 16px;
+  /* nome longo quebra dentro da etiqueta, sem invadir a seta */
+  max-width: 100%;
+  text-align: left;
 }
 .chip span {
   font-size: 18px;
@@ -1456,7 +1459,8 @@ body.res #guide > .story {
   }
   .first input {
     font-size: 16px;
-    min-width: 0;
+    /* largura do "Mais algum lugar?": sem espaço ao lado das etiquetas, desce para a linha de baixo */
+    min-width: 160px;
     min-height: 40px;
     padding: 0 8px;
     text-overflow: ellipsis;
