@@ -304,6 +304,7 @@ p {
 }
 .flutuante > .bar {
   flex: 1;
+  min-width: 0;
 }
 /* sugestões abrem para cima, porque a caixa fica no pé da tela */
 .flutuante .matches {
@@ -466,11 +467,16 @@ p {
   min-height: 38px;
   padding: 6px 12px 6px 16px;
   font-size: 16px;
-  /* nome longo quebra dentro da etiqueta, sem invadir a seta */
+  /* nome longo termina em "…" dentro da etiqueta, sem invadir a seta */
   max-width: 100%;
-  text-align: left;
 }
-.chip span {
+.chip .nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip span[aria-hidden] {
   font-size: 18px;
   line-height: 1;
   opacity: 0.6;

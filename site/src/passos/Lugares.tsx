@@ -90,9 +90,10 @@ export function Lugares({ todos, escolhidos, mudar, seguir, prefixo = '' }: Prop
               type="button"
               className="chip"
               aria-label={'Remover ' + l.nome}
+              title={l.nome}
               onClick={() => remover(i)}
             >
-              {l.nome}
+              <span className="nome">{l.nome}</span>
               <span aria-hidden="true">×</span>
             </button>
           ))}
