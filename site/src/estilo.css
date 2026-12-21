@@ -738,7 +738,7 @@ dialog.menu::backdrop {
   padding: 2px 8px;
   background: none;
   border-radius: 12px;
-  font-size: clamp(30px, 6vw, 42px);
+  font-size: clamp(22px, 6.2vw, 42px);
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -758,6 +758,7 @@ dialog.menu::backdrop {
   background: none;
   color: var(--texto-3);
   font-size: 16px;
+  white-space: nowrap;
 }
 .menu-pe button:hover {
   background: none;
@@ -1449,17 +1450,16 @@ body.res #guide > .story {
     border-radius: 32px;
     padding: 13px;
   }
+  /* campo e seta na mesma linha; o texto de exemplo encolhe em vez de empurrar a seta */
   .bar {
-    display: block;
-  }
-  .bar .row {
-    justify-content: flex-end;
-    gap: 5px;
+    gap: 8px;
   }
   .first input {
     font-size: 16px;
-    min-height: 35px;
+    min-width: 0;
+    min-height: 40px;
     padding: 0 8px;
+    text-overflow: ellipsis;
   }
   .arrow {
     width: 40px;
@@ -1478,6 +1478,10 @@ body.res #guide > .story {
     font-size: 38px;
     padding: 0 10px;
   }
+  /* no resultado o título alinha com "Seu resultado" */
+  .work .res-in h1 {
+    padding: 0;
+  }
   .work main {
     padding-top: 26px;
   }
@@ -1494,7 +1498,30 @@ body.res #guide > .story {
   }
   .actions button {
     font-size: 14px;
-    padding: 8px 10px;
+    padding: 8px 18px;
+  }
+}
+/* celulares estreitos (320–380 px): o nome não quebra em duas linhas */
+@media (max-width: 380px) {
+  header {
+    margin: 0 16px;
+  }
+  .brand {
+    font-size: 21px;
+    white-space: nowrap;
+  }
+  header > button {
+    width: 80px;
+    height: 44px;
+    font-size: 16px;
+  }
+  dialog.menu {
+    padding: 24px 20px 44px;
+  }
+  /* "De onde vêm os dados" cabe numa linha só */
+  .menu-links button {
+    font-size: 20px;
+    padding: 2px 0;
   }
 }
 @media (max-width: 620px) {
@@ -1573,10 +1600,6 @@ body:has(.flutuante) .rodape {
 @media (max-width: 760px) {
   .rodape {
     padding: 48px 20px 32px;
-  }
-  /* no celular a caixa flutuante é mais alta (~103 px) */
-  body:has(.flutuante) .rodape {
-    padding-bottom: 160px;
   }
   .rodape-linha {
     grid-template-columns: 1fr;

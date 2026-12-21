@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useSyncExternalStore } from 'react'
 import { MAX_LUGARES } from '../lib/busca.ts'
 import { sugerir } from '../lib/regras.ts'
 import type { Lugar } from '../lib/tipos.ts'
@@ -12,8 +12,16 @@ type Props = {
   prefixo?: string
 }
 
+// No celular (mesmo corte do CSS) o texto de exemplo longo não cabe ao lado da seta.
+const telaCelular = matchMedia('(max-width: 720px)')
+const ouvirTela = (f: () => void) => {
+  telaCelular.addEventListener('change', f)
+  return () => telaCelular.removeEventListener('change', f)
+}
+
 /** Caixa "Onde você vai todo dia?": até três lugares como etiquetas; sugestões só ao digitar. */
 export function Lugares({ todos, escolhidos, mudar, seguir, prefixo = '' }: Props) {
+  const celular = useSyncExternalStore(ouvirTela, () => telaCelular.matches)
   const [texto, setTexto] = useState('')
   const [opcoes, setOpcoes] = useState<Lugar[]>([])
   const [cursor, setCursor] = useState(-1)
@@ -101,7 +109,11 @@ export function Lugares({ todos, escolhidos, mudar, seguir, prefixo = '' }: Prop
               autoComplete="off"
               spellCheck={false}
               placeholder={
-                escolhidos.length ? 'Mais algum lugar?' : 'Trabalho, faculdade ou outro lugar da rotina'
+                escolhidos.length
+                  ? 'Mais algum lugar?'
+                  : celular
+                    ? 'Trabalho ou faculdade'
+                    : 'Trabalho, faculdade ou outro lugar da rotina'
               }
               value={texto}
               onChange={(e) => {
