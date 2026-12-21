@@ -1,5 +1,4 @@
 import type { Dados } from '../lib/dados.ts'
-import type { Fontes } from '../lib/fontes.ts'
 
 // Página /dados, "De onde vêm os dados" (o "Status" do america.gov): as bases que o site usa, o que cada uma
 // consegue mostrar e se está em dia. Antes havia também uma seção com o mesmo nome na página inicial.
@@ -22,29 +21,65 @@ export const data = (iso: string) =>
 
 export const emDia = (iso: string, agora = Date.now()) => agora - Date.parse(iso) <= 45 * 864e5
 
-export function itens({ bairros, indice }: Dados, F: Fontes, agora = Date.now()): [string, string, Estado][] {
+/** Fontes da página, em até 3 linhas cada: de onde vem, de quando e o que mostra ou deixa de fora. */
+export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, string, Estado][] {
+  const p = bairros.periodos
   const mensal: Estado = emDia(bairros.geradoEm, agora) ? 'ok' : 'atrasado'
-  const tempos = ` Tempos calculados em ${data(indice.geradoEm)}.`
-  const m = F.modos
-  // a pé cobre a bicicleta (mesmo mapa e relevo); do carro, só o que muda
-  const carro = m.carro.replace(/^[^.]*\.\s*/, '').replace(/^./, (c) => c.toLowerCase())
+  // mês dos horários da BHTrans, da frase gerada com os tempos ("...da BHTrans de dez/2026.")
+  const horarios = indice.modos.onibus.fonte.match(/de (\p{L}+\/\d{4})/u)?.[1]
   return [
-    ['Preços de venda', F.preco, mensal],
-    ['Aluguel estimado', F.aluguel, mensal],
-    ['Segurança', F.seguranca, mensal],
-    ['Comércio e feiras', F.diaADia, mensal],
-    ['Bares e casas de show', F.silencio, mensal],
-    ['Saúde', F.saude, mensal],
-    ['Parques e ciclovias', F.verde, mensal],
-    ['Ônibus e metrô', m.onibus_metro + tempos, mensal],
-    ['A pé, de bicicleta e de carro', `${m.pe} De carro: ${carro}${tempos}`, mensal],
-    ['Estações', F.estacoes, mensal],
-    ['Alagamentos', F.alagamento, 'fixa'],
-    ['Moradores', F.moradores, 'fixa'],
+    [
+      'Preços de venda',
+      `Vendas registradas na Prefeitura de BH, ${p.vendas}. O preço pedido nos anúncios pode ser diferente.`,
+      mensal,
+    ],
+    [
+      'Aluguel estimado',
+      `Calculado pelo preço de venda do bairro e por anúncios de aluguel de apartamentos, ${p.aluguel}. É uma referência, não o valor de um imóvel.`,
+      mensal,
+    ],
+    [
+      'Segurança',
+      `Furtos e roubos registrados pela polícia de Minas Gerais, ${p.seguranca}, comparados pelo tamanho do bairro. Nem todo furto é registrado.`,
+      mensal,
+    ],
+    [
+      'Comércio e feiras',
+      `Mercados, padarias, farmácias e restaurantes com alvará na Prefeitura, e as feiras livres, ${p.cadastros}. O comércio informal fica de fora.`,
+      mensal,
+    ],
+    [
+      'Silêncio',
+      `Bares e casas de show com alvará na Prefeitura, ${p.cadastros}, a até duas quadras. Também contam a rota dos aviões da Pampulha e as linhas de trem.`,
+      mensal,
+    ],
+    ['Saúde', `Centros de saúde, UPAs e hospitais da Prefeitura, ${p.cadastros}.`, mensal],
+    [
+      'Parques e ciclovias',
+      `Parques e ciclovias da Prefeitura, ${p.cadastros}. Mostra quanto do bairro tem parque a até 10 minutos a pé.`,
+      mensal,
+    ],
+    [
+      'Ônibus e metrô',
+      `Horários da BHTrans${horarios ? ' de ' + horarios : ''} e do metrô, no pico de um dia útil, com caminhada, espera e até duas baldeações. Somamos 50% ao tempo do ônibus pelo trânsito.`,
+      mensal,
+    ],
+    [
+      'A pé, de bicicleta e de carro',
+      'Ruas do OpenStreetMap e relevo da Prefeitura: subida deixa o caminho mais lento. O trânsito do carro é estimado pelo tipo de rua, sem contar a hora de estacionar.',
+      mensal,
+    ],
+    ['Estações', `Estações de ônibus, do MOVE e do metrô, da Prefeitura, ${p.cadastros}.`, mensal],
+    [
+      'Alagamentos',
+      'Áreas sujeitas a alagamento mapeadas pela Defesa Civil de BH em 2019. O aviso vale para a parte do bairro perto delas.',
+      'fixa',
+    ],
+    ['Moradores', 'Censo 2022 do IBGE: quantas pessoas moram em cada bairro.', 'fixa'],
     // ponytail: texto fixo; trocar por 'ok' e o mês medido quando dados/transito/fatores.json entrar no carro.
     [
       'Trânsito medido',
-      'Lentidão medida pelos próprios ônibus, para o tempo de carro no horário de pico.',
+      'Lentidão medida pela posição dos próprios ônibus, para corrigir o tempo de carro no pico. A gravação começou em dez/2026.',
       'coleta',
     ],
   ]
@@ -70,8 +105,8 @@ const Icone = ({ e, rotulo }: { e: Estado; rotulo?: string }) => (
   </span>
 )
 
-export function Atualizacoes({ dados, fontes }: { dados: Dados; fontes: Fontes }) {
-  const lista = itens(dados, fontes)
+export function Atualizacoes({ dados }: { dados: Dados }) {
+  const lista = itens(dados)
   const emDiaN = lista.filter(([, , e]) => e === 'ok').length
   // Verde se nada do que se atualiza todo mês está atrasado: fontes antigas ou que ainda não existem
   // não têm como ser atualizadas, então só entram na contagem do texto.

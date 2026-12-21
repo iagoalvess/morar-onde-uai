@@ -110,7 +110,7 @@ export function App() {
               Carregando…
             </p>
           ) : atualizacoes ? (
-            <Atualizacoes dados={dados} fontes={fontes} />
+            <Atualizacoes dados={dados} />
           ) : passo === 'resultado' ? (
             <Resultado
               key={escreverBusca(busca)}

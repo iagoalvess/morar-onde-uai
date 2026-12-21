@@ -147,16 +147,6 @@ export function Cabecalho() {
               </button>
             ))}
           </div>
-          {texto && (
-            <button
-              type="button"
-              className="menu-x"
-              aria-label="Voltar ao menu"
-              onClick={() => setTexto(null)}
-            >
-              ←
-            </button>
-          )}
           <button type="button" className="menu-x" aria-label="Fechar menu" onClick={fechar}>
             ✕
           </button>

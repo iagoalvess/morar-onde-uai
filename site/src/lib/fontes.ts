@@ -1,4 +1,4 @@
-// Fontes em frase curta: aparecem na ficha e na página /dados ("De onde vêm os dados").
+// Fontes em frase curta, na ficha do bairro. A página /dados tem os textos dela (Atualizacoes.tsx).
 import { FOLGA_PICO } from './tempos.ts'
 import type { BairrosJson, IndiceTempos, Modo } from './tipos.ts'
 

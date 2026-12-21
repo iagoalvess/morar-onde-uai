@@ -1611,6 +1611,13 @@ body:has(.flutuante) .rodape {
 .atualizacoes h1 {
   font-size: min(72px, 11vw);
   text-wrap: balance;
+  /* o título passa da coluna de 580 px: cabe numa linha no computador */
+  margin-inline: calc(290px - 50vw + 20px);
+}
+@media (max-width: 620px) {
+  .atualizacoes h1 {
+    margin-inline: 0;
+  }
 }
 .st-sub {
   margin: 20px 0 0;
