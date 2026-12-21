@@ -156,8 +156,8 @@ describe('matrizes de tempo', () => {
     expect(modosDosMeios([0, 2])).toEqual(['onibus', 'pe'])
     expect(modosDosMeios([1])).toEqual(['metro', 'pe'])
     expect(modosDosMeios([4])).toEqual(['carro'])
-    expect(limitesAuxiliares([0])).toEqual({ pe: { max: 20 } })
-    expect(limitesAuxiliares([1, 4])).toEqual({ pe: { max: 20 } })
+    expect(limitesAuxiliares([0])).toEqual({ pe: { max: 30 } })
+    expect(limitesAuxiliares([1, 4])).toEqual({ pe: { max: 30 } })
     expect(limitesAuxiliares([0, 2])).toEqual({})
   })
   it('sem volta no modo da ida, usa a melhor volta de outro e diz qual', () => {
@@ -186,6 +186,15 @@ describe('matrizes de tempo', () => {
       })[0]![0]!
     expect(t(14)).toEqual({ ida: 14, volta: 20, modo: 'pe' })
     expect(t(16)).toEqual({ ida: 15, volta: 18, modo: 'onibus' })
+  })
+  it('São Francisco → UFMG: 26 min a pé ganha dos 35 de ônibus no pico (23 na tabela)', () => {
+    const onibus = { modo: 'onibus' as const, ida: matriz1(23), volta: matriz1(23) }
+    const pe = { modo: 'pe' as const, ida: matriz1(26), volta: matriz1(28) }
+    expect(melhoresTrajetos([onibus, pe], 1, 1, [0], 65535, limitesAuxiliares([0]))[0]![0]).toEqual({
+      ida: 26,
+      volta: 28,
+      modo: 'pe',
+    })
   })
 })
 

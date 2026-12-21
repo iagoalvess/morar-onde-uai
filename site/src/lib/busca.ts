@@ -69,7 +69,8 @@ export type Auxiliar = { max: number }
  * As tabelas de ônibus e metrô só têm trajetos com ao menos um embarque. Quem marcou ônibus ou metrô e o lugar
  * está perto vai a pé: a caminhada entra até este limite, sem a folga de pico (é o que a pessoa faria).
  */
-export const CAMINHADA_NO_LUGAR_DO_TRANSPORTE = 20
+// 30, não 20: São Francisco → UFMG dá 26 a pé e 35 de ônibus no pico; com 20 o site mandava pegar o ônibus.
+export const CAMINHADA_NO_LUGAR_DO_TRANSPORTE = 30
 export const limitesAuxiliares = (meios: number[]): Partial<Record<Modo, Auxiliar>> =>
   (meios.includes(0) || meios.includes(1)) && !meios.includes(2)
     ? { pe: { max: CAMINHADA_NO_LUGAR_DO_TRANSPORTE } }
