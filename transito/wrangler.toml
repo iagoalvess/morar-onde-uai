@@ -9,7 +9,8 @@ preview_urls = false
 # Horário em UTC. 9h–22h59 UTC = 6h–19h59 em Brasília (UTC−3, sem horário de verão).
 # Dias 1 a 7 de cada mês; o código descarta fim de semana e feriado.
 [triggers]
-crons = ["* 9-22 1-7 * *"]
+# O segundo é dos dias extras (DIAS_EXTRAS em calendario.ts): 21–23 de dezembro. Tirar depois de 23/12/2026.
+crons = ["* 9-22 1-7 * *", "* 9-22 21-23 12 *"]
 
 [[r2_buckets]]
 binding = "FEED"

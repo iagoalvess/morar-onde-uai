@@ -7,6 +7,13 @@ const FUSO_MS = -3 * 3_600_000
 /** Janela de gravação: dias 1 a 7 do mês (cada dia da semana aparece uma vez), 6h às 20h. */
 export const JANELA = { ultimoDia: 7, horaInicio: 6, horaFim: 20 } as const
 
+/**
+ * Dias gravados fora da primeira semana, com cron próprio no wrangler.toml.
+ * 21–23/12/2026: medida antecipada, antes de janeiro. Semana de festas: o trânsito é o mínimo do ano.
+ * ponytail: lista fixa; tirar a data e o cron depois que passar.
+ */
+export const DIAS_EXTRAS = new Set(['2026-12-21', '2026-12-22', '2026-12-23'])
+
 export interface DataLocal {
   ano: number
   mes: number // 1–12
@@ -96,7 +103,7 @@ export function ehDiaUtil(local: Pick<DataLocal, 'ano' | 'mes' | 'dia' | 'diaDaS
 export function ehHoraDeGravar(instante: Date | number): boolean {
   const local = emBrasilia(instante)
   return (
-    local.dia <= JANELA.ultimoDia &&
+    (local.dia <= JANELA.ultimoDia || DIAS_EXTRAS.has(textoDia(local.ano, local.mes, local.dia))) &&
     local.hora >= JANELA.horaInicio &&
     local.hora < JANELA.horaFim &&
     ehDiaUtil(local)

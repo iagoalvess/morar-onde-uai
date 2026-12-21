@@ -52,6 +52,13 @@ describe('calendário', () => {
     expect(ehHoraDeGravar(brt(2027, 9, 6, 10))).toBe(true)
   })
 
+  it('grava também nos dias extras (21–23/12/2026), e não no dia 24', () => {
+    expect(ehHoraDeGravar(brt(2026, 12, 21, 17, 30))).toBe(true)
+    expect(ehHoraDeGravar(brt(2026, 12, 23, 7, 0))).toBe(true)
+    expect(ehHoraDeGravar(brt(2026, 12, 23, 20, 0))).toBe(false)
+    expect(ehHoraDeGravar(brt(2026, 12, 24, 10))).toBe(false)
+  })
+
   it('cada mês tem até 5 dias de gravação', () => {
     for (let mes = 1; mes <= 12; mes++) {
       let dias = 0
