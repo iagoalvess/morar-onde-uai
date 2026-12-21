@@ -223,6 +223,7 @@ export function Resultado({ dados, fontes, busca, foto, editar }: Props) {
                 mostrados={mostrados}
                 lugares={escolhidos}
                 atual={idAtual}
+                inicio={inicio}
                 irPara={irPara}
               />
             </aside>

@@ -995,6 +995,9 @@ body.res #guide > .story {
 [data-tema='claro'] .map path:not([data-area], .destaque) {
   fill-opacity: 0.45;
 }
+.map .bolinha {
+  cursor: pointer;
+}
 .map text {
   pointer-events: none;
   font-family: var(--sans);

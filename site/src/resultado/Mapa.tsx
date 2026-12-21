@@ -8,6 +8,8 @@ type Props = {
   mostrados: Linha[]
   lugares: Lugar[]
   atual: number
+  /** Posição do primeiro bairro mostrado na lista, para o número do mapa bater com o do cartão. */
+  inicio: number
   irPara: (id: number) => void
 }
 
@@ -37,8 +39,8 @@ const Base = memo(function Base({
   })
 })
 
-/** Mapa que aproxima nos bairros mostrados e nos lugares da pessoa; só o bairro em destaque ganha bolinha. */
-export function Mapa({ bairros, mostrados, lugares, atual, irPara }: Props) {
+/** Mapa que aproxima nos bairros mostrados e nos lugares da pessoa; cada bairro da página ganha o número do seu cartão, e o em destaque fica invertido. */
+export function Mapa({ bairros, mostrados, lugares, atual, inicio, irPara }: Props) {
   const pts = [...mostrados.map((r) => r.b.centro), ...lugares.map((l): [number, number] => [l.x, l.y])]
   const xs = pts.map((p) => p[0])
   const ys = pts.map((p) => p[1])
@@ -48,8 +50,11 @@ export function Mapa({ bairros, mostrados, lugares, atual, irPara }: Props) {
   const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2]
   const k = w / 1000
   const ids = new Set(mostrados.map((r) => r.b.id))
-  const n = mostrados.findIndex((r) => r.b.id === atual)
-  const destaque = mostrados[n]?.b
+  const destaque = mostrados.find((r) => r.b.id === atual)?.b
+  // O destaque vai por último, para a bolinha dele ficar por cima se encostar em outra.
+  const bolinhas = mostrados
+    .map((r, i) => ({ b: r.b, num: inicio + i + 1 }))
+    .toSorted((a, z) => +(a.b.id === atual) - +(z.b.id === atual))
 
   return (
     <>
@@ -87,32 +92,35 @@ export function Mapa({ bairros, mostrados, lugares, atual, irPara }: Props) {
             </text>
           </g>
         ))}
-        {destaque && (
-          <g>
-            <circle
-              cx={destaque.centro[0]}
-              cy={destaque.centro[1]}
-              r={30 * k}
-              fill="#0b0b0b"
-              stroke="#fff"
-              strokeWidth={4 * k}
-            />
-            <text
-              x={destaque.centro[0]}
-              y={destaque.centro[1] + 13 * k}
-              textAnchor="middle"
-              fontSize={36 * k}
-              fontWeight="600"
-              fill="#fff"
-            >
-              {n + 1}
-            </text>
-          </g>
-        )}
+        {bolinhas.map(({ b, num }) => {
+          const on = b.id === atual
+          return (
+            <g key={b.id} className="bolinha" onClick={() => irPara(b.id)}>
+              <circle
+                cx={b.centro[0]}
+                cy={b.centro[1]}
+                r={(num > 9 ? 34 : 30) * k}
+                fill={on ? '#fff' : '#0b0b0b'}
+                stroke={on ? '#0b0b0b' : '#fff'}
+                strokeWidth={4 * k}
+              />
+              <text
+                x={b.centro[0]}
+                y={b.centro[1] + 13 * k}
+                textAnchor="middle"
+                fontSize={36 * k}
+                fontWeight="600"
+                fill={on ? '#0b0b0b' : '#fff'}
+              >
+                {num}
+              </text>
+            </g>
+          )
+        })}
       </svg>
       <p className="legenda">
         <span className="pin" />
-        Seus lugares <span className="bol">1</span>Bairro em destaque
+        Seus lugares <span className="bol">1</span>Bairros da lista
       </p>
     </>
   )
