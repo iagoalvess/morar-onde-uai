@@ -15,7 +15,7 @@ import { Resultado } from './resultado/Resultado.tsx'
 const TITULO = document.title
 const naAtualizacoes = () => location.pathname.replace(/\/+$/, '') === '/dados'
 const NA_PAGINA = naAtualizacoes()
-if (NA_PAGINA) document.title = 'Dados · Morar onde, uai?'
+if (NA_PAGINA) document.title = 'De onde vêm os dados · Morar onde, uai?'
 
 export function App() {
   const [atualizacoes, setAtualizacoes] = useState(NA_PAGINA)
@@ -52,10 +52,9 @@ export function App() {
     return () => removeEventListener('popstate', voltar)
   }, [atualizacoes])
 
-  // Vindo do menu em /dados: "/#guide" ou "/#sources" só existem depois dos dados.
+  // Vindo do menu em /dados: "/#guide" só existe depois dos dados.
   useEffect(() => {
-    if (dados && /^#(guide|sources)$/.test(location.hash))
-      document.getElementById(location.hash.slice(1))?.scrollIntoView()
+    if (dados && location.hash === '#guide') document.getElementById(location.hash.slice(1))?.scrollIntoView()
   }, [dados])
 
   useEffect(() => {
@@ -111,7 +110,7 @@ export function App() {
               Carregando…
             </p>
           ) : atualizacoes ? (
-            <Atualizacoes dados={dados} />
+            <Atualizacoes dados={dados} fontes={fontes} />
           ) : passo === 'resultado' ? (
             <Resultado
               key={escreverBusca(busca)}
@@ -135,7 +134,7 @@ export function App() {
           )}
         </main>
       </div>
-      {!atualizacoes && <Guia fontes={fontes} />}
+      {!atualizacoes && <Guia />}
       {atualizacoes && dados && (
         // A mesma caixa da página inicial; ao seguir, a busca continua na página inicial, no passo 2.
         <CaixaFlutuante>

@@ -179,9 +179,7 @@ export function Cabecalho() {
             <button type="button" onClick={() => ir('guide')}>
               Como é viver em BH
             </button>
-            <button type="button" onClick={() => ir('sources')}>
-              De onde vêm os dados
-            </button>
+            <a href="/dados">De onde vêm os dados</a>
           </nav>
         )}
         {!texto && (

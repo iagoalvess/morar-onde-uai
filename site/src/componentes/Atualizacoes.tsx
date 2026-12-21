@@ -1,6 +1,8 @@
 import type { Dados } from '../lib/dados.ts'
+import type { Fontes } from '../lib/fontes.ts'
 
-// Página /dados (o "Status" do america.gov): as bases que o site usa e quando cada uma foi atualizada.
+// Página /dados, "De onde vêm os dados" (o "Status" do america.gov): as bases que o site usa, o que cada uma
+// consegue mostrar e se está em dia. Antes havia também uma seção com o mesmo nome na página inicial.
 // O workflow Dados roda todo dia 20 e refaz tudo; passou de 45 dias sem rodar, está atrasado.
 // Os tempos de viagem só são recalculados quando os horários ou o mapa mudam, por isso o prazo
 // vale para a geração do bairros.json, que roda todo mês.
@@ -20,31 +22,25 @@ export const data = (iso: string) =>
 
 export const emDia = (iso: string, agora = Date.now()) => agora - Date.parse(iso) <= 45 * 864e5
 
-export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, string, Estado][] {
-  const p = bairros.periodos
+export function itens({ bairros, indice }: Dados, F: Fontes, agora = Date.now()): [string, string, Estado][] {
   const mensal: Estado = emDia(bairros.geradoEm, agora) ? 'ok' : 'atrasado'
-  const tempos = `Tempos calculados em ${data(indice.geradoEm)}.`
-  // "Horários oficiais dos ônibus da BHTrans de dez/2026 e do metrô, linhas 1 e 2." (só a primeira frase)
-  const onibus = indice.modos.onibus_metro.fonte.split('. ')[0]
+  const tempos = ` Tempos calculados em ${data(indice.geradoEm)}.`
+  const m = F.modos
+  // a pé cobre a bicicleta (mesmo mapa e relevo); do carro, só o que muda
+  const carro = m.carro.replace(/^[^.]*\.\s*/, '').replace(/^./, (c) => c.toLowerCase())
   return [
-    ['Preços de venda', `Vendas de imóveis registradas na Prefeitura de BH, ${p.vendas}.`, mensal],
-    [
-      'Aluguel estimado',
-      `Calculado a partir das vendas e de anúncios de aluguel de apartamentos, ${p.aluguel}.`,
-      mensal,
-    ],
-    ['Segurança', `Furtos e roubos registrados pela polícia de Minas Gerais, ${p.seguranca}.`, mensal],
-    ['Comércio e feiras', `Comércio com alvará e feiras livres da Prefeitura de BH, ${p.cadastros}.`, mensal],
-    ['Saúde', `Centros de saúde, UPAs e hospitais da Prefeitura de BH, ${p.cadastros}.`, mensal],
-    ['Parques e ciclovias', `Parques e ciclovias da Prefeitura de BH, ${p.cadastros}.`, mensal],
-    ['Ônibus e metrô', `${onibus}. ${tempos}`, mensal],
-    [
-      'A pé, de bicicleta e de carro',
-      `Mapa de ruas do OpenStreetMap e relevo da Prefeitura de BH. ${tempos}`,
-      mensal,
-    ],
-    ['Alagamentos', 'Áreas de alagamento mapeadas pela Defesa Civil de BH em 2019.', 'fixa'],
-    ['Moradores', 'Censo 2022 do IBGE.', 'fixa'],
+    ['Preços de venda', F.preco, mensal],
+    ['Aluguel estimado', F.aluguel, mensal],
+    ['Segurança', F.seguranca, mensal],
+    ['Comércio e feiras', F.diaADia, mensal],
+    ['Bares e casas de show', F.silencio, mensal],
+    ['Saúde', F.saude, mensal],
+    ['Parques e ciclovias', F.verde, mensal],
+    ['Ônibus e metrô', m.onibus_metro + tempos, mensal],
+    ['A pé, de bicicleta e de carro', `${m.pe} De carro: ${carro}${tempos}`, mensal],
+    ['Estações', F.estacoes, mensal],
+    ['Alagamentos', F.alagamento, 'fixa'],
+    ['Moradores', F.moradores, 'fixa'],
     // ponytail: texto fixo; trocar por 'ok' e o mês medido quando dados/transito/fatores.json entrar no carro.
     [
       'Trânsito medido',
@@ -74,8 +70,8 @@ const Icone = ({ e, rotulo }: { e: Estado; rotulo?: string }) => (
   </span>
 )
 
-export function Atualizacoes({ dados }: { dados: Dados }) {
-  const lista = itens(dados)
+export function Atualizacoes({ dados, fontes }: { dados: Dados; fontes: Fontes }) {
+  const lista = itens(dados, fontes)
   const emDiaN = lista.filter(([, , e]) => e === 'ok').length
   // Verde se nada do que se atualiza todo mês está atrasado: fontes antigas ou que ainda não existem
   // não têm como ser atualizadas, então só entram na contagem do texto.
@@ -83,8 +79,9 @@ export function Atualizacoes({ dados }: { dados: Dados }) {
   return (
     <section className="atualizacoes">
       <h1 id="title" tabIndex={-1}>
-        Dados
+        De onde vêm os dados
       </h1>
+      <p className="st-sub">O que usamos e o que cada informação consegue mostrar.</p>
       <div className={'st-resumo st-' + resumo}>
         <Icone e={resumo} />
         <p>

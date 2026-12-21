@@ -1,4 +1,3 @@
-import { referencias, type Fontes } from '../lib/fontes.ts'
 import { FOTOS_CARTOES } from '../lib/fotos.ts'
 import { Credito, Imagem } from './Fotos.tsx'
 
@@ -42,7 +41,7 @@ const CARTOES: [string, string, string][] = [
   ],
 ]
 
-export function Guia({ fontes }: { fontes: Fontes | null }) {
+export function Guia() {
   return (
     <section id="guide">
       <h2 className="big">Como é viver em cada canto de BH?</h2>
@@ -59,19 +58,6 @@ export function Guia({ fontes }: { fontes: Fontes | null }) {
           </div>
         </div>
       ))}
-      <section id="sources">
-        <h2 className="big">De onde vêm os dados</h2>
-        <p>Veja o que usamos e o que cada informação consegue mostrar.</p>
-        <div id="refs">
-          {fontes &&
-            referencias(fontes).map(([t, p]) => (
-              <div key={t} className="source">
-                <h3>{t}</h3>
-                <p>{p}</p>
-              </div>
-            ))}
-        </div>
-      </section>
     </section>
   )
 }
