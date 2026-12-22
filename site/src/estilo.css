@@ -756,11 +756,15 @@ dialog.menu::backdrop {
 }
 .menu-pe {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 28px;
+  gap: 12px 28px;
   margin-top: 36px;
 }
-.menu-pe button {
+.menu-pe a {
+  text-decoration: none;
+}
+.menu-pe :is(button, a) {
   min-height: 0;
   padding: 4px 2px;
   background: none;
@@ -768,7 +772,7 @@ dialog.menu::backdrop {
   font-size: 16px;
   white-space: nowrap;
 }
-.menu-pe button:hover {
+.menu-pe :is(button, a):hover {
   background: none;
   color: var(--texto);
 }
@@ -1595,8 +1599,21 @@ body:has(.flutuante) .rodape {
   height: 26px;
 }
 .rodape-feito {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   justify-self: end;
-  text-align: right;
+  min-height: 40px;
+  color: inherit;
+  text-decoration: none;
+}
+.rodape-feito:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.rodape-feito svg {
+  width: 22px;
+  height: 22px;
 }
 .rodape-links {
   display: flex;

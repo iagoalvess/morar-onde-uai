@@ -8,22 +8,7 @@
       name="description"
       content="Diga onde você vai todo dia e veja bairros de Belo Horizonte para morar, com tempo de viagem, preço, segurança e o que tem por perto. Sem cadastro: nada fica guardado."
     />
-    <script>
-      // Tema antes da primeira pintura: a escolha salva (chave "tema") ou o do sistema, acompanhado ao vivo no automático.
-      ;(function () {
-        var m = matchMedia('(prefers-color-scheme: light)')
-        function aplicar() {
-          var t = null
-          try {
-            t = localStorage.getItem('tema')
-          } catch (e) {}
-          document.documentElement.dataset.tema =
-            t === 'claro' || t === 'escuro' ? t : m.matches ? 'claro' : 'escuro'
-        }
-        aplicar()
-        m.addEventListener('change', aplicar)
-      })()
-    </script>
+    <script src="/tema.js"></script>
     <meta name="theme-color" content="#080808" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />

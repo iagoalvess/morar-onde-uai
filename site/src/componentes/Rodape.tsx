@@ -19,7 +19,20 @@ export function Rodape() {
           </button>
           <a href="/dados">Dados</a>
         </nav>
-        <p className="rodape-feito">Feito em Belo Horizonte</p>
+        <a className="rodape-feito" href="https://vida-em-bh.pages.dev/">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M1 16Q6 0 12 16Q17 4 23 16M1 20Q6 4 12 20Q17 8 23 20" />
+          </svg>
+          Parte do Vida em BH
+        </a>
       </div>
     </footer>
   )

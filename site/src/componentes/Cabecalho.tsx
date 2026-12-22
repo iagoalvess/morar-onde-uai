@@ -39,7 +39,7 @@ export const abrirMenu = (texto: Texto | null = null) =>
 
 type Tema = 'auto' | 'claro' | 'escuro'
 
-// Mesma lógica do script no index.html, que aplica o tema antes da primeira pintura e acompanha o sistema no automático.
+// Mesma lógica do public/tema.js, que aplica o tema antes da primeira pintura e acompanha o sistema no automático.
 const lerTema = (): Tema => {
   try {
     const t = localStorage.getItem('tema')
@@ -175,6 +175,7 @@ export function Cabecalho() {
             <button type="button" onClick={() => setTexto('privacidade')}>
               Privacidade
             </button>
+            <a href="https://vida-em-bh.pages.dev/">Outros projetos de BH</a>
           </div>
         )}
       </dialog>
