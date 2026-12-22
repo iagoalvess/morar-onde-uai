@@ -207,9 +207,6 @@ header > button {
   height: 40px;
   flex: none;
 }
-.brand .olho {
-  fill: light-dark(#fff, #000);
-}
 h1,
 h2 {
   font: 400 min(96px, 9.6vw) / 1 var(--serif);
@@ -1594,9 +1591,6 @@ body:has(.flutuante) .rodape {
 .selo svg {
   width: 26px;
   height: 26px;
-}
-.selo .olho {
-  fill: var(--fundo);
 }
 .rodape-feito {
   justify-self: end;

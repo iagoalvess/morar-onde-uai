@@ -45,4 +45,4 @@ Os logos dos portais de imóveis (em `site/public/logos/`) são marcas de seus d
 
 - **Inter:** SIL Open Font License 1.1, © The Inter Project Authors.
 - **Source Serif 4** (títulos, versão variável 4.004, em `site/public/fontes/serifa.woff2`): SIL Open Font License 1.1, © 2014–2021 Adobe, com o nome reservado "Source".
-- **Ícone (garça e igrejinha da Pampulha):** feito para este projeto, sob a mesma licença do código ([MIT](LICENSE)).
+- **Ícone (Edifício Niemeyer):** feito para este projeto, sob a mesma licença do código ([MIT](LICENSE)).
