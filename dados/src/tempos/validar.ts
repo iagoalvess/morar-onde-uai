@@ -39,13 +39,20 @@ export function validar({ bairros, lugares, matrizes, grafo }: Contexto): string
 
   const sete = lugar('Praça Sete')
   confere('Floresta → Praça Sete, ônibus, ida (min)', t('onibus', 'ida', bairro('Floresta'), sete), 10, 20)
-  confere('Barreiro → Praça Sete, ônibus, ida (min)', t('onibus', 'ida', bairro('Barreiro'), sete), 30, 55)
+  // Ônibus no pico, já com o atraso medido de cada linha (o que o site mostra). Antes de dez/2026 as faixas eram
+  // da tabela pura (Barreiro 30–55), mas o site somava 50% depois: mostrava 51 × 1,5 = 76 min.
+  confere('Barreiro → Praça Sete, ônibus, ida (min)', t('onibus', 'ida', bairro('Barreiro'), sete), 45, 80)
   confere(
     'Praça Sete → Barreiro, ônibus, volta (min)',
     t('onibus', 'volta', bairro('Barreiro'), sete),
-    30,
-    60,
+    45,
+    85,
   )
+  // Relato do autor: na linha 64, Venda Nova → UFMG leva ~60 min no pico. Aqui é a mediana dos pontos do bairro,
+  // porta a porta e pelo melhor caminho (nem sempre a 64): 39 na tabela pura, 45 com o atraso medido.
+  const ufmg = lugares.findIndex((l) => l.nome === 'UFMG · Campus Pampulha')
+  if (ufmg >= 0)
+    confere('Venda Nova → UFMG, ônibus, ida (min)', t('onibus', 'ida', bairro('Venda Nova'), ufmg), 40, 80)
   const vil = lugares.findIndex((l) => /Vilarinho/i.test(l.nome) && /metr/i.test(l.nome))
   if (vil >= 0)
     confere(

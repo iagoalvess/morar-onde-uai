@@ -175,7 +175,7 @@ describe('matrizes de tempo', () => {
     expect([...coluna(v.buffer, 2, 3, 2)]).toEqual([Infinity, 300])
     expect(() => coluna(v.buffer, 3, 3, 0)).toThrow('tamanho inesperado')
   })
-  it('ônibus e metrô juntos usam o arquivo combinado, mais o metrô sem folga e a caminhada', () => {
+  it('ônibus e metrô juntos usam o arquivo combinado, mais o metrô sozinho e a caminhada', () => {
     expect(modosDosMeios([0, 1, 4])).toEqual(['onibus_metro', 'carro', 'metro', 'pe'])
     expect(modosDosMeios([0, 2])).toEqual(['onibus', 'pe'])
     expect(modosDosMeios([1])).toEqual(['metro', 'pe'])
@@ -186,7 +186,7 @@ describe('matrizes de tempo', () => {
   })
   it('sem volta no modo da ida, usa a melhor volta de outro e diz qual', () => {
     const metro = { modo: 'metro' as const, ida: matriz1(20), volta: matriz1(65535) }
-    const om = { modo: 'onibus_metro' as const, ida: matriz1(30), volta: matriz1(30) }
+    const om = { modo: 'onibus_metro' as const, ida: matriz1(30), volta: matriz1(45) }
     expect(melhoresTrajetos([om, metro], 1, 1, [0])[0]![0]).toEqual({
       ida: 20,
       volta: 45,
@@ -202,8 +202,8 @@ describe('matrizes de tempo', () => {
     expect(melhoresTrajetos([{ ...metro, ida: matriz1(476) }], 1, 1, [0])[0]![0]!.ida).toBe(Infinity)
   })
   it('caminhada auxiliar só até o limite; a volta é a do modo da ida', () => {
-    // 1 bairro, 1 lugar. Ônibus: 10 min (vira 15 com a folga), volta 12. A pé: 14 de ida, 20 de volta.
-    const onibus = { modo: 'onibus' as const, ida: matriz1(10), volta: matriz1(12) }
+    // 1 bairro, 1 lugar. Ônibus: 15 min (já com o atraso do pico), volta 18. A pé: 14 de ida, 20 de volta.
+    const onibus = { modo: 'onibus' as const, ida: matriz1(15), volta: matriz1(18) }
     const t = (pe: number) =>
       melhoresTrajetos([onibus, { modo: 'pe', ida: matriz1(pe), volta: matriz1(20) }], 1, 1, [0], 65535, {
         pe: { max: 15 },
@@ -211,8 +211,8 @@ describe('matrizes de tempo', () => {
     expect(t(14)).toEqual({ ida: 14, volta: 20, modo: 'pe' })
     expect(t(16)).toEqual({ ida: 15, volta: 18, modo: 'onibus' })
   })
-  it('São Francisco → UFMG: 26 min a pé ganha dos 35 de ônibus no pico (23 na tabela)', () => {
-    const onibus = { modo: 'onibus' as const, ida: matriz1(23), volta: matriz1(23) }
+  it('São Francisco → UFMG: 26 min a pé ganha dos 35 de ônibus no pico', () => {
+    const onibus = { modo: 'onibus' as const, ida: matriz1(35), volta: matriz1(35) }
     const pe = { modo: 'pe' as const, ida: matriz1(26), volta: matriz1(28) }
     expect(melhoresTrajetos([onibus, pe], 1, 1, [0], 65535, limitesAuxiliares([0]))[0]![0]).toEqual({
       ida: 26,

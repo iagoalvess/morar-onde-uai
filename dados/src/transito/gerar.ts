@@ -9,6 +9,7 @@ import { Analise } from './analise.ts'
 import { lerArquivo, listarGravacoes } from './ler.ts'
 import { jsonPrettier } from './json.ts'
 import { configDoAmbiente, sincronizar } from './r2.ts'
+import { validarCelulas } from './validar-carro.ts'
 
 const raiz = resolve(import.meta.dirname, '..', '..', '..')
 const copiaR2 = join(raiz, 'dados', 'brutos', 'transito')
@@ -26,16 +27,22 @@ if (r2) {
   console.log(`  ${noBucket} gravações no bucket, ${baixados} baixadas agora`)
 }
 
-const analise = new Analise({
+const parametros = {
   apenasDiasUteis: !argumentos.includes('--todos-os-dias'),
   ...(opcao('minimo') ? { minimoAmostras: Number(opcao('minimo')) } : {}),
-})
+}
+const analise = new Analise(parametros)
+// validação: a mesma análise com metade dos ônibus (NV par e ímpar)
+const metades = [new Analise(parametros), new Analise(parametros)] as const
 let arquivos = 0
 const inicio = Date.now()
 for (const pasta of pastas) {
   analise.novaFonte()
+  for (const m of metades) m.novaFonte()
   for (const arquivo of await listarGravacoes(pasta)) {
-    analise.adicionar(await lerArquivo(arquivo))
+    const leituras = await lerArquivo(arquivo)
+    analise.adicionar(leituras)
+    metades.forEach((m, i) => m.adicionar(leituras.filter((l) => l.veiculo % 2 === i)))
     if (++arquivos % 500 === 0) console.log(`  ${arquivos} arquivos, ${analise.contagem.trechos} trechos`)
   }
 }
@@ -68,4 +75,11 @@ console.log(`dias: ${fatores.dias.join(', ') || '—'}`)
 console.log(`manhã: ${resumo('manha')}`)
 console.log(`tarde: ${resumo('tarde')}`)
 console.log(`acima do teto (${fatores.fatorMaximo}): ${fatores.acimaDoTeto}`)
+const v = validarCelulas(metades[0].resultado(), metades[1].resultado())
+for (const k of ['manha', 'tarde'] as const)
+  console.log(
+    `validação (${k}): ${v[k].celulas} células nas duas metades; correlação do ajuste ${v[k].correlacao}; ` +
+      `mesma direção (mais lenta/rápida que a típica) em ${(v[k].mesmaDirecao * 100).toFixed(0)}%; ` +
+      `diferença mediana ${v[k].diferencaMediana}`,
+  )
 console.log(`→ ${relative(raiz, saida)}`)

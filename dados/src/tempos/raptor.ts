@@ -87,7 +87,7 @@ export class Raptor {
   /**
    * Para cada saída (em segundos desde 0h), chama `aoChegar(partida, chegada)` com a chegada mais cedo a cada
    * parada depois de ao menos uma viagem. Ir a pé de uma parada a outra sem embarcar não conta: a caminhada pura
-   * vem da tabela "a pé" (ruas e relevo), e o site aplica a folga de pico só em trajetos com veículo.
+   * vem da tabela "a pé" (ruas e relevo).
    * `acesso` = pares [parada, segundos de caminhada].
    */
   rodar(
@@ -141,10 +141,12 @@ export class Raptor {
             const p = R.rotaParadas[ini + i]!
             if (viagem >= 0) {
               const a = R.chegada[base + viagem * np + i]!
-              if (a < embarcou[p]!) {
-                embarcou[p] = a
-                if (a < melhor[p]!) melhor[p] = a
+              // Compara com a melhor chegada desta rodada, não com a de qualquer rodada: com o limite de
+              // baldeações, chegar mais tarde com uma viagem a menos pode ser o único jeito de seguir.
+              if (a < tau[atual + p]!) {
                 tau[atual + p] = a
+                if (a < embarcou[p]!) embarcou[p] = a
+                if (a < melhor[p]!) melhor[p] = a
                 this.marcar(p)
               }
             }
@@ -172,10 +174,10 @@ export class Raptor {
           for (let j = R.transfIni[p]!; j < R.transfIni[p + 1]!; j++) {
             const q = R.transfDest[j]!
             const a = tp + R.transfTempo[j]!
-            if (a < embarcou[q]!) {
-              embarcou[q] = a
-              if (a < melhor[q]!) melhor[q] = a
+            if (a < tau[atual + q]!) {
               tau[atual + q] = a
+              if (a < embarcou[q]!) embarcou[q] = a
+              if (a < melhor[q]!) melhor[q] = a
               this.marcar(q)
             }
           }

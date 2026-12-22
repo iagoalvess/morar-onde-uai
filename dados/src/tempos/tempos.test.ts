@@ -168,6 +168,8 @@ describe('grafo de vias', () => {
 describe('carro com lentidão medida (fatores.json)', () => {
   // Rua residencial de mão dupla (padrão: 25 km/h × 0,6 = 15 km/h no pico), em dois trechos de 100 m:
   // 0→1 na célula "0_0" (manhã ×2, tarde null) e 2→3 numa célula que não está no arquivo.
+  // A célula típica (mediana) tem fator 1: a 0_0 é 2× mais lenta que ela; com 90 trechos, o ajuste é
+  // 1 + 90/(90+60) × (1/2 − 1) = 0,7.
   const fatores = carregarFatores(new URL('./fixture-fatores.json', import.meta.url))!
   const nos = {
     ids: [1, 2, 3, 4],
@@ -189,8 +191,8 @@ describe('carro com lentidão medida (fatores.json)', () => {
   const ida = (a: number, b: number) => dj.rodar(g.modos.carro.contra, b)[a]!
   const volta = (a: number, b: number) => dj.rodar(g.modos.carro.frente, a)[b]!
   const padrao = 100 / (15 / 3.6)
-  it('célula lenta de manhã: ida mais lenta que a volta', () => {
-    expect(ida(0, 1)).toBeCloseTo(100 / (25 / 3.6 / 2), 3) // 12,5 km/h
+  it('célula mais lenta que a típica de manhã: ida mais lenta que a volta', () => {
+    expect(ida(0, 1)).toBeCloseTo(100 / ((15 * 0.7) / 3.6), 3) // 10,5 km/h
     expect(volta(0, 1)).toBeCloseTo(padrao, 3) // tarde null → padrão
     expect(ida(0, 1)).toBeGreaterThan(volta(0, 1))
   })
@@ -199,7 +201,7 @@ describe('carro com lentidão medida (fatores.json)', () => {
     expect(volta(2, 3)).toBeCloseTo(padrao, 3)
   })
   it('a fonte diz de onde veio a lentidão', () => {
-    expect(fonteCarro(fatores)).toContain('medida pelos ônibus da BHTrans, semana de 01/02/2027')
+    expect(fonteCarro(fatores)).toContain('posição dos ônibus da BHTrans, semana de 01/02/2027')
     expect(fonteCarro({ ...fatores, celulas: {} })).not.toContain('BHTrans')
     expect(fonteCarro(null)).toBe(fonteCarro({ ...fatores, celulas: {} }))
   })

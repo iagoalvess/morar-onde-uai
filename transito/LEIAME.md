@@ -77,6 +77,57 @@ Como mede:
 5. Por célula e faixa, a **velocidade andando** é o percentil 75 das velocidades, ponderado pelo tempo. Usar o p75, e não a média, deixa de fora a maior parte do tempo parado nos pontos. Esse tempo cresce no pico, porque sobe mais gente, e inflaria o fator com algo que o carro não sofre.
 6. **Fator** = velocidade andando no horário livre ÷ velocidade andando no pico. Fica entre 1 e 4: acima de 4 é ruído, e o arquivo conta em `acimaDoTeto` quantas células bateram no teto. Uma célula só entra se tiver pelo menos 30 trechos no horário livre e 30 em um dos picos. Um pico com menos de 30 trechos fica `null`.
 
+### Carro: ajuste relativo (`fatorDa` em `dados/src/tempos/vias.ts`)
+
+O fator de uma célula compara o pico com o meio do dia, que já tem semáforo e trânsito, e uma semana medida pode ser
+mais leve que a normal (a de 21–22/12/2026, festas, deu fator mediano 1,00 de manhã e 1,06 à tarde). Por isso o carro
+**não** usa `velocidade livre ÷ fator`: usa a velocidade de pico da tabela por tipo de rua × **ajuste** = fator típico
+da cidade (mediana das células) ÷ fator da célula, encolhido pela quantidade de trechos (peso n ÷ (n + 60)) e limitado a
+0,6–1,4. O nível geral fica o da tabela; a medida diz onde o pico é pior ou melhor que o típico.
+
+**Validação** (`validar-carro.ts`, roda no fim de `gerar.ts`): a mesma análise com os ônibus de NV par e com os de NV
+ímpar, independentes. Em 21–22/12/2026: correlação do ajuste entre as metades **0,65** de manhã (1.115 células) e
+**0,78** à tarde (1.068); diferença mediana 0,005 e 0,022. De manhã o fator típico é 1 e nenhuma célula fica abaixo
+dele, então ali o ajuste só deixa o carro mais lento.
+
+## Ônibus: atraso por linha (`dados/src/transito/onibus.ts`)
+
+```
+node dados/src/transito/gerar-onibus.ts   # depois de gerar.ts (que copia do R2); escreve dados/transito/onibus.json
+npm run tempos                           # recalcula as rotas com o atraso
+```
+
+1. **Real:** pares de leituras seguidas do mesmo ônibus na mesma viagem (mesmo `NL` e `SV` 1 ou 2), 20–150 s, `DT`
+   sem voltar nem saltar mais de 3 km, com o meio do par num pico (7h–8h30 ou 17h–18h30) de dia útil. **Conta o tempo
+   parado** (ponto e trânsito, que a tabela também conta), mas não o terminal: `DT` < 300 m (saída) ou parado acima
+   de 95% do comprimento (chegada). `DT` ÷ 0,976 vai para a escala do `shape_dist_traveled`.
+2. **Tabela:** viagens do GTFS do dia útil de referência (o mesmo do cálculo de rotas) com o meio no pico; distância e
+   duração somadas por sublinha (`route_short_name-trip_short_name`, ex.: `5201-03`). O `NL` do feed vira sublinha
+   pela `bhtrans_bdlinha.csv` da PBH (98,8% dos ônibus em viagem ligam; o GTFS traz espaços no fim de alguns nomes).
+3. **Fator** = tempo real ÷ tempo que a tabela levaria para a mesma distância. Cidade = mesma conta com tudo somado.
+   Linha = (h × bruto + 0,5 × cidade) ÷ (h + 0,5), h em horas medidas; limitado a 0,7–2,5.
+4. **No cálculo de rotas:** fator × **correção de férias** = `NIVEL_PICO` (1,5, a linha 64 relatada pelo autor:
+   39 min na tabela, ~60 na prática) ÷ fator da cidade de manhã. A semana medida diz quanto cada linha e o pico da tarde
+   fogem do normal; o nível vem da referência de semana normal. Trocar quando houver gravação fora de férias.
+
+**Validação** (`validar` em `onibus.ts`): fatores tirados dos ônibus de NV par preveem o tempo das linhas medidas
+pelos de NV ímpar, e vice-versa (1.389 previsões linha × pico). Erro médio ponderado pelo tempo, em 21–22/12/2026:
+
+| previsão do tempo real             | erro médio | viés   |
+| ---------------------------------- | ---------- | ------ |
+| **fator por linha**                | **8,7%**   | +0,7%  |
+| fator único da cidade              | 12,4%      | 0,0%   |
+| tabela da BHTrans pura             | 19,6%      | −14,6% |
+| tabela + 50% (o site até dez/2026) | 29,4%      | +28,0% |
+
+Essa validação mede a semana gravada. O nível de semana normal (a correção de férias) não tem como ser validado com
+ela; é a parte a trocar primeiro.
+
+### Formato de `dados/transito/onibus.json`
+
+`{ geradoEm, dias, referenciaGtfs, parametros, cidade: { manha, tarde }, validacao, linhas: { "5201-03": { manha?: { fator, horas }, tarde?: { fator, horas } } } }`.
+Os fatores são os medidos, sem a correção de férias (ela entra no cálculo de rotas).
+
 ### Limitações conhecidas
 
 - **Faixas exclusivas.** Na Antônio Carlos, na Cristiano Machado (MOVE), na Amazonas, na Afonso Pena e em outras, o ônibus anda em faixa própria. Ali ele sofre menos que o carro, então o fator tende a **subestimar** a lentidão do carro nesses corredores. Não dá para separar isso sem saber quais trechos têm faixa exclusiva.

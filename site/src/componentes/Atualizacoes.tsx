@@ -27,6 +27,10 @@ export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, 
   const mensal: Estado = emDia(bairros.geradoEm, agora) ? 'ok' : 'atrasado'
   // mês dos horários da BHTrans, da frase gerada com os tempos ("...da BHTrans de dez/2026.")
   const horarios = indice.modos.onibus.fonte.match(/de (\p{L}+\/\d{4})/u)?.[1]
+  // semana da gravação usada no carro e no ônibus ("…semana de 21/12/2026…"), se houver
+  const medida = indice.modos.carro.fonte.match(
+    /(?:semana de|de) (\d\d\/\d\d\/\d{4}(?: a \d\d\/\d\d\/\d{4})?)/,
+  )?.[1]
   return [
     [
       'Preços de venda',
@@ -61,12 +65,12 @@ export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, 
     ],
     [
       'Ônibus e metrô',
-      `Horários da BHTrans${horarios ? ' de ' + horarios : ''} e do metrô, no pico de um dia útil, com caminhada, espera e até duas baldeações. Somamos 50% ao tempo do ônibus pelo trânsito.`,
+      `Horários da BHTrans${horarios ? ' de ' + horarios : ''} e do metrô, no pico de um dia útil, com caminhada, espera e até duas baldeações. O atraso de cada linha vem da posição dos ônibus.`,
       mensal,
     ],
     [
       'A pé, de bicicleta e de carro',
-      'Ruas do OpenStreetMap e relevo da Prefeitura: subida deixa o caminho mais lento. O trânsito do carro é estimado pelo tipo de rua, sem contar a hora de estacionar.',
+      'Ruas do OpenStreetMap e relevo da Prefeitura: subida deixa o caminho mais lento. O trânsito do carro vem do tipo de rua e da medida dos ônibus.',
       mensal,
     ],
     ['Estações', `Estações de ônibus, do MOVE e do metrô, da Prefeitura, ${p.cadastros}.`, mensal],
@@ -76,12 +80,17 @@ export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, 
       'fixa',
     ],
     ['Moradores', 'Censo 2022 do IBGE: quantas pessoas moram em cada bairro.', 'fixa'],
-    // ponytail: texto fixo; trocar por 'ok' e o mês medido quando dados/transito/fatores.json entrar no carro.
-    [
-      'Trânsito medido',
-      'Lentidão medida pela posição dos próprios ônibus, para corrigir o tempo de carro no pico. A gravação começou em dez/2026.',
-      'coleta',
-    ],
+    medida
+      ? [
+          'Trânsito medido',
+          `Posição dos ônibus gravada na semana de ${medida}: dá o atraso de cada linha e os trechos em que o carro anda mais devagar no pico.`,
+          'fixa',
+        ]
+      : [
+          'Trânsito medido',
+          'Lentidão medida pela posição dos próprios ônibus, para corrigir os tempos no pico. A gravação começou em dez/2026.',
+          'coleta',
+        ],
   ]
 }
 

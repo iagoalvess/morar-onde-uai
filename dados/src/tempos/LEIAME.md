@@ -95,19 +95,27 @@ metade; o site leria `Uint8Array` em vez de `Uint16Array`.)
   - O site da operadora (metrobh.com.br) não respondia (DNS) quando isto foi feito.
 - **Caminhada:** 4,5 km/h em linha reta × 1,3. Acesso e saída até **1 km** em linha reta (~17 min); baldeação a pé
   entre paradas até **400 m**. Só conta trajeto com **ao menos um embarque**: ir a pé (direto ou de parada em parada)
-  fica na tabela `pe`, que usa ruas e relevo; o site junta as duas e não aplica a folga de pico na caminhada.
+  fica na tabela `pe`, que usa ruas e relevo; o site junta as duas.
 - **Roteamento:** rRAPTOR (RAPTOR por faixa de horário), até **2 baldeações**, com os horários do GTFS. Saídas a cada
   10 min: **7h00–8h30** na ida (bairro → lugar) e **17h00–18h30** na volta (lugar → bairro). O tempo inclui caminhada e
   espera; vale a **mediana das 10 saídas**. Modos: `onibus` (só ônibus), `metro` (só metrô + caminhada),
-  `onibus_metro` (os dois).
+  `onibus_metro` (os dois). Cada rodada compara só com chegadas da mesma rodada (com o limite de baldeações,
+  podar pela melhor chegada de qualquer rodada perdia caminhos; corrigido em dez/2026).
+- **Atraso do ônibus no pico** (`carregarAtraso` em `transporte.ts`): os horários de cada viagem se esticam a partir da
+  partida pelo fator da sublinha no pico (`dados/transito/onibus.json`, ver `transito/LEIAME.md`), vezes a correção
+  de férias (`NIVEL_PICO` ÷ fator da cidade de manhã). Só o tempo dentro do ônibus; caminhada e espera não.
+  O metrô não muda. Sem `onibus.json`, todas as linhas levam `NIVEL_PICO` (1,5).
 
-## Validação (última geração)
+## Validação (última geração, 22/12/2026)
+
+Os tempos de ônibus já incluem o atraso do pico (antes de dez/2026 eram da tabela pura, e o site somava 50% depois).
 
 | caso                                                    | resultado  | faixa aceita  |
 | ------------------------------------------------------- | ---------- | ------------- |
-| Floresta → Praça Sete, ônibus, ida                      | 13 min     | 10–20         |
-| Barreiro → Praça Sete, ônibus, ida                      | 51 min     | 30–55         |
-| Praça Sete → Barreiro, ônibus, volta                    | 52 min     | 30–60         |
+| Floresta → Praça Sete, ônibus, ida                      | 17 min     | 10–20         |
+| Barreiro → Praça Sete, ônibus, ida                      | 69 min     | 45–80         |
+| Praça Sete → Barreiro, ônibus, volta                    | 74 min     | 45–85         |
+| Venda Nova → UFMG, ônibus, ida                          | 45 min     | 40–80         |
 | Santa Efigênia → Estação Vilarinho, metrô, ida          | 41 min     | 25–50         |
 | Savassi → Praça do Papa a pé, subindo (referência ~44)  | 43 min     | 32–55         |
 | Praça do Papa → Savassi a pé, descendo (referência ~36) | 34 min     | 24 – subida−3 |

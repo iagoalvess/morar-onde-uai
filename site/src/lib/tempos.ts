@@ -20,16 +20,10 @@ export function coluna(
   return out
 }
 
-/**
- * Folga de pico provisória: os horários oficiais da BHTrans são o tempo planejado, e no pico o ônibus leva mais
- * (ex.: linha 64, Venda Nova → UFMG: 39 min na tabela, ~60 min na prática). Vale para ida e volta.
- * ponytail: fator único para a cidade; trocar pelo tempo medido por linha com o gravador (transito/), a partir de jan/2027.
- * O metrô dentro de onibus_metro também leva a folga; por isso, com os dois marcados, o metrô sozinho entra junto
- * (busca.ts, modosDosMeios), e com o ônibus entra a caminhada curta.
- */
-export const FOLGA_PICO: Partial<Record<Modo, number>> = { onibus: 1.5, onibus_metro: 1.5 }
+// O atraso do ônibus no pico já vem nas matrizes: cada linha, medida pela posição dos ônibus, só no tempo dentro
+// do veículo (dados/src/tempos/transporte.ts, carregarAtraso). Antes era uma folga de 50% sobre o tempo todo, aqui.
 
-/** Acima disso (em minutos, antes da folga) é rota de madrugada ou com espera absurda: vira "sem rota". */
+/** Acima disso (em minutos) é rota de madrugada ou com espera absurda: vira "sem rota". */
 const MAIS_DE_3H = 180
 
 /** `modoVolta`: só quando a volta não pôde ser pelo mesmo modo da ida. `aqui`: o lugar é o próprio bairro. */
@@ -66,10 +60,9 @@ export function melhoresTrajetos(
   semRota = 65535,
   auxiliares: Partial<Record<Modo, Auxiliar>> = {},
 ): Trajeto[][] {
+  const ler = (buf: ArrayBuffer, d: number) =>
+    coluna(buf, origens, destinos, d, semRota).map((t) => (t > MAIS_DE_3H ? Infinity : t))
   const cols = matrizes.map((m) => {
-    const f = FOLGA_PICO[m.modo] ?? 1
-    const ler = (buf: ArrayBuffer, d: number) =>
-      coluna(buf, origens, destinos, d, semRota).map((t) => (t > MAIS_DE_3H ? Infinity : Math.round(t * f)))
     return {
       modo: m.modo,
       ida: lugares.map((d) => ler(m.ida, d)),

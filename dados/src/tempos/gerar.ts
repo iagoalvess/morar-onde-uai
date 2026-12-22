@@ -67,9 +67,9 @@ export function fonteCarro(f: Fatores | null): string {
         ? `, semana de ${br(dias[0]!)}`
         : `, dias úteis de ${br(dias[0]!)} a ${br(dias.at(-1)!)}`
   return (
-    'Mapa de ruas do OpenStreetMap, respeitando a mão de direção. Lentidão no horário de pico medida pelos ônibus da BHTrans' +
+    'Mapa de ruas do OpenStreetMap, respeitando a mão de direção. A lentidão no horário de pico é uma estimativa por tipo de rua, ajustada pela posição dos ônibus da BHTrans' +
     quando +
-    '; onde não houve medida, uma estimativa por tipo de rua. Não inclui o tempo para estacionar.'
+    ': mais lenta onde eles andaram mais devagar que o normal da cidade. Não inclui o tempo para estacionar.'
   )
 }
 
@@ -194,9 +194,9 @@ async function main() {
   const mes = ref ? ` de ${MESES[Number(ref[2]) - 1]}/${ref[1]}` : ''
   const tp = `Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta).`
   const fontes: Record<Modo, string> = {
-    onibus: `Horários oficiais dos ônibus da BHTrans${mes}. ${tp}`,
+    onibus: `Horários oficiais dos ônibus da BHTrans${mes}, com o atraso de cada linha no pico medido pela posição dos próprios ônibus. ${tp}`,
     metro: `Metrô linhas 1 e 2 (Nova Suíça–Amazonas), com os tempos e intervalos divulgados pela operadora. ${tp}`,
-    onibus_metro: `Horários oficiais dos ônibus da BHTrans${mes} e do metrô, linhas 1 e 2. ${tp}`,
+    onibus_metro: `Horários oficiais dos ônibus da BHTrans${mes}, com o atraso de cada linha no pico medido pela posição dos próprios ônibus, e do metrô, linhas 1 e 2. ${tp}`,
     pe: 'Mapa de ruas e caminhos do OpenStreetMap e relevo da Prefeitura: as subidas deixam o caminho mais lento.',
     bicicleta:
       'Mapa de ruas do OpenStreetMap e relevo da Prefeitura, no ritmo de um ciclista comum: mais devagar nas subidas.',

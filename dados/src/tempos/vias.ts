@@ -40,7 +40,7 @@ export function velBici(s: number): number {
  * Carro: velocidade livre (km/h) por tipo de via e fator de lentidão no pico (dia útil, 7h–8h30 e 17h–18h30).
  * Os fatores são uma estimativa (documentada no LEIAME): já embutem semáforos e cruzamentos, e põem as avenidas
  * arteriais em torno de 17–23 km/h no pico. Onde há lentidão medida (`dados/transito/fatores.json`),
- * `velCarroPico` usa velocidade livre ÷ fator da célula; sem medida, vale esta tabela.
+ * `velCarroPico` multiplica esta tabela pelo ajuste relativo da célula (`fatorDa`); sem medida, vale a tabela.
  */
 export const CARRO: Record<string, { livre: number; pico: number }> = {
   motorway: { livre: 80, pico: 0.4 },
@@ -64,17 +64,51 @@ export const velCarro = (highway: string): number => {
   return c ? (c.livre * c.pico) / 3.6 : 0
 }
 
-/** Lentidão medida no pico (`manha` ou `tarde`) na célula de 250 m do ponto (e, n); null se não houver. */
+/**
+ * Ajuste do carro no pico pela lentidão medida pelos ônibus: quanto a célula de 250 m do ponto (e, n) é mais lenta
+ * ou mais rápida que a célula típica da cidade, no mesmo pico. Multiplica a velocidade da tabela CARRO; null se
+ * não houver medida.
+ *
+ * Relativo, e não `livre ÷ fator`: o fator compara o pico com o meio do dia (que já tem semáforo e trânsito) e
+ * mede o nível de uma semana só (a de festas de 2026 quase não teve lentidão). O nível geral fica o da tabela,
+ * validado; a medida diz onde o pico é pior ou melhor que o típico.
+ * Encolhido pela quantidade de trechos (célula com poucos fica perto de 1) e limitado a 0,6–1,4.
+ */
 export function fatorDa(f: Fatores | null, e: number, n: number, pico: 'manha' | 'tarde'): number | null {
   if (!f) return null
   const lado = f.grade.lado
-  return f.celulas[`${Math.floor(e / lado) * lado}_${Math.floor(n / lado) * lado}`]?.[pico] ?? null
+  const c = f.celulas[`${Math.floor(e / lado) * lado}_${Math.floor(n / lado) * lado}`]
+  const fator = c?.[pico]
+  if (!c || !fator) return null
+  const tipico = tipicoDe(f)[pico]
+  if (!tipico) return null
+  const amostras = c.n[pico === 'manha' ? 1 : 2]
+  const peso = amostras / (amostras + AJUSTE.confianca)
+  return Math.min(AJUSTE.limites[1], Math.max(AJUSTE.limites[0], 1 + peso * (tipico / fator - 1)))
 }
 
-/** Velocidade de carro no pico (m/s): livre ÷ fator medido; sem fator, `padrao` (livre × pico da tabela). */
-export function velCarroPico(highway: string, padrao: number, fator: number | null): number {
-  const c = CARRO[highway]
-  return c && fator ? c.livre / 3.6 / fator : padrao
+export const AJUSTE = { confianca: 60, limites: [0.6, 1.4] as [number, number] }
+
+const tipicos = new WeakMap<Fatores, Record<'manha' | 'tarde', number | null>>()
+/** Fator mediano das células medidas, por pico. */
+export function tipicoDe(f: Fatores) {
+  let t = tipicos.get(f)
+  if (!t) {
+    const med = (k: 'manha' | 'tarde') => {
+      const xs = Object.values(f.celulas)
+        .map((c) => c[k])
+        .filter((x): x is number => !!x)
+        .toSorted((a, b) => a - b)
+      return xs.length ? xs[Math.floor(xs.length / 2)]! : null
+    }
+    tipicos.set(f, (t = { manha: med('manha'), tarde: med('tarde') }))
+  }
+  return t
+}
+
+/** Velocidade de carro no pico (m/s): `padrao` (livre × pico da tabela) × ajuste medido, se houver. */
+export function velCarroPico(highway: string, padrao: number, ajuste: number | null): number {
+  return CARRO[highway] && ajuste ? padrao * ajuste : padrao
 }
 
 // ---------- permissões ----------

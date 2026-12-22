@@ -56,8 +56,8 @@ export function modosDosMeios(meios: number[]): Modo[] {
   if (m.has(2)) out.push('pe')
   if (m.has(3)) out.push('bicicleta')
   if (m.has(4)) out.push('carro')
-  // Auxiliares, para a folga do ônibus não piorar trechos que não são de ônibus:
-  // o metrô sozinho (sem folga) e a caminhada curta, que dispensa o ônibus (limite em limitesAuxiliares).
+  // Auxiliares: o metrô sozinho (às vezes melhor que a combinação) e a caminhada curta, que dispensa o ônibus
+  // (limite em limitesAuxiliares).
   if (m.has(0) && m.has(1)) out.push('metro')
   if ((m.has(0) || m.has(1)) && !m.has(2)) out.push('pe')
   return out
@@ -67,7 +67,7 @@ export function modosDosMeios(meios: number[]): Modo[] {
 export type Auxiliar = { max: number }
 /**
  * As tabelas de ônibus e metrô só têm trajetos com ao menos um embarque. Quem marcou ônibus ou metrô e o lugar
- * está perto vai a pé: a caminhada entra até este limite, sem a folga de pico (é o que a pessoa faria).
+ * está perto vai a pé: a caminhada entra até este limite (é o que a pessoa faria).
  */
 // 30, não 20: São Francisco → UFMG dá 26 a pé e 35 de ônibus no pico; com 20 o site mandava pegar o ônibus.
 export const CAMINHADA_NO_LUGAR_DO_TRANSPORTE = 30

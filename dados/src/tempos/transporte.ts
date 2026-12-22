@@ -1,6 +1,7 @@
 // Monta a rede do transporte público para o RAPTOR: ônibus do GTFS da BHTrans (dia útil) + linhas 1 e 2 do metrô.
 
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { type Fatores as AtrasoOnibus, type Pico, fatorDe, picoDe } from '../transito/onibus.ts'
 import { URLS, baixar } from './baixar.ts'
 import { type Registro, dividirCsv, lerCsv, segundos } from './csv.ts'
 import { type Rede, INF } from './raptor.ts'
@@ -25,6 +26,35 @@ const FAIXAS: [number, number][] = [
   [h(6), h(12)],
   [h(16), h(22)],
 ]
+
+// ---------- atraso do ônibus no pico ----------
+
+/**
+ * Quanto o ônibus leva a mais que a tabela da BHTrans, dentro do veículo, no pico da manhã de uma semana normal.
+ * Vem da linha 64 (Venda Nova → UFMG): 39 min na tabela, ~60 na prática (relato do autor). É o nível; o atraso
+ * medido pelos ônibus (dados/transito/onibus.json) diz quanto cada linha e o pico da tarde fogem dele.
+ * ponytail: nível de uma linha só; trocar pelo medido quando houver gravação de uma semana fora de férias
+ * (a de 21–22/12/2026, festas, mediu 1,12 na cidade, com ruas vazias).
+ */
+export const NIVEL_PICO = 1.5
+
+export interface Atraso {
+  /** fator por sublinha ("5201-03") e pico, já no nível de semana normal */
+  fator: (sub: string, pico: Pico) => number
+  descricao: string
+}
+
+/** Atraso por linha medido (onibus.json) ou, sem ele, o nível único para todas. */
+export function carregarAtraso(arquivo = new URL('../../transito/onibus.json', import.meta.url)): Atraso {
+  if (!existsSync(arquivo)) return { fator: () => NIVEL_PICO, descricao: `atraso único de ${NIVEL_PICO}` }
+  const f = JSON.parse(readFileSync(arquivo, 'utf8')) as AtrasoOnibus & { dias: string[] }
+  // correção de férias: a semana medida pode ser mais leve que a normal; o nível fica o de NIVEL_PICO
+  const correcao = NIVEL_PICO / f.cidade.manha
+  return {
+    fator: (sub, pico) => fatorDe(f, sub, pico) * correcao,
+    descricao: `atraso por linha medido em ${f.dias.join(', ')} (${Object.keys(f.linhas).length} sublinhas), × ${correcao.toFixed(2)} de correção de férias`,
+  }
+}
 
 // ---------- metrô ----------
 
@@ -175,7 +205,7 @@ export function servicosDoDia(calendar: Registro[], datas: Registro[], dia: stri
 }
 
 /** Próxima quarta-feira sem exceção no calendar_dates (feriados), no formato AAAAMMDD. */
-function quartaDeReferencia(datas: Registro[]): string {
+export function quartaDeReferencia(datas: Registro[]): string {
   const comExcecao = new Set(datas.map((d) => d.date))
   const d = new Date()
   for (;;) {
@@ -220,7 +250,10 @@ export interface PontosRede {
   lugares: { e: number; n: number }[]
 }
 
-export async function montarRede({ pontos, lugares }: PontosRede): Promise<{ rede: Rede; resumo: string }> {
+export async function montarRede(
+  { pontos, lugares }: PontosRede,
+  atraso: Atraso = carregarAtraso(),
+): Promise<{ rede: Rede; resumo: string }> {
   const zip = await baixar(URLS.gtfs, 'GTFSBHTRANS.zip')
   const ler = async (f: string) => lerCsv(await textoNoZip(zip, f))
   const datas = await ler('calendar_dates.txt')
@@ -238,8 +271,17 @@ export async function montarRede({ pontos, lugares }: PontosRede): Promise<{ red
     pe.push(e)
     pn.push(n)
   }
-  const viagensDia = new Set(
-    (await ler('trips.txt')).filter((t) => servicos.has(t.service_id ?? '')).map((t) => t.trip_id ?? ''),
+  const rotaCurta = new Map(
+    (await ler('routes.txt')).map((r) => [r.route_id ?? '', (r.route_short_name ?? '').trim()]),
+  )
+  // viagem do dia → sublinha ("5201-03"), para o atraso medido da linha
+  const viagensDia = new Map(
+    (await ler('trips.txt'))
+      .filter((t) => servicos.has(t.service_id ?? ''))
+      .map((t) => [
+        t.trip_id ?? '',
+        `${rotaCurta.get(t.route_id ?? '')}-${(t.trip_short_name ?? '').trim()}`,
+      ]),
   )
 
   // stop_times em fluxo (vem agrupado por viagem, em ordem de stop_sequence)
@@ -250,7 +292,14 @@ export async function montarRede({ pontos, lugares }: PontosRede): Promise<{ red
   const fechar = () => {
     const ini = v.partida[0] ?? 0
     const fim = v.chegada.at(-1) ?? 0
-    if (v.paradas.length >= 2 && FAIXAS.some(([a, b]) => fim >= a && ini <= b)) viagens.push(v)
+    if (v.paradas.length < 2 || !FAIXAS.some(([a, b]) => fim >= a && ini <= b)) return
+    // atraso só dentro do ônibus: os horários depois da partida se esticam pelo fator da linha no pico
+    const pico = picoDe(Math.floor((ini + fim) / 2 / 60)) ?? (ini < h(12) ? 'manha' : 'tarde')
+    const f = atraso.fator(viagensDia.get(atual) ?? '', pico)
+    const esticar = (t: number) => Math.round(ini + (t - ini) * f)
+    v.chegada = v.chegada.map(esticar)
+    v.partida = v.partida.map(esticar)
+    viagens.push(v)
   }
   for await (const linha of linhasNoZip(zip, 'stop_times.txt')) {
     if (!col) {
@@ -390,6 +439,6 @@ export async function montarRede({ pontos, lugares }: PontosRede): Promise<{ red
     maxViagens: MAX_VIAGENS,
   }
   if (chegada.some((x) => x >= INF)) throw new Error('horário fora da faixa')
-  const resumo = `GTFS ${versao}, dia útil de referência ${dia}: ${nOnibus} viagens de ônibus nas faixas, ${viagens.length - nOnibus} de metrô, ${rotas.length} rotas, ${nParadas} paradas`
+  const resumo = `GTFS ${versao}, dia útil de referência ${dia}: ${nOnibus} viagens de ônibus nas faixas, ${viagens.length - nOnibus} de metrô, ${rotas.length} rotas, ${nParadas} paradas; ${atraso.descricao}`
   return { rede, resumo }
 }
