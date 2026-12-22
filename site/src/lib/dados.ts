@@ -1,6 +1,6 @@
 // Carrega site/public/dados/. No `npm run dev`, sem os dados gerados, usa as fixtures de src/fixtures.ts.
 import type { BairrosJson, IndiceTempos, Lugar, Modo } from './tipos.ts'
-import type { MatrizModo } from './tempos.ts'
+import { arquivoDe, type MatrizModo } from './tempos.ts'
 
 const BASE = import.meta.env.BASE_URL + 'dados/'
 
@@ -49,11 +49,15 @@ function bin(arquivo: string): Promise<ArrayBuffer> {
 export async function carregarMatrizes(dados: Dados, modos: Modo[]): Promise<MatrizModo[]> {
   if (import.meta.env.DEV && dados.exemplo) {
     const f = await import('../fixtures.ts')
-    return modos.map((modo) => ({ modo, ida: f.matrizFixture(modo), volta: f.matrizFixture(modo, true) }))
+    return modos.map((modo) => ({
+      modo,
+      ida: f.matrizFixture(arquivoDe(modo)),
+      volta: f.matrizFixture(arquivoDe(modo), true),
+    }))
   }
   return Promise.all(
     modos.map(async (modo) => {
-      const m = dados.indice.modos[modo]
+      const m = dados.indice.modos[arquivoDe(modo)]
       const [ida, volta] = await Promise.all([bin(m.ida), bin(m.volta)])
       return { modo, ida, volta }
     }),

@@ -88,12 +88,14 @@ export type Lugar = {
   bairro: number | null
 }
 
-export type Modo = 'onibus' | 'metro' | 'onibus_metro' | 'pe' | 'bicicleta' | 'carro'
+export type Modo = 'onibus' | 'metro' | 'onibus_metro' | 'pe' | 'bicicleta' | 'carro' | 'moto'
+/** Modos com tabela própria em dados/tempos; a moto usa a do carro (tempos.ts, DERIVADOS). */
+export type ModoArquivo = Exclude<Modo, 'moto'>
 
 export type IndiceTempos = {
   geradoEm: string
   origens: number
   destinos: number
-  modos: Record<Modo, { ida: string; volta: string; fonte: string }>
+  modos: Record<ModoArquivo, { ida: string; volta: string; fonte: string }>
   semRota: number
 }

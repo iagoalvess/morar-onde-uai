@@ -41,6 +41,7 @@ const COMO: Record<Modo, string> = {
   pe: 'a pé',
   bicicleta: 'de bicicleta',
   carro: 'de carro',
+  moto: 'de moto',
 }
 
 /** "das 7h às 12h" no lugar de "de 07:00 às 12:00". */

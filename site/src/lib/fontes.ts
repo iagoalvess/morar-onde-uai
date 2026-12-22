@@ -9,6 +9,8 @@ export function fontes(periodos: BairrosJson['periodos'], indice: IndiceTempos) 
     Modo,
     string
   >
+  modos.moto =
+    'Os mesmos caminhos do carro, com 30% menos tempo no pico: a moto passa entre os carros no trânsito. Não inclui o tempo para estacionar.'
   return {
     preco: `Vendas registradas na Prefeitura, ${periodos.vendas}. O preço do anúncio pode ser diferente.`,
     diaADia: `Comércio com alvará na Prefeitura e feiras livres, ${cad}. O comércio informal fica de fora.`,

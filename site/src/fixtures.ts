@@ -1,6 +1,14 @@
 // Dados pequenos e plausíveis, no formato do CONTRATO.md, para os testes e para o `npm run dev`
 // funcionar enquanto site/public/dados/ não existe. Números aproximados, não são os reais.
-import type { Bairro, BairrosJson, Categoria, IndiceTempos, Lugar, Modo, Regional } from './lib/tipos.ts'
+import type {
+  Bairro,
+  BairrosJson,
+  Categoria,
+  IndiceTempos,
+  Lugar,
+  ModoArquivo,
+  Regional,
+} from './lib/tipos.ts'
 
 const CATS: Categoria[] = [
   'mercado',
@@ -196,7 +204,7 @@ export const lugaresFixture: Lugar[] = [
   })),
 ]
 
-const VELOCIDADE: Record<Modo, [number, number]> = {
+const VELOCIDADE: Record<ModoArquivo, [number, number]> = {
   // km/h e minutos fixos (caminhada até o ponto e espera)
   onibus: [16, 12],
   metro: [30, 18],
@@ -211,7 +219,7 @@ export const indiceFixture: IndiceTempos = {
   origens: bairrosFixture.bairros.length,
   destinos: lugaresFixture.length,
   modos: Object.fromEntries(
-    (Object.keys(VELOCIDADE) as Modo[]).map((m) => [
+    (Object.keys(VELOCIDADE) as ModoArquivo[]).map((m) => [
       m,
       {
         ida: `${m}-ida.bin`,
@@ -227,7 +235,7 @@ export const indiceFixture: IndiceTempos = {
 }
 
 /** Matriz Uint16 little-endian de um modo, como os arquivos .bin. 1 unidade do mapa ≈ 20 m. */
-export function matrizFixture(modo: Modo, volta = false): ArrayBuffer {
+export function matrizFixture(modo: ModoArquivo, volta = false): ArrayBuffer {
   const { origens, destinos } = indiceFixture
   const v = new DataView(new ArrayBuffer(origens * destinos * 2))
   const [kmh, fixo] = VELOCIDADE[modo]

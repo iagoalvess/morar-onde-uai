@@ -18,7 +18,7 @@ import {
   segurancaComparavel,
   sugerir,
 } from './regras.ts'
-import { coluna, melhoresTrajetos, noProprioBairro } from './tempos.ts'
+import { arquivoDe, coluna, melhoresTrajetos, noProprioBairro } from './tempos.ts'
 import type { Bairro } from './tipos.ts'
 
 const { cidade, bairros } = bairrosFixture
@@ -30,8 +30,8 @@ const trajetos = (busca: Busca) =>
   melhoresTrajetos(
     modosDosMeios(busca.meios).map((modo) => ({
       modo,
-      ida: matrizFixture(modo),
-      volta: matrizFixture(modo, true),
+      ida: matrizFixture(arquivoDe(modo)),
+      volta: matrizFixture(arquivoDe(modo), true),
     })),
     indiceFixture.origens,
     indiceFixture.destinos,
@@ -234,6 +234,19 @@ describe('matrizes de tempo', () => {
     )
     expect(r[0]).toEqual([t, t])
     expect(r[1]).toEqual([{ ida: 0, volta: 0, modo: 'carro', aqui: true }, t])
+  })
+})
+
+describe('moto', () => {
+  it('usa a tabela do carro com 30% menos tempo', () => {
+    const carro = { modo: 'carro' as const, ida: matriz1(40), volta: matriz1(30) }
+    expect(melhoresTrajetos([{ ...carro, modo: 'moto' }], 1, 1, [0])[0]![0]).toEqual({
+      ida: 28,
+      volta: 21,
+      modo: 'moto',
+    })
+    expect(arquivoDe('moto')).toBe('carro')
+    expect(modosDosMeios([4, 5])).toEqual(['carro', 'moto'])
   })
 })
 

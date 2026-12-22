@@ -1,7 +1,7 @@
 // As respostas da pessoa e como elas viajam no endereço (#busca=...), para o link copiado abrir igual.
 import type { Modo } from './tipos.ts'
 
-export const MEIOS = ['Ônibus', 'Metrô', 'A pé', 'Bicicleta', 'Carro'] as const
+export const MEIOS = ['Ônibus', 'Metrô', 'A pé', 'Bicicleta', 'Carro', 'Moto'] as const
 export const TEMPOS = [15, 20, 30, 45, 60, 90, 120]
 export const PRECOS = [
   // índice 0 = sem limite; na linha deslizante ele fica na ponta direita
@@ -56,6 +56,7 @@ export function modosDosMeios(meios: number[]): Modo[] {
   if (m.has(2)) out.push('pe')
   if (m.has(3)) out.push('bicicleta')
   if (m.has(4)) out.push('carro')
+  if (m.has(5)) out.push('moto')
   // Auxiliares: o metrô sozinho (às vezes melhor que a combinação) e a caminhada curta, que dispensa o ônibus
   // (limite em limitesAuxiliares).
   if (m.has(0) && m.has(1)) out.push('metro')

@@ -1,6 +1,6 @@
 // Leitura das matrizes de tempo (Uint16 little-endian, linha = bairro de origem, coluna = lugar).
 import type { Auxiliar } from './busca.ts'
-import type { Lugar, Modo } from './tipos.ts'
+import type { Lugar, Modo, ModoArquivo } from './tipos.ts'
 
 /** Tempos de todos os bairros até um lugar: coluna `destino` da matriz. 65535 (sem rota) vira Infinity. */
 export function coluna(
@@ -47,6 +47,15 @@ export function noProprioBairro(t: Trajeto[][], lugares: Pick<Lugar, 'tipo' | 'b
 export type MatrizModo = { modo: Modo; ida: ArrayBuffer; volta: ArrayBuffer }
 
 /**
+ * Modos tirados da tabela de outro: a moto faz os caminhos do carro com 30% menos tempo no pico (passa entre os
+ * carros no trânsito). ponytail: fator único, sem medida de moto; ajustar se aparecer uma fonte.
+ */
+export const DERIVADOS: Partial<Record<Modo, { de: ModoArquivo; fator: number }>> = {
+  moto: { de: 'carro', fator: 0.7 },
+}
+export const arquivoDe = (m: Modo): ModoArquivo => DERIVADOS[m]?.de ?? (m as ModoArquivo)
+
+/**
  * Para cada bairro e cada lugar escolhido, o melhor entre os modos marcados.
  * A ida decide o modo; a volta é a do mesmo modo (a pessoa volta como foi), ou a de outro se esse não tiver.
  * `auxiliares`: até quantos minutos de ida um modo auxiliar vale (busca.ts, limitesAuxiliares).
@@ -60,13 +69,14 @@ export function melhoresTrajetos(
   semRota = 65535,
   auxiliares: Partial<Record<Modo, Auxiliar>> = {},
 ): Trajeto[][] {
-  const ler = (buf: ArrayBuffer, d: number) =>
-    coluna(buf, origens, destinos, d, semRota).map((t) => (t > MAIS_DE_3H ? Infinity : t))
+  const ler = (buf: ArrayBuffer, d: number, f: number) =>
+    coluna(buf, origens, destinos, d, semRota).map((t) => (t > MAIS_DE_3H ? Infinity : Math.round(t * f)))
   const cols = matrizes.map((m) => {
+    const f = DERIVADOS[m.modo]?.fator ?? 1
     return {
       modo: m.modo,
-      ida: lugares.map((d) => ler(m.ida, d)),
-      volta: lugares.map((d) => ler(m.volta, d)),
+      ida: lugares.map((d) => ler(m.ida, d, f)),
+      volta: lugares.map((d) => ler(m.volta, d, f)),
     }
   })
   return Array.from({ length: origens }, (_, o) =>
