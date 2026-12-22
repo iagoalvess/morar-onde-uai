@@ -201,8 +201,10 @@ describe('carro com lentidão medida (fatores.json)', () => {
     expect(volta(2, 3)).toBeCloseTo(padrao, 3)
   })
   it('a fonte diz de onde veio a lentidão', () => {
-    expect(fonteCarro(fatores)).toContain('posição dos ônibus da BHTrans, semana de 01/02/2027')
-    expect(fonteCarro({ ...fatores, celulas: {} })).not.toContain('BHTrans')
+    expect(fonteCarro(fatores)).toContain(
+      'posição dos ônibus, publicada pela Prefeitura de BH, semana de 01/02/2027',
+    )
+    expect(fonteCarro({ ...fatores, celulas: {} })).not.toContain('posição dos ônibus')
     expect(fonteCarro(null)).toBe(fonteCarro({ ...fatores, celulas: {} }))
   })
 })

@@ -25,7 +25,7 @@ export const emDia = (iso: string, agora = Date.now()) => agora - Date.parse(iso
 export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, string, Estado][] {
   const p = bairros.periodos
   const mensal: Estado = emDia(bairros.geradoEm, agora) ? 'ok' : 'atrasado'
-  // mês dos horários da BHTrans, da frase gerada com os tempos ("...da BHTrans de dez/2026.")
+  // mês dos horários, da frase gerada com os tempos ("...da Prefeitura de BH de dez/2026.")
   const horarios = indice.modos.onibus.fonte.match(/de (\p{L}+\/\d{4})/u)?.[1]
   // semana da gravação usada no carro e no ônibus ("…semana de 21/12/2026…"), se houver
   const medida = indice.modos.carro.fonte.match(
@@ -65,7 +65,7 @@ export function itens({ bairros, indice }: Dados, agora = Date.now()): [string, 
     ],
     [
       'Ônibus e metrô',
-      `Horários da BHTrans${horarios ? ' de ' + horarios : ''} e do metrô, no pico de um dia útil, com caminhada, espera e até duas baldeações. O atraso de cada linha vem da posição dos ônibus.`,
+      `Horários da Prefeitura de BH${horarios ? ' de ' + horarios : ''} e do metrô, no pico de um dia útil, com caminhada, espera, até duas baldeações e o atraso medido de cada linha.`,
       mensal,
     ],
     [

@@ -7,7 +7,7 @@ const CARTOES: [string, string, string][] = [
   [
     'Até a Praça Sete',
     'No pico da manhã, o ônibus leva cerca de 20 minutos da Floresta até a Praça Sete. Do Buritis, mais de uma hora.',
-    'BHTrans · dez/2026',
+    'Prefeitura de BH · dez/2026',
   ],
   [
     'O preço muda com o bairro',

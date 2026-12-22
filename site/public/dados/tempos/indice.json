@@ -6,17 +6,17 @@
     "onibus": {
       "ida": "onibus-ida.bin",
       "volta": "onibus-volta.bin",
-      "fonte": "Horários oficiais dos ônibus da BHTrans de dez/2026, com o atraso de cada linha no pico medido pela posição dos próprios ônibus. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
+      "fonte": "Horários oficiais dos ônibus da Prefeitura de BH de dez/2026, com o atraso de cada linha no pico medido pela posição dos próprios ônibus. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "metro": {
       "ida": "metro-ida.bin",
       "volta": "metro-volta.bin",
-      "fonte": "Metrô linhas 1 e 2 (Nova Suíça–Amazonas), com os tempos e intervalos divulgados pela operadora. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
+      "fonte": "Metrô, linha 1 (Novo Eldorado–Vilarinho) e linha 2 (Nova Suíça–Amazonas), com os tempos e intervalos divulgados pela operadora. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "onibus_metro": {
       "ida": "onibus_metro-ida.bin",
       "volta": "onibus_metro-volta.bin",
-      "fonte": "Horários oficiais dos ônibus da BHTrans de dez/2026, com o atraso de cada linha no pico medido pela posição dos próprios ônibus, e do metrô, linhas 1 e 2. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
+      "fonte": "Horários oficiais dos ônibus da Prefeitura de BH de dez/2026, com o atraso de cada linha no pico medido pela posição dos próprios ônibus, e do metrô, linhas 1 e 2. Conta a caminhada até o ponto, a espera e até duas baldeações, no horário de pico de um dia útil (7h às 8h30 na ida, 17h às 18h30 na volta)."
     },
     "pe": {
       "ida": "pe-ida.bin",
@@ -31,7 +31,7 @@
     "carro": {
       "ida": "carro-ida.bin",
       "volta": "carro-volta.bin",
-      "fonte": "Mapa de ruas do OpenStreetMap, respeitando a mão de direção. A lentidão no horário de pico é uma estimativa por tipo de rua, ajustada pela posição dos ônibus da BHTrans, semana de 21/12/2026: mais lenta onde eles andaram mais devagar que o normal da cidade. Não inclui o tempo para estacionar."
+      "fonte": "Mapa de ruas do OpenStreetMap, respeitando a mão de direção. A lentidão no horário de pico é uma estimativa por tipo de rua, ajustada pela posição dos ônibus, publicada pela Prefeitura de BH, semana de 21/12/2026: mais lenta onde eles andaram mais devagar que o normal da cidade. Não inclui o tempo para estacionar."
     }
   },
   "semRota": 65535

@@ -25,7 +25,7 @@ const TEXTOS = {
   ],
   termos: [
     'Termos de uso',
-    'O site é gratuito e independente. Não é da Prefeitura, da BHTrans, da polícia nem de nenhum portal de imóveis.',
+    'O site é gratuito e independente. Não é da Prefeitura, da polícia nem de nenhum portal de imóveis.',
     'Tempos, preços e aluguéis são estimativas feitas com dados públicos. Podem estar desatualizados ou não valer para um imóvel específico: confira antes de decidir.',
     'Os anúncios ficam nos portais, que têm suas próprias regras. Não intermediamos aluguel nem venda.',
   ],
