@@ -9,10 +9,10 @@ export const JANELA = { ultimoDia: 7, horaInicio: 6, horaFim: 20 } as const
 
 /**
  * Dias gravados fora da primeira semana, com cron próprio no wrangler.toml.
- * 21–23/12/2026: medida antecipada, antes de janeiro. Semana de festas: o trânsito é o mínimo do ano.
+ * 21–22/12/2026: medida antecipada, antes de janeiro (o 23 saiu: 1,5 dia já deu 672 mil trechos). Semana de festas: o trânsito é o mínimo do ano.
  * ponytail: lista fixa; tirar a data e o cron depois que passar.
  */
-export const DIAS_EXTRAS = new Set(['2026-12-21', '2026-12-22', '2026-12-23'])
+export const DIAS_EXTRAS = new Set(['2026-12-21', '2026-12-22'])
 
 export interface DataLocal {
   ano: number
