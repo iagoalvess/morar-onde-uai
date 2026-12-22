@@ -839,7 +839,8 @@ body.res #guide > .story {
   display: none;
 }
 
-/* Resultado. O topo fica sobre a foto: texto branco nos dois temas. */
+/* Resultado. O topo fica sobre a foto: texto branco nos dois temas.
+   A máscara junta a foto e o escurecido antes de arredondar: um a um, a foto clara vaza num fio na borda. */
 .res-hero {
   --foco: #fff;
   color: #fff;
@@ -847,8 +848,7 @@ body.res #guide > .story {
   max-width: var(--largura);
   margin: 8px auto 40px;
   border-radius: 48px;
-  overflow: hidden;
-  background: #111 var(--foto) center / cover;
+  mask: linear-gradient(#000 0 0);
   min-height: 360px;
   display: flex;
   align-items: flex-end;
@@ -857,7 +857,9 @@ body.res #guide > .story {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #0006 0%, #000c 72%, #000e);
+  background:
+    linear-gradient(180deg, #0006 0%, #000c 72%, #000e),
+    #111 var(--foto) center / cover;
 }
 .res-in {
   position: relative;
