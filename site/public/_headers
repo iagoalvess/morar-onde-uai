@@ -1,10 +1,10 @@
 # Cabeçalhos do Cloudflare Pages. O site só carrega arquivos do próprio domínio;
 # links externos (portais, fontes, fotos) são navegação e não passam pela CSP.
 # style-src aceita 'unsafe-inline' por causa de atributos style no HTML (SVG, React).
-# Se ligar o Web Analytics do Cloudflare, acrescente https://static.cloudflareinsights.com
-# em script-src e https://cloudflareinsights.com em connect-src.
+# As exceções cloudflareinsights.com são do Web Analytics do Cloudflare (contagem de visitas),
+# que se liga no painel do projeto no Pages.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
