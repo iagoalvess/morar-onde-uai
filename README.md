@@ -4,7 +4,7 @@ Descubra em quais bairros de Belo Horizonte procurar imóvel a partir da sua rot
 
 Não tem servidor, cadastro nem histórico: é uma página estática que faz toda a conta no navegador, com arquivos gerados a partir de dados abertos da Prefeitura, da BHTrans, da Sejusp-MG, do IBGE e do OpenStreetMap. As respostas não são salvas nem enviadas a lugar nenhum; só vão para o endereço da página se a pessoa copiar o link.
 
-Publicado em https://morar-onde-uai.pages.dev.
+Publicado em https://morar.lab31.com.br.
 
 ## Estrutura do repositório
 

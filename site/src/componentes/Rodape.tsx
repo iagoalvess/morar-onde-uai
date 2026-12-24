@@ -19,7 +19,7 @@ export function Rodape() {
           </button>
           <a href="/dados">Dados</a>
         </nav>
-        <a className="rodape-feito" href="https://vida-em-bh.pages.dev/">
+        <a className="rodape-feito" href="https://bh.lab31.com.br/">
           <svg
             viewBox="0 0 24 24"
             fill="none"
