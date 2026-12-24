@@ -18,6 +18,7 @@ export function Rodape() {
             Termos de uso
           </button>
           <a href="/dados">Dados</a>
+          <a href="mailto:contato@lab31.com.br?subject=Morar%20em%20BH">Contato</a>
         </nav>
         <a className="rodape-feito" href="https://bh.lab31.com.br/">
           <svg
