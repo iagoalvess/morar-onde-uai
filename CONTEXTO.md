@@ -27,7 +27,7 @@ O site é estático e faz toda a conta no navegador. Não tem servidor, conta ne
   - cartões de foto só informativos, sem nada interativo abaixo da busca;
   - menu em painel no canto superior direito, com links grandes;
   - fotos em HD, de domínio público ou licença livre (ver [CREDITOS.md](CREDITOS.md)).
-- **Ícone:** o Edifício Niemeyer, prédio de moradia da Praça da Liberdade, em lajes onduladas (`marca/icone.svg`; o `favicon.svg` tem menos lajes para ler em tamanho pequeno). A garça com a igrejinha é só do Segurança em BH.
+- **Ícone:** a Casa Kubitschek, na Pampulha, com o telhado em "V" (`marca/icone.svg`; o `favicon.svg` tem menos janelas para ler em tamanho pequeno). Escolhida em 24/12/2026 no lugar do Edifício Niemeyer. A garça com a igrejinha é só do Segurança em BH.
 - **Dados:** só dados reais e conferidos, com data. Ficou de fora o que é velho ou pouco útil: ladeiras, iluminação, nota do IDEB, risco geológico de 1996. Nada que estigmatize bairros (renda do IBGE, rótulo de vila ou favela).
 - **"Perto":** é medido no bairro inteiro, numa grade de 75 m, e não a partir do centro. Por isso os textos dizem "em quase todo o bairro" e evitam números precisos falsos.
 - **Comércio:** é classificado pela atividade principal do alvará (o primeiro CNAE). Contar as atividades secundárias inflava os números.
