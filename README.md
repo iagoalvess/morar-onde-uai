@@ -1,4 +1,4 @@
-# Morar onde, uai?
+# Morar em BH
 
 Descubra em quais bairros de Belo Horizonte procurar imóvel a partir da sua rotina. A pessoa diz aonde vai todo dia, como vai e o que mais pesa (tempo de viagem, preço, comércio perto, silêncio, segurança), e o site mostra os bairros que atendem, com o porquê de cada um e links para buscar imóveis nos portais.
 
@@ -72,11 +72,11 @@ Para deixar tudo pronto, uma vez só:
    npx wrangler pages project create morar-onde-uai --production-branch=main
    ```
 
-   O Wrangler mais novo às vezes oferece converter o projeto em Worker ou cria um Worker no lugar. Recuse e fique com o Pages: o comando certo é sempre `pages project create`, e a publicação é sempre `wrangler pages deploy`. Se o painel do Cloudflare (**Workers & Pages**) mostrar um **Worker** chamado `morar-onde-uai` em vez de um projeto **Pages**, apague o Worker (**Settings → Delete**) e rode o comando de novo. Para conferir: `npx wrangler pages project list` deve listar `morar-onde-uai` com o domínio `morar-onde-uai.pages.dev`.
+   O Wrangler mais novo às vezes oferece converter o projeto em Worker ou cria um Worker no lugar. Recuse e fique com o Pages: o comando certo é sempre `pages project create`, e a publicação é sempre `wrangler pages deploy`. Se o painel do Cloudflare (**Workers & Pages**) mostrar um **Worker** chamado `morar-onde-uai` em vez de um projeto **Pages**, apague o Worker (**Settings → Delete**) e rode o comando de novo. Para conferir: `npx wrangler pages project list` deve listar `morar-em-bh` com o domínio `morar-onde-uai.pages.dev`.
 
 2. **Primeira publicação, do seu computador:** `npm run baixar`, `npm run gerar`, `npm run tempos` e `npm run deploy`. Ainda não há versão publicada de onde baixar os `.bin`, então eles precisam ser gerados aqui. Abra https://morar-onde-uai.pages.dev e confira.
 
-3. **Criar o repositório público no GitHub** (`morar-onde-uai`) e enviar a `main`.
+3. **Criar o repositório público no GitHub** (`morar-em-bh`) e enviar a `main`.
 
 4. **Criar o token do Cloudflare:** ícone de perfil → **My Profile** → **API Tokens** → **Create Token** → **Create Custom Token**, com a permissão **Account → Cloudflare Pages → Edit** só na sua conta. Copie o token.
 

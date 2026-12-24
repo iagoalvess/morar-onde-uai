@@ -9,7 +9,7 @@ Duas partes:
 
 ## Gravador
 
-- **Fonte:** `https://temporeal.pbh.gov.br/?param=C` (PBH/SUMOB, CC-BY). É um CSV separado por `;` com o cabeçalho `EV; HR; LT; LG; NV; VL; NL; DG; SV; DT`. O firewall bloqueia pedidos sem user-agent de navegador, então o Worker manda um. Os detalhes do feed estão em `cade-o-busao/docs/fase-0.md`.
+- **Fonte:** `https://temporeal.pbh.gov.br/?param=C` (PBH/SUMOB, CC-BY). É um CSV separado por `;` com o cabeçalho `EV; HR; LT; LG; NV; VL; NL; DG; SV; DT`. O firewall bloqueia pedidos sem user-agent de navegador, então o Worker manda um. Os detalhes do feed estão em `busao-em-bh/docs/fase-0.md`.
 - **Quando grava:** o cron `* 9-22 1-7 * *` (UTC) roda a cada minuto dos dias 1 a 7, das 6h às 19h59 de Brasília. O código descarta sábado, domingo e feriado (nacionais, Carnaval, Quarta de Cinzas, Sexta Santa, Corpus Christi e os de BH: 15/8 e 8/12) sem buscar nada. Os dias 1 a 7 têm cada dia da semana uma vez, então cada mês grava 3 a 5 dias úteis.
 - **O que grava:** o CSV como veio, na chave `AAAA/MM/DD/hh/mm.csv` (hora de Brasília). Com `COMPRIMIR = "sim"`, comprime em gzip pelo `CompressionStream` nativo e grava em `….csv.gz`, mas gasta CPU demais (ver abaixo). Se o feed não responde um CSV (403 do firewall, página de erro), tenta de novo depois de 5 s e de 15 s; se ainda falhar, não grava nada e a execução aparece como falha no painel. Em 20/12/2026, o firewall recusou 3 de 15 minutos vindos da Cloudflare, ao acaso.
 - **Teste local**, sem a Cloudflare:

@@ -15,7 +15,7 @@ import { Resultado } from './resultado/Resultado.tsx'
 const TITULO = document.title
 const naAtualizacoes = () => location.pathname.replace(/\/+$/, '') === '/dados'
 const NA_PAGINA = naAtualizacoes()
-if (NA_PAGINA) document.title = 'De onde vêm os dados · Morar onde, uai?'
+if (NA_PAGINA) document.title = 'De onde vêm os dados · Morar em BH'
 
 export function App() {
   const [atualizacoes, setAtualizacoes] = useState(NA_PAGINA)

@@ -110,9 +110,9 @@ export function Cabecalho() {
   }, [])
   return (
     <header>
-      <a className="brand" href="/" aria-label="Morar onde, uai? · página inicial">
+      <a className="brand" href="/" aria-label="Morar em BH · página inicial">
         <Marca />
-        Morar onde, uai?
+        Morar em BH
       </a>
       <button type="button" className="blue" onClick={() => abrirMenu()}>
         Menu

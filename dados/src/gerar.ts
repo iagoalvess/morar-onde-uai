@@ -94,7 +94,7 @@ const bairros = csv('bairros.csv').map((r) => {
 })
 const casar = casarBairros(bairros.map((b) => b.nome))
 
-// projeção do BH em Foco: caixa de 1000 de largura com o norte para cima, sobre regionais e bairros
+// projeção do Segurança em BH: caixa de 1000 de largura com o norte para cima, sobre regionais e bairros
 const todos = [...regs.flatMap((r) => r.aneis), ...bairros.flatMap((b) => b.ext)].flat()
 const [minX, , maxX, maxY] = caixa(todos)
 const ESC = 1000 / (maxX - minX)

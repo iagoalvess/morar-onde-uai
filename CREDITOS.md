@@ -1,6 +1,6 @@
 # Créditos
 
-O Morar onde, uai? é feito só com dados abertos e fotos de uso livre. Cada arquivo, com as colunas usadas e o período, está em [`dados/DADOS.md`](dados/DADOS.md).
+O Morar em BH é feito só com dados abertos e fotos de uso livre. Cada arquivo, com as colunas usadas e o período, está em [`dados/DADOS.md`](dados/DADOS.md).
 
 ## Dados
 

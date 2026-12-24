@@ -1,4 +1,4 @@
-// Leitura de CSV do GTFS. Copiado de cade-o-busao/dados/src/gtfs.ts (mesmo autor), só o que é usado aqui.
+// Leitura de CSV do GTFS. Copiado de busao-em-bh/dados/src/gtfs.ts (mesmo autor), só o que é usado aqui.
 
 export type Registro = Record<string, string>
 

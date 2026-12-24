@@ -4,7 +4,7 @@ import { chaveDoMinuto } from './calendario.ts'
 
 export const ENDERECO_FEED = 'https://temporeal.pbh.gov.br/?param=C'
 
-/** Sem user-agent de navegador o firewall do feed responde 403 (cade-o-busao, docs/fase-0.md). */
+/** Sem user-agent de navegador o firewall do feed responde 403 (busao-em-bh, docs/fase-0.md). */
 const CABECALHOS = {
   'User-Agent':
     'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36',

@@ -25,7 +25,7 @@ export const PARAMETROS = {
   terminalInicio: 300,
   /** parado com DT acima desta fração do comprimento da sublinha: já no terminal de chegada */
   terminalFim: 0.95,
-  /** DT ≈ 0,976 × shape_dist_traveled (cade-o-busao/docs/fase-0.md): converte para a escala da tabela */
+  /** DT ≈ 0,976 × shape_dist_traveled (busao-em-bh/docs/fase-0.md): converte para a escala da tabela */
   escalaDt: 0.976,
   /** horas de medição que valem tanto quanto o fator da cidade (encolhimento) */
   horasDeConfianca: 0.5,

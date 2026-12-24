@@ -4,7 +4,7 @@ Leia isto antes de mexer. É o resumo do que foi decidido e de onde o projeto es
 
 ## O que é
 
-**Morar onde, uai?** é um site que sugere bairros de Belo Horizonte para morar a partir da rotina da pessoa:
+**Morar em BH** é um site que sugere bairros de Belo Horizonte para morar a partir da rotina da pessoa:
 
 - aonde ela vai todo dia (até 3 lugares);
 - como vai (ônibus, metrô, a pé, bicicleta ou carro);
@@ -27,7 +27,7 @@ O site é estático e faz toda a conta no navegador. Não tem servidor, conta ne
   - cartões de foto só informativos, sem nada interativo abaixo da busca;
   - menu em painel no canto superior direito, com links grandes;
   - fotos em HD, de domínio público ou licença livre (ver [CREDITOS.md](CREDITOS.md)).
-- **Ícone:** o Edifício Niemeyer, prédio de moradia da Praça da Liberdade, em lajes onduladas (`marca/icone.svg`; o `favicon.svg` tem menos lajes para ler em tamanho pequeno). A garça com a igrejinha é só do BH em Foco.
+- **Ícone:** o Edifício Niemeyer, prédio de moradia da Praça da Liberdade, em lajes onduladas (`marca/icone.svg`; o `favicon.svg` tem menos lajes para ler em tamanho pequeno). A garça com a igrejinha é só do Segurança em BH.
 - **Dados:** só dados reais e conferidos, com data. Ficou de fora o que é velho ou pouco útil: ladeiras, iluminação, nota do IDEB, risco geológico de 1996. Nada que estigmatize bairros (renda do IBGE, rótulo de vila ou favela).
 - **"Perto":** é medido no bairro inteiro, numa grade de 75 m, e não a partir do centro. Por isso os textos dizem "em quase todo o bairro" e evitam números precisos falsos.
 - **Comércio:** é classificado pela atividade principal do alvará (o primeiro CNAE). Contar as atividades secundárias inflava os números.
@@ -106,12 +106,12 @@ Em ordem de valor para quem usa:
    - mostrar a tendência do bairro, subindo ou caindo.
 3. **Páginas por bairro** (`/bairro/savassi`): a ficha completa com endereço próprio, boa para busca no Google e para compartilhar.
 4. **Mais horários:** ônibus à noite e no fim de semana, para quem trabalha em turno ou estuda à noite.
-5. **Extensão do Chrome (v2):** nos anúncios do QuintoAndar, ZAP, OLX e Netimóveis, mostrar a ficha do bairro do imóvel e o tempo até os lugares da pessoa. Reaproveita os mesmos dados e a experiência do "Uai, cadê o busão?".
+5. **Extensão do Chrome (v2):** nos anúncios do QuintoAndar, ZAP, OLX e Netimóveis, mostrar a ficha do bairro do imóvel e o tempo até os lugares da pessoa. Reaproveita os mesmos dados e a experiência do "Busão em BH".
 6. **Busca por endereço:** recusada por enquanto. Bairros e pontos conhecidos bastam; voltar a pensar se houver pedido.
 7. **Alertas:** avisar quando o preço de um bairro mudar muito. Exige guardar um contato, o que vai contra a regra de não guardar nada; só com consentimento explícito.
 8. **Outras cidades da região metropolitana:** levantamento completo em [PESQUISA_RMBH.md](PESQUISA_RMBH.md) (20/12/2026).
    - **Cidades:** as 9 de onde mais gente vai para BH: Contagem, Ribeirão das Neves, Sabará, Ibirité, Santa Luzia, Betim, Nova Lima, Vespasiano e Lagoa Santa.
-   - **Ônibus metropolitano:** resolvido pela página pública da Mobilibus. O Uai, cadê o busão? já usa.
+   - **Ônibus metropolitano:** resolvido pela página pública da Mobilibus. O Busão em BH já usa.
    - **Demais dados:** quase tudo tem fonte nacional (IBGE/CNEFE, CNES, Sejusp, SGB, OSM).
    - **Bloqueio:** o preço por bairro (aluguel em nenhuma; venda parcial em 4).
    - **Antes de programar:** pedir as cidades à A Corrida dos Bairros e o ITBI às prefeituras pela Lei de Acesso à Informação.

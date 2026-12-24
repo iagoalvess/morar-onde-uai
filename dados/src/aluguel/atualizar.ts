@@ -46,7 +46,7 @@ export function lerTabelaAluguel(html: string): Record<string, Faixa> {
 
 async function baixar(url: string) {
   const r = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (morar-onde-uai; atualização mensal)' },
+    headers: { 'User-Agent': 'Mozilla/5.0 (morar-em-bh; atualização mensal)' },
   })
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`)
   return r.text()

@@ -217,9 +217,9 @@ Os nomes usam bairros, então a contagem por cidade pelo nome subestima. São 77
 6. As chamadas não usam acesso nem token.
 7. O `pt` do tempo real vem com a hora de Brasília escrita como UTC: parece 3 h velho, mas não é. O `dir` é o rumo do ônibus em graus (conferido contra o movimento real: diferença de 0° a 46°).
 8. A `dist` dos pontos vem quebrada em alguns padrões; na 5375, por exemplo, 11 pontos seguidos vêm com 0. Recalcular projetando cada ponto no traçado resolve: a diferença mediana é de 105 m.
-9. Muitas linhas têm, além da ida e da volta, uma viagem de ida e volta completa, e é essa que boa parte dos ônibus informa no tempo real. Na ida e volta pela mesma avenida, a volta passa por cima da ida. A implementação e a validação disso estão no Uai, cadê o busão? (`docs/rmbh.md` daquele repositório).
+9. Muitas linhas têm, além da ida e da volta, uma viagem de ida e volta completa, e é essa que boa parte dos ônibus informa no tempo real. Na ida e volta pela mesma avenida, a volta passa por cima da ida. A implementação e a validação disso estão no Busão em BH (`docs/rmbh.md` daquele repositório).
 
-**Para o Uai, cadê o busão?** Feito em 20/12/2026; está no `docs/rmbh.md` daquele repositório:
+**Para o Busão em BH:** feito em 20/12/2026; está no `docs/rmbh.md` daquele repositório:
 
 - linhas metropolitanas na extensão, com o tempo real da Mobilibus;
 - o DT do ônibus sai da projeção da posição no traçado, usando também o rumo;

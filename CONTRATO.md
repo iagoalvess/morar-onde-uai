@@ -4,7 +4,7 @@ O que `dados/` gera e o que `site/` lê. Tudo vai para `site/public/dados/`. Que
 
 ## Sistemas de coordenadas
 
-- **Mapa:** o mesmo do BH em Foco: caixa de 1000 × 1444 (`svg` e `centro` dos bairros, `x`/`y` dos lugares). Origem no canto superior esquerdo, norte para cima.
+- **Mapa:** o mesmo do Segurança em BH: caixa de 1000 × 1444 (`svg` e `centro` dos bairros, `x`/`y` dos lugares). Origem no canto superior esquerdo, norte para cima.
 - **UTM:** SIRGAS 2000 / UTM 23S (EPSG:31983), em metros. É o sistema das bases da PBH. Usado só dentro de `dados/`, e publicado em `lugares.json` para quem precisar calcular distância.
 
 ## `bairros.json`

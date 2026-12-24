@@ -51,7 +51,7 @@ O portal `ckan.pbh.gov.br` às vezes devolve 503; o `baixar` usa os mesmos camin
 
 ### Mapa (`svg`, `centro`, `regional`, `areaKm2`)
 
-- Mesma projeção do BH em Foco: a caixa das regionais e dos bairros vira uma largura de 1000, com o norte para cima (1000 × 1444). Os polígonos são simplificados com Douglas-Peucker (tolerância de 15 m) e os números têm uma casa decimal. Os caminhos saem idênticos aos do BH em Foco.
+- Mesma projeção do Segurança em BH: a caixa das regionais e dos bairros vira uma largura de 1000, com o norte para cima (1000 × 1444). Os polígonos são simplificados com Douglas-Peucker (tolerância de 15 m) e os números têm uma casa decimal. Os caminhos saem idênticos aos do Segurança em BH.
 - `centro`: o centroide do maior polígono do bairro; se ele cair fora (bairro em forma de "C"), o ponto da grade (abaixo) mais perto dele.
 - `regional`: a regional que contém o centroide. O Hipercentro (HC) conta como Centro-Sul.
 - `areaKm2`: a da PBH.
@@ -102,7 +102,7 @@ Parte desse erro é ruído das próprias referências (mediana de 8 a 30 anúnci
 
 ### `seguranca` (Sejusp, REDS)
 
-Mesmo cálculo do BH em Foco, refeito a partir das bases da Sejusp: registros de Belo Horizonte de roubo consumado e furto consumado; a janela de 12 meses termina no último mês da base de roubos (`roubos12m`, `furtos12m`), e `roubosAno`/`furtosAno` são os 12 meses anteriores. O bairro escrito no registro casa com o da PBH pela mesma regra do ITBI. `porPeriodo` soma roubos e furtos dos 12 meses por faixa de 6 horas (madrugada 0–5h, manhã 6–11h, tarde 12–17h, noite 18–23h). `porKm2` = (roubos + furtos) ÷ área. `cidade.roubosEFurtos12mPorKm2` = total dos bairros ÷ área total. Os números conferem com o BH em Foco no mesmo período.
+Mesmo cálculo do Segurança em BH, refeito a partir das bases da Sejusp: registros de Belo Horizonte de roubo consumado e furto consumado; a janela de 12 meses termina no último mês da base de roubos (`roubos12m`, `furtos12m`), e `roubosAno`/`furtosAno` são os 12 meses anteriores. O bairro escrito no registro casa com o da PBH pela mesma regra do ITBI. `porPeriodo` soma roubos e furtos dos 12 meses por faixa de 6 horas (madrugada 0–5h, manhã 6–11h, tarde 12–17h, noite 18–23h). `porKm2` = (roubos + furtos) ÷ área. `cidade.roubosEFurtos12mPorKm2` = total dos bairros ÷ área total. Os números conferem com o Segurança em BH no mesmo período.
 
 `seguranca` é `null` nos bairros sem nenhum registro em 24 meses (42 vilas e conjuntos pequenos): quase sempre o nome não aparece nas bases da Sejusp, e afirmar "zero" seria enganoso. Registros com bairro "DESCONHECIDO" ou sem correspondência ficam de fora.
 

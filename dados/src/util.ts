@@ -23,7 +23,7 @@ export const norm = (s: string): string =>
 /**
  * Casa um nome de bairro escrito por outra base com o bairro da PBH: primeiro o nome exato; sem ele, o nome sem
  * prefixo, mas só se esse nome apontar para um único bairro ("Vila Paraíso" e "Paraíso" são bairros diferentes).
- * Mesma regra do BH em Foco.
+ * Mesma regra do Segurança em BH.
  */
 export function casarBairros(nomes: string[]): (escrito: string) => number | undefined {
   const porExato = new Map(nomes.map((n, i) => [exato(n), i]))
