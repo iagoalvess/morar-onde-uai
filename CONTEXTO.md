@@ -18,7 +18,7 @@ O site é estático e faz toda a conta no navegador. Não tem servidor, conta ne
 
 ## Decisões que valem para tudo
 
-- **Privacidade:** não perguntar nada sensível (renda, nome, contato, idade, família ou endereço exato) e não guardar respostas. A busca só vai para o endereço da página (`#busca=`) se a pessoa copiar o link. A única coisa guardada no navegador é a escolha de tema.
+- **Privacidade:** não perguntar nada sensível (renda, nome, contato, idade, família ou endereço exato) e não guardar respostas. A busca só vai para o endereço da página (`#alugar&perto=...`) se a pessoa copiar o link. A única coisa guardada no navegador é a escolha de tema.
 - **Tom:** sério, claro e sem jargão. O jeito mineiro fica só no nome. Termos técnicos (mediana, GTFS, base, algoritmo) não aparecem para o usuário; as notas de fonte também são em linguagem simples. Frases curtas, no máximo três linhas por bloco.
 - **Visual:** inspirado ao máximo no america.gov:
   - preto com texto branco, mais o tema claro opcional;

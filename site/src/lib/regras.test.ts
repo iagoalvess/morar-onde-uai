@@ -39,7 +39,8 @@ const trajetos = (busca: Busca) =>
   )
 
 const so = (meios: number[]) => trajetos({ ...BUSCA_INICIAL, meios, lugares: [praca] })[savassi.id]![0]!
-const ruim = (x: unknown) => lerBusca('#busca=' + encodeURIComponent(JSON.stringify(x)), 20)
+const vinte = Array.from({ length: 20 }, (_, id) => ({ ...lugaresFixture[0]!, id, nome: `Lugar ${id}` }))
+const ruim = (x: unknown) => lerBusca('#busca=' + encodeURIComponent(JSON.stringify(x)), vinte)
 
 describe('orçamento', () => {
   it('aluguel usa aluguel.m2 e compra usa preco.m2Meio', () => {
@@ -260,7 +261,24 @@ describe('busca no endereço', () => {
       prioridades: [5, 1],
       preco: 2,
     }
-    expect(lerBusca(escreverBusca(b), 20)).toEqual(b)
+    expect(lerBusca(escreverBusca(b, vinte), vinte)).toEqual(b)
+  })
+  it('dá para ler, e o link antigo abre a mesma busca', () => {
+    const lugares = vinte.map((l) => (l.id === 7 ? { ...l, nome: 'Santa Efigênia' } : l))
+    const b = ruim([0, [7], [0, 2], 3, [0], 7, 2])!
+    const link = '#alugar&perto=santa-efigenia&de=onibus,a-pe&ate=45min&prefere=custo-beneficio&preco=2000'
+    expect(escreverBusca(b, lugares)).toBe(link)
+    expect(lerBusca(link, lugares)).toEqual(b)
+    expect(lerBusca(link.replaceAll(',', '%2C'), lugares)).toEqual(b)
+    const livre = { ...b, comprar: true, lugares: [], preco: 0 } // sem lugar e sem limite de preço
+    expect(lerBusca(escreverBusca(livre, lugares), lugares)).toEqual(livre)
+    for (const [de, para] of [
+      ['santa-efigenia', 'nao-existe'],
+      ['onibus', 'jegue'],
+      ['45min', '46min'],
+      ['2000', '2001'],
+    ] as const)
+      expect(lerBusca(link.replace(de, para), lugares)).toBeNull()
   })
   it('recusa o que não faz sentido', () => {
     expect(ruim([0, [99], [0], 3, [1], 0])).toBeNull() // lugar que não existe
@@ -268,8 +286,8 @@ describe('busca no endereço', () => {
     expect(ruim([0, [1], [0], 3, [], 0])).toBeNull() // sem prioridade
     expect(ruim([0, [1, 2, 3, 4], [0], 3, [1], 0])).toBeNull() // lugares demais
     expect(ruim([0, [1], [0], 3, [6], 0, 2])).toBeNull() // prioridade que não existe mais
-    expect(lerBusca('#busca=%7B', 20)).toBeNull()
-    expect(lerBusca('#sources', 20)).toBeNull()
+    expect(lerBusca('#busca=%7B', vinte)).toBeNull()
+    expect(lerBusca('#sources', vinte)).toBeNull()
   })
 })
 

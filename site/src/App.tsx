@@ -3,7 +3,7 @@ import { Cabecalho } from './componentes/Cabecalho.tsx'
 import { Guia } from './componentes/Guia.tsx'
 import { Rodape } from './componentes/Rodape.tsx'
 import { Atualizacoes } from './componentes/Atualizacoes.tsx'
-import { type Busca, BUSCA_INICIAL, escreverBusca, lerBusca } from './lib/busca.ts'
+import { type Busca, BUSCA_INICIAL, escreverBusca, lerBusca, temBusca } from './lib/busca.ts'
 import { carregarDados, type Dados } from './lib/dados.ts'
 import { fontes as montarFontes } from './lib/fontes.ts'
 import { Lugares } from './passos/Lugares.tsx'
@@ -37,9 +37,9 @@ export function App({ naPagina = false, comBusca = false, inicial = null }: Prop
   const [foto, setFoto] = useState(0)
   const foco = useRef<'titulo' | null>(null)
 
-  // Link com #busca= abre direto no resultado.
+  // Link com busca abre direto no resultado.
   const lerEndereco = useCallback((d: Dados) => {
-    const b = lerBusca(location.hash, d.lugares.length)
+    const b = lerBusca(location.hash, d.lugares)
     if (b) {
       setBusca(b)
       setPasso('resultado')
@@ -70,15 +70,15 @@ export function App({ naPagina = false, comBusca = false, inicial = null }: Prop
 
   useEffect(() => {
     if (!dados || atualizacoes) return
-    const mudou = () => location.hash.startsWith('#busca=') && lerEndereco(dados)
+    const mudou = () => temBusca(location.hash) && lerEndereco(dados)
     addEventListener('hashchange', mudou)
     return () => removeEventListener('hashchange', mudou)
   }, [dados, lerEndereco, atualizacoes])
 
   // O estado da busca fica no endereço enquanto o resultado está aberto.
   useEffect(() => {
-    if (passo === 'resultado') history.replaceState(null, '', escreverBusca(busca))
-  }, [passo, busca])
+    if (passo === 'resultado' && dados) history.replaceState(null, '', escreverBusca(busca, dados.lugares))
+  }, [passo, busca, dados])
 
   useEffect(() => {
     document.body.classList.toggle('work', passo !== 'lugares')
@@ -124,7 +124,7 @@ export function App({ naPagina = false, comBusca = false, inicial = null }: Prop
             <Atualizacoes dados={dados} />
           ) : dados && fontes && passo === 'resultado' ? (
             <Resultado
-              key={escreverBusca(busca)}
+              key={escreverBusca(busca, dados.lugares)}
               dados={dados}
               fontes={fontes}
               busca={busca}

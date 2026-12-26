@@ -12,7 +12,8 @@ import { BUSCA_INICIAL } from './lib/busca.ts'
 import type { Dados } from './lib/dados.ts'
 import { fontes } from './lib/fontes.ts'
 import { FOTO_DO_TEMA, FOTOS } from './lib/fotos.ts'
-import { METROS, MORADORES_MINIMOS, semAcento, total } from './lib/regras.ts'
+import { slug } from './lib/nomes.ts'
+import { METROS, MORADORES_MINIMOS, total } from './lib/regras.ts'
 import { type Bloco, blocos, type Contexto, densidadeTipica, dinheiro } from './lib/textos.ts'
 import type { Bairro, Regional } from './lib/tipos.ts'
 
@@ -29,11 +30,6 @@ const REGIONAIS: Record<Regional, string> = {
   PA: 'Pampulha',
   VN: 'Venda Nova',
 }
-
-export const slug = (nome: string) =>
-  semAcento(nome)
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
 
 /** Os mesmos bairros que o resultado mostra: ficam de fora campus, lagoa e áreas quase sem moradores. */
 export const comPagina = (bs: Bairro[]) =>

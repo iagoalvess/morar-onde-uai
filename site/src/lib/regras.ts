@@ -1,5 +1,6 @@
 // Regras do site (não são dados): o que cada prioridade exige, o que cabe no orçamento e a ordem dos bairros.
 import { type Busca, limite, TEMPOS } from './busca.ts'
+import { semAcento } from './nomes.ts'
 import type { Trajeto } from './tempos.ts'
 import type { Bairro, BairrosJson, Lugar } from './tipos.ts'
 
@@ -120,12 +121,6 @@ const ORDEM_TIPOS = [
   'Metrô',
   'Estação de ônibus',
 ]
-export const semAcento = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-
 /** Até 7 lugares para o texto digitado: nome igual, começo, começo de palavra, depois qualquer trecho. */
 export function sugerir(lugares: Lugar[], texto: string, fora: number[] = []): Lugar[] {
   const s = semAcento(texto.trim())

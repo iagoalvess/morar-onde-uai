@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import { App, naAtualizacoes, TITULO, TITULO_DADOS } from './App.tsx'
+import { temBusca } from './lib/busca.ts'
 import { carregarDados } from './lib/dados.ts'
 import './estilo.css'
 
@@ -9,7 +10,7 @@ if (!raiz) throw new Error('Elemento #root não encontrado.')
 
 async function abrir(el: HTMLElement) {
   const naPagina = naAtualizacoes()
-  const comBusca = !naPagina && location.hash.startsWith('#busca=')
+  const comBusca = !naPagina && temBusca(location.hash)
   document.title = naPagina ? TITULO_DADOS : TITULO
   // /dados: o texto pronto fica na tela até os dados chegarem, sem voltar para "Carregando…".
   const inicial = naPagina ? await carregarDados().catch(() => null) : null

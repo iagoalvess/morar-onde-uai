@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
 import type { Dados } from './lib/dados.ts'
-import { cabeca, comPagina, descricao, fichaDe, slug } from './paginas.tsx'
+import { slug } from './lib/nomes.ts'
+import { cabeca, comPagina, descricao, fichaDe } from './paginas.tsx'
 
 const ler = (p: string) => JSON.parse(readFileSync(new URL('../public/dados/' + p, import.meta.url), 'utf8'))
 const d = {

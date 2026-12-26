@@ -1,7 +1,7 @@
 // Links para os portais de anúncio, já com o bairro, o tipo de negócio e o preço escolhido.
 // Formatos conferidos à mão em 20/12/2026 (ver o teste ao lado).
 import { NETIMOVEIS, ZAP } from './portais-bairros.ts'
-import { semAcento } from './regras.ts'
+import { semAcento } from './nomes.ts'
 
 export type Portal = { nome: string; logo: string; url: string }
 

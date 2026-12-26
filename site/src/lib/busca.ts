@@ -1,5 +1,7 @@
-// As respostas da pessoa e como elas viajam no endereço (#busca=...), para o link copiado abrir igual.
-import type { Modo } from './tipos.ts'
+// As respostas da pessoa e como elas viajam no endereço, para o link copiado abrir igual:
+// #alugar&perto=lourdes&de=onibus&ate=45min&prefere=custo-beneficio&preco=2000
+import { slug } from './nomes.ts'
+import type { Lugar, Modo } from './tipos.ts'
 
 export const MEIOS = ['Ônibus', 'Metrô', 'A pé', 'Bicicleta', 'Carro', 'Moto'] as const
 export const TEMPOS = [15, 20, 30, 45, 60, 90, 120]
@@ -77,12 +79,49 @@ export const limitesAuxiliares = (meios: number[]): Partial<Record<Modo, Auxilia
     ? { pe: { max: CAMINHADA_NO_LUGAR_DO_TRANSPORTE } }
     : {}
 
-export const escreverBusca = (b: Busca) =>
-  '#busca=' +
-  encodeURIComponent(
-    JSON.stringify([b.comprar ? 1 : 0, b.lugares, b.meios, b.tempo, b.prioridades, b.preco, VERSAO]),
-  )
+/** O endereço traz uma busca. A mesma regra está em public/tema.js, que roda antes deste código. */
+export const temBusca = (hash: string) => /^#(alugar&|comprar&|busca=)/.test(hash)
 
+const nomes = (ids: number[], de: readonly string[]) => ids.map((i) => slug(de[i] ?? '')).join(',')
+
+export function escreverBusca(b: Busca, lugares: Lugar[]) {
+  return [
+    b.comprar ? '#comprar' : '#alugar',
+    b.lugares.length && 'perto=' + b.lugares.map((id) => slug(lugares[id]?.nome ?? '')).join(','),
+    'de=' + nomes(b.meios, MEIOS),
+    `ate=${TEMPOS[b.tempo]}min`,
+    'prefere=' + nomes(b.prioridades, PRIORIDADES),
+    b.preco && `preco=${limite(b)}`, // sem limite: não aparece
+  ]
+    .filter(Boolean)
+    .join('&')
+}
+
+/** Dos nomes do endereço para os números da busca. Nome desconhecido vira -1, que a validação recusa. */
+function lerNomes(hash: string, lugares: Lugar[]): unknown[] {
+  const [acao, ...resto] = hash.slice(1).split('&')
+  const p = new URLSearchParams(resto.join('&'))
+  const c = acao === 'comprar' ? 1 : 0
+  const indices = (chave: string, de: readonly string[]) => {
+    const slugs = de.map(slug)
+    return (p.get(chave) || null)?.split(',').map((n) => slugs.indexOf(n)) ?? []
+  }
+  const precos: readonly number[] = PRECOS[c]
+  return [
+    c,
+    indices(
+      'perto',
+      lugares.map((l) => l.nome),
+    ),
+    indices('de', MEIOS),
+    TEMPOS.findIndex((t) => `${t}min` === p.get('ate')),
+    indices('prefere', PRIORIDADES),
+    precos.indexOf(Number(p.get('preco') ?? 0)),
+    VERSAO,
+  ]
+}
+
+// Links antigos (#busca=[...], até dez/2026) continuam abrindo.
 // 2: sem "Escolas" nas prioridades. Link antigo (6 itens) tinha Escolas no 4: some, e Hospitais e Parques sobem um.
 const VERSAO = 2
 const prioridadesV1 = (p: unknown) =>
@@ -92,11 +131,11 @@ const ok = (v: unknown, n: number): v is number =>
   Number.isInteger(v) && (v as number) >= 0 && (v as number) < n
 
 /** Lê e valida o estado do endereço. Qualquer coisa fora do esperado vira null (começa do zero). */
-export function lerBusca(hash: string, totalLugares: number): Busca | null {
-  if (!hash.startsWith('#busca=')) return null
+export function lerBusca(hash: string, todos: Lugar[]): Busca | null {
+  if (!temBusca(hash)) return null
   let s: unknown
   try {
-    s = JSON.parse(decodeURIComponent(hash.slice(7)))
+    s = hash.startsWith('#busca=') ? JSON.parse(decodeURIComponent(hash.slice(7))) : lerNomes(hash, todos)
   } catch {
     return null
   }
@@ -111,7 +150,7 @@ export function lerBusca(hash: string, totalLugares: number): Busca | null {
   const prioridades: unknown = s.length === 6 ? prioridadesV1(p) : p
   if (
     !ok(c, 2) ||
-    !lista(lugares, totalLugares, MAX_LUGARES) ||
+    !lista(lugares, todos.length, MAX_LUGARES) ||
     !lista(meios, MEIOS.length, MEIOS.length, 1) ||
     !ok(tempo, TEMPOS.length) ||
     !lista(prioridades, PRIORIDADES.length, MAX_PRIORIDADES, 1) ||
