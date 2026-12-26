@@ -157,6 +157,17 @@ svg {
   display: inline;
 }
 
+/* A primeira tela vem pronta no HTML. Até o JavaScript assumir: quem chega com uma busca no endereço não vê o passo 1,
+   e no celular o texto de exemplo longo não aparece antes do curto. */
+:root[data-busca] [data-pronto] main {
+  visibility: hidden;
+}
+@media (max-width: 720px) {
+  [data-pronto] .first input::placeholder {
+    color: transparent;
+  }
+}
+
 .notice {
   height: 48px;
   display: grid;
@@ -1177,10 +1188,13 @@ body.res #guide > .story {
   text-align: left;
   margin: 0 0 6px;
 }
-.det-cab h2 {
+.det-cab :is(h1, h2) {
   font: 400 clamp(40px, 4.6vw, 64px) / 1.05 var(--serif);
   letter-spacing: -0.04em;
   margin: 0 0 12px;
+}
+.det-cab h1 {
+  text-align: left;
 }
 .det-cab .forma {
   width: 110px;
@@ -1236,6 +1250,30 @@ body.res #guide > .story {
 .det-nome {
   margin: 14px 0 8px;
   font-weight: 600;
+}
+/* Páginas de bairro (/bairro/...) e a lista (/bairros) */
+.outros {
+  margin: 0 0 56px;
+}
+.outros h2 {
+  margin: 0 0 18px;
+}
+.outros a {
+  padding: 8px 15px;
+  font-size: 15px;
+  background: var(--superficie-2);
+  border-radius: 28px;
+  text-decoration: none;
+}
+.outros .todos {
+  margin: 24px 0 0;
+}
+.outros a:hover {
+  background: light-dark(#d4d4d4, #2c2c2c);
+}
+.lista-bairros {
+  max-width: var(--largura);
+  margin: auto;
 }
 .link.logo {
   background: none;

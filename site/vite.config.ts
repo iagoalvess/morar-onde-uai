@@ -4,4 +4,6 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // bairro.html é o molde das páginas de bairro; paginas.mjs gera uma por bairro e apaga o molde.
+  build: { rolldownOptions: { input: ['index.html', 'bairro.html'] } },
 })

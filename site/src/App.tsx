@@ -10,16 +10,26 @@ import { Lugares } from './passos/Lugares.tsx'
 import { CaixaFlutuante, type Passo, Passos } from './passos/Passos.tsx'
 import { Resultado } from './resultado/Resultado.tsx'
 
-// Página única; /dados (a página "Dados") é escolhida pelo caminho (o Pages e o Vite devolvem o index.html
-// para ela). Os arquivos ficam em /dados/..., sem conflito: /dados/ (com barra) redireciona em public/_redirects.
-const TITULO = document.title
-const naAtualizacoes = () => location.pathname.replace(/\/+$/, '') === '/dados'
-const NA_PAGINA = naAtualizacoes()
-if (NA_PAGINA) document.title = 'De onde vêm os dados · Morar em BH'
+// Início e /dados (a página "Dados"), escolhidas pelo caminho em main.tsx. Os arquivos ficam em /dados/..., sem
+// conflito: /dados/ (com barra) redireciona em public/_redirects. O build roda este componente no Node para deixar
+// a primeira tela pronta no HTML (paginas.tsx): nada de document ou location fora de efeitos e eventos.
+export const TITULO = 'Morar em BH · O bairro certo para a sua rotina'
+export const TITULO_DADOS = 'De onde vêm os dados · Morar em BH'
+export const naAtualizacoes = () => location.pathname.replace(/\/+$/, '') === '/dados'
 
-export function App() {
-  const [atualizacoes, setAtualizacoes] = useState(NA_PAGINA)
-  const [dados, setDados] = useState<Dados | null>(null)
+const NENHUM: Dados['lugares'] = []
+
+type Props = {
+  /** Abre em /dados. */
+  naPagina?: boolean
+  /** O endereço já traz uma busca: espera os dados em vez de mostrar o primeiro passo. */
+  comBusca?: boolean
+  inicial?: Dados | null
+}
+
+export function App({ naPagina = false, comBusca = false, inicial = null }: Props) {
+  const [atualizacoes, setAtualizacoes] = useState(naPagina)
+  const [dados, setDados] = useState(inicial)
   const [erro, setErro] = useState(false)
   const [busca, setBusca] = useState<Busca>(BUSCA_INICIAL)
   const [passo, setPasso] = useState<Passo>('lugares')
@@ -37,13 +47,14 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    if (inicial) return
     carregarDados()
       .then((d) => {
         setDados(d)
-        if (!NA_PAGINA) lerEndereco(d)
+        if (!naPagina) lerEndereco(d)
       })
       .catch(() => setErro(true))
-  }, [lerEndereco])
+  }, [lerEndereco, naPagina, inicial])
 
   // Voltar do navegador depois de sair de /dados pela caixa flutuante: recarrega a página certa.
   useEffect(() => {
@@ -105,13 +116,13 @@ export function App() {
             <p className="sub" role="alert">
               Não conseguimos carregar os dados. Recarregue a página em instantes.
             </p>
-          ) : !dados || !fontes ? (
+          ) : (!dados || !fontes) && (atualizacoes || comBusca || passo === 'resultado') ? (
             <p className="sub" aria-busy="true">
               Carregando…
             </p>
-          ) : atualizacoes ? (
+          ) : dados && atualizacoes ? (
             <Atualizacoes dados={dados} />
-          ) : passo === 'resultado' ? (
+          ) : dados && fontes && passo === 'resultado' ? (
             <Resultado
               key={escreverBusca(busca)}
               dados={dados}
@@ -122,12 +133,12 @@ export function App() {
             />
           ) : (
             <Passos
-              passo={passo}
+              passo={passo as Exclude<Passo, 'resultado'>}
               busca={busca}
               mudar={mudar}
               ir={ir}
               editando={editando}
-              lugares={dados.lugares}
+              lugares={dados?.lugares ?? NENHUM}
               foto={foto}
               mudarFoto={setFoto}
             />

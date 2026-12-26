@@ -12,5 +12,7 @@
       t === 'claro' || t === 'escuro' ? t : m.matches ? 'claro' : 'escuro'
   }
   aplicar()
+  // Link com busca: o CSS esconde a tela inicial pronta até o resultado abrir.
+  if (location.hash.indexOf('#busca=') === 0) document.documentElement.dataset.busca = ''
   m.addEventListener('change', aplicar)
 })()

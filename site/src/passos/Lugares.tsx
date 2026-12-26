@@ -1,4 +1,4 @@
-import { useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { MAX_LUGARES } from '../lib/busca.ts'
 import { sugerir } from '../lib/regras.ts'
 import type { Lugar } from '../lib/tipos.ts'
@@ -13,15 +13,20 @@ type Props = {
 }
 
 // No celular (mesmo corte do CSS) o texto de exemplo longo não cabe ao lado da seta.
-const telaCelular = matchMedia('(max-width: 720px)')
+const telaCelular = () => matchMedia('(max-width: 720px)')
 const ouvirTela = (f: () => void) => {
-  telaCelular.addEventListener('change', f)
-  return () => telaCelular.removeEventListener('change', f)
+  const m = telaCelular()
+  m.addEventListener('change', f)
+  return () => m.removeEventListener('change', f)
 }
 
 /** Caixa "Onde você vai todo dia?": até três lugares como etiquetas; sugestões só ao digitar. */
 export function Lugares({ todos, escolhidos, mudar, seguir, prefixo = '' }: Props) {
-  const celular = useSyncExternalStore(ouvirTela, () => telaCelular.matches)
+  const celular = useSyncExternalStore(
+    ouvirTela,
+    () => telaCelular().matches,
+    () => false,
+  )
   const [texto, setTexto] = useState('')
   const [opcoes, setOpcoes] = useState<Lugar[]>([])
   const [cursor, setCursor] = useState(-1)
@@ -38,9 +43,17 @@ export function Lugares({ todos, escolhidos, mudar, seguir, prefixo = '' }: Prop
     const m = sugerir(todos, t, ids)
     setOpcoes(m)
     setCursor(-1)
-    setAviso(t.trim() && !m.length ? 'Não encontramos esse lugar. Tente outro nome.' : '')
+    // Sem a lista ainda (rede lenta), não dá para dizer que o lugar não existe.
+    setAviso(t.trim() && todos.length && !m.length ? 'Não encontramos esse lugar. Tente outro nome.' : '')
     return m
   }
+  // Quem digitou antes de a lista chegar recebe as sugestões assim que ela chega.
+  const vazia = !todos.length
+  useEffect(() => {
+    if (!vazia && campo.current?.value && campo.current === document.activeElement)
+      sugerirPara(campo.current.value)
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies, react-hooks/exhaustive-deps -- só quando a lista chega
+  }, [vazia])
   const focar = () => setTimeout(() => (campo.current ?? seta.current)?.focus())
   const escolher = (i: number) => {
     const a = opcoes[i]

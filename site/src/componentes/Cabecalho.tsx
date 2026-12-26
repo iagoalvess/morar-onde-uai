@@ -89,7 +89,7 @@ const TEMAS: [Tema, string, React.ReactNode][] = [
 export function Cabecalho() {
   const menu = useRef<HTMLDialogElement>(null)
   const [texto, setTexto] = useState<Texto | null>(null)
-  const [tema, setTema] = useState(lerTema)
+  const [tema, setTema] = useState<Tema>('auto')
   const fechar = () => menu.current?.close()
   const ir = (id: string | null) => {
     fechar()
@@ -100,6 +100,7 @@ export function Cabecalho() {
   }
   useEffect(() => {
     const abrir = (e: Event) => {
+      setTema(lerTema())
       setTexto((e as CustomEvent<Texto | null>).detail)
       menu.current?.showModal()
       // Foco inicial no ✕, como antes do seletor de tema (senão o anel de foco parece um segundo tema ativo).

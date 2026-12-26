@@ -34,7 +34,7 @@ const reduzir = () => matchMedia('(prefers-reduced-motion: reduce)')
 
 /** Controles pequenos abaixo da foto. Começa tocando (troca a cada 6,5 s), menos para quem pediu menos movimento. */
 export function Controles({ atual, mudar }: { atual: number; mudar: (i: number) => void }) {
-  const [tocando, setTocando] = useState(() => !reduzir().matches)
+  const [tocando, setTocando] = useState(true)
   const passar = (d: number) => mudar((atual + d + NO_CARROSSEL) % NO_CARROSSEL)
 
   useEffect(() => {
@@ -53,6 +53,7 @@ export function Controles({ atual, mudar }: { atual: number; mudar: (i: number) 
   useEffect(() => {
     const m = reduzir()
     const parar = () => m.matches && setTocando(false)
+    parar()
     m.addEventListener('change', parar)
     return () => m.removeEventListener('change', parar)
   }, [])
