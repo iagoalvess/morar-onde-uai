@@ -16,9 +16,6 @@ import { METROS, MORADORES_MINIMOS, semAcento, total } from './lib/regras.ts'
 import { type Bloco, blocos, type Contexto, densidadeTipica, dinheiro } from './lib/textos.ts'
 import type { Bairro, Regional } from './lib/tipos.ts'
 
-/** Falta o autor aprovar o modelo: até lá, só a tela inicial e /dados saem prontas. */
-const COM_BAIRROS = !!process.env.COM_BAIRROS
-
 const LAGOA = FOTOS.findIndex((f) => f.arquivo === 'lagoa')
 const SITE = 'https://morar.lab31.com.br'
 const REGIONAIS: Record<Regional, string> = {
@@ -255,7 +252,6 @@ export function gerar(raiz: string) {
 
   const molde = readFileSync(dist('bairro.html'), 'utf8')
   rmSync(dist('bairro.html'))
-  if (!COM_BAIRROS) return mapa(['/', '/dados'])
   rmSync(dist('bairro'), { recursive: true, force: true })
   mkdirSync(dist('bairro'))
   const grava = (arquivo: string, titulo: string, desc: string, url: string | null, miolo: React.ReactNode) =>

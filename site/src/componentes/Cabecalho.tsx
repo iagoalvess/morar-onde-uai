@@ -165,6 +165,7 @@ export function Cabecalho() {
             <button type="button" onClick={() => ir('guide')}>
               Como é viver em BH
             </button>
+            <a href="/bairros">Bairros</a>
             <a href="/dados">De onde vêm os dados</a>
           </nav>
         )}
